@@ -1,26 +1,20 @@
 // Lienzo 3D con los ajustes de rendimiento para el iPhone:
-// - Solo dibuja cuando algo cambia (frameloop «demand»), no 60 veces por segundo sin motivo.
-// - Resolución limitada a 2 píxeles por punto.
+// - Se detiene del todo cuando la app no se ve.
+// - Resolución limitada a 2 píxeles por punto, y baja sola si el dispositivo no llega.
 // - Al salir libera la tarjeta gráfica (renderer, texturas, modelos).
-import { useEffect, useRef, type ReactNode } from 'react';
-import { Canvas, useThree } from '@react-three/fiber';
-import type { WebGLRenderer } from 'three';
-import { CAMERA } from '../../core/game/camera';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Canvas } from '@react-three/fiber';
+import { NeutralToneMapping, PCFShadowMap, type WebGLRenderer } from 'three';
 import { releaseAllModels } from './assets';
 
-/** Vuelve a dibujar al volver a la app (iOS puede haber descartado la imagen). */
-function RedrawOnResume() {
-  const invalidate = useThree((s) => s.invalidate);
+export function GameCanvas({ children, paused = false }: { children: ReactNode; paused?: boolean }) {
+  const gl = useRef<WebGLRenderer | null>(null);
+  const [hidden, setHidden] = useState(() => document.visibilityState === 'hidden');
   useEffect(() => {
-    const on = () => document.visibilityState === 'visible' && invalidate();
+    const on = () => setHidden(document.visibilityState === 'hidden');
     document.addEventListener('visibilitychange', on);
     return () => document.removeEventListener('visibilitychange', on);
-  }, [invalidate]);
-  return null;
-}
-
-export function GameCanvas({ children, background = '#f3ece0' }: { children: ReactNode; background?: string }) {
-  const gl = useRef<WebGLRenderer | null>(null);
+  }, []);
   useEffect(
     () => () => {
       releaseAllModels();
@@ -36,19 +30,17 @@ export function GameCanvas({ children, background = '#f3ece0' }: { children: Rea
   );
   return (
     <Canvas
-      orthographic
-      shadows
-      frameloop="demand"
+      shadows={{ type: PCFShadowMap }}
+      frameloop={hidden || paused ? 'never' : 'always'}
       dpr={[1, 2]}
-      camera={{ near: CAMERA.near, far: CAMERA.far, position: [CAMERA.offset.x, CAMERA.offset.y, CAMERA.offset.z] }}
-      gl={{ antialias: true, powerPreference: 'high-performance' }}
+      camera={{ near: 0.08, far: 40, fov: 55, position: [0, 1.3, 4.7] }}
+      gl={{ antialias: true, powerPreference: 'high-performance', toneMapping: NeutralToneMapping }}
       onCreated={({ gl: r }) => {
         gl.current = r;
-        r.setClearColor(background);
+        r.setClearColor('#e9e6f2');
       }}
       style={{ touchAction: 'none' }}
     >
-      <RedrawOnResume />
       {children}
     </Canvas>
   );

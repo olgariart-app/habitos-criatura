@@ -36,7 +36,7 @@ export default defineConfig({
       workbox: {
         // Nombre propio de la caché: esta app y habitos-jardin se publican en el mismo dominio.
         cacheId: 'habitos-criatura',
-        globPatterns: ['**/*.{js,css,html,png,svg,glb,woff2,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,png,svg,webp,glb,woff2,webmanifest}'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         skipWaiting: true,
         clientsClaim: true,

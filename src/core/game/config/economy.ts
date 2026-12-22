@@ -43,6 +43,7 @@ export const PRICES = {
   detalle: 75, // piezas pequeñas de la habitación: plantas, cuencos, una pared o un suelo suelto
   accesorioElaborado: 100,
   mueble: 150,
+  decoracionEspecial: 250,
   ambiente: 300,
   coleccion: 500,
 } as const;

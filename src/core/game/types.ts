@@ -10,8 +10,5 @@ export type CharacterState = {
   facing: number; // ángulo en radianes alrededor del eje vertical
 };
 
-/** Desplazamiento (punto del suelo al que mira) y zoom relativo a la vista general (1 = todo el escenario). */
-export type CameraView = { x: number; z: number; zoom: number };
-
 /** Dato guardado del juego (tabla `game`): clave y valor libres. */
 export type GameEntry = { key: string; value: unknown };

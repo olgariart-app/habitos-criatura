@@ -1,6 +1,5 @@
 // Lógica reutilizable del juego: rutas y movimiento continuo.
 import { describe, expect, it } from 'vitest';
-import { clampView } from '../src/core/game/camera';
 import type { SceneDef } from '../src/core/game/catalog/scenes';
 import { step, WALK_SPEED, type Walker } from '../src/core/game/movement';
 import { buildNavGrid, findPath, isWalkable, navGridFor } from '../src/core/game/navigation';
@@ -106,13 +105,5 @@ describe('curvas suaves en las esquinas', () => {
     const turns = dir.slice(1).map((a, i) => Math.abs(Math.atan2(Math.sin(a - dir[i]), Math.cos(a - dir[i]))));
     // Antes, en cada esquina giraba de golpe ~45-90°; ahora reparte el giro en varios fotogramas.
     expect(Math.max(...turns)).toBeLessThan(0.35);
-  });
-});
-
-describe('cámara', () => {
-  it('una vista guardada se corrige si no es válida', () => {
-    expect(clampView(undefined)).toEqual({ x: 0, z: 0.6, zoom: 1 });
-    expect(clampView({ x: 50, z: -50, zoom: 9 })).toEqual({ x: 6, z: -6, zoom: 3.5 });
-    expect(clampView({ x: NaN, z: 0, zoom: 1 })).toEqual({ x: 0, z: 0.6, zoom: 1 });
   });
 });
