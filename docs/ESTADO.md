@@ -19,6 +19,15 @@ Estados: Pendiente · En desarrollo · Implementada · Probada (tests automátic
 | Instalación en el iPhone de Olga | Pendiente de validar | |
 | Sistema de cuidado de la criatura | Pendiente | Por definir; no se desarrolla hasta que Olga lo indique |
 
+## Fase 1: rediseño visual (22 de diciembre, versión 0.2.0)
+
+| Funcionalidad | Estado | Notas |
+| --- | --- | --- |
+| Identidad nueva en Hábitos, Evolución, Perfil y fichas | Probada | Los cálculos no cambian |
+| Modo claro, oscuro y automático | Probada | Perfil → Apariencia |
+| Iconos propios de un solo estilo, también por categoría | Probada | Sin emojis |
+| Animaciones al completar, al cambiar de sección y en las barras | Probada | Respetan «Reducir movimiento» del iPhone |
+
 # Heredado de habitos-jardin
 
 ## Fase 3: sistema de hábitos

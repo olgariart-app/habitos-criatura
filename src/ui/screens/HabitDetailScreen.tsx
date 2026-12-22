@@ -5,12 +5,14 @@ import type { ISODate } from '../../core/types';
 import { addDays, localDay } from '../../core/habits/dates';
 import { openPause, progressOn } from '../../core/habits/progress';
 import { habitStreaks, streakUnit } from '../../core/habits/streaks';
+import { categoryColor } from '../../core/habits/categories';
 import { describeFrequency, describeProgress } from '../../core/habits/describe';
 import { evolution, monthRange, rangeStats, weekRange } from '../../core/habits/stats';
 import { archiveHabit, deleteHabitForever, pauseHabit, restoreHabit, resumeHabit, useCategories, useHabits, useLogs } from '../../data/habitsRepo';
 import { APP_VERSION, useAppStatus } from '../appStatus';
 import { Dialog } from '../components/Dialog';
 import { HabitCalendar } from '../components/HabitCalendar';
+import { IconLeft } from '../components/Icons';
 
 export function dayLabel(day: ISODate, today: ISODate): string {
   if (day === today) return 'Hoy';
@@ -65,13 +67,13 @@ export function HabitDetailScreen() {
     <>
       <header className="screen-header with-back">
         <button className="back" onClick={() => nav(-1)}>
-          ‹ Volver
+          <IconLeft size={18} /> Volver
         </button>
         <h1>{habit.name}</h1>
         <p>
           {category && (
             <>
-              <i className="dot" style={{ background: category.color }} /> {category.name} ·{' '}
+              <i className="dot" style={{ background: categoryColor(category.color) }} /> {category.name} ·{' '}
             </>
           )}
           {describeFrequency(habit)}

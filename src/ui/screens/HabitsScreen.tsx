@@ -1,12 +1,14 @@
 // Pantalla principal: calendario mensual de constancia, progreso del día y hábitos para registrar.
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
-import type { Habit, HabitLog, ISODate } from '../../core/types';
+import type { Category, Habit, HabitLog, ISODate } from '../../core/types';
 import { addDays, compareDays, localDay } from '../../core/habits/dates';
 import { habitOn, isActiveOn, isDayBased, isDueOn, progressOn, type PeriodProgress } from '../../core/habits/progress';
+import { categoryColor } from '../../core/habits/categories';
 import { describeFrequency, describeProgress } from '../../core/habits/describe';
 import { useCategories, useHabits, useLogs } from '../../data/habitsRepo';
 import { LogControl } from '../components/LogControl';
+import { CategoryIcon, IconDown, IconPlus } from '../components/Icons';
 import { MonthDots } from '../components/MonthDots';
 import { dailyCompletion } from '../../core/habits/stats';
 import { useAppStatus } from '../appStatus';
@@ -38,16 +40,20 @@ function DateHero({ day }: { day: ISODate }) {
   );
 }
 
-function HabitRow({ habit, log, progress, day, color }: { habit: Habit; log?: HabitLog; progress: PeriodProgress; day: ISODate; color?: string }) {
+function HabitRow({ habit, log, progress, day, category }: { habit: Habit; log?: HabitLog; progress: PeriodProgress; day: ISODate; category?: Category }) {
   const pct = Math.min(100, progress.goal ? (progress.value / progress.goal) * 100 : 0);
   return (
     <li className={`habit ${progress.state === 'cumplido' ? 'is-done' : ''}`}>
       <Link to={`/habitos/${habit.id}`} className="habit-main">
-        <span className="habit-name">
-          {color && <i className="dot" style={{ background: color }} />}
-          {habit.name}
+        <span className="habit-top">
+          <span className="glyph" style={{ '--c': category ? categoryColor(category.color) : 'var(--muted)' } as CSSProperties}>
+            <CategoryIcon name={category?.name} />
+          </span>
+          <span className="habit-title">
+            <span className="habit-name">{habit.name}</span>
+            <span className="habit-sub">{describeFrequency(habit)}</span>
+          </span>
         </span>
-        <span className="habit-sub">{describeFrequency(habit)}</span>
         <span className="bar">
           <span style={{ width: `${pct}%` }} />
         </span>
@@ -77,7 +83,7 @@ export function HabitsScreen() {
   const [open, setOpen] = useState<Record<SectionKey, boolean>>({ daily: true, periodic: false, done: false });
   // Mes que se ve en el calendario: al entrar, el del día seleccionado (hoy por defecto).
   const [month, setMonth] = useState<ISODate>(day);
-  const colorOf = useMemo(() => new Map((categories ?? []).map((c) => [c.id, c.color])), [categories]);
+  const categoryOf = useMemo(() => new Map((categories ?? []).map((c) => [c.id, c])), [categories]);
 
   const rows = useMemo(() => {
     if (!habits || !logs) return null;
@@ -107,9 +113,7 @@ export function HabitsScreen() {
         <span>
           {title} <small>({count})</small>
         </span>
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-          <path d="M6 9l6 6 6-6" />
-        </svg>
+        <IconDown size={20} />
       </button>
       {open[key] &&
         (list.length === 0 ? (
@@ -117,7 +121,7 @@ export function HabitsScreen() {
         ) : (
           <ul className="habits">
             {list.map((r) => (
-              <HabitRow key={r.habit.id} {...r} day={day} color={r.habit.categoryId ? colorOf.get(r.habit.categoryId) : undefined} />
+              <HabitRow key={r.habit.id} {...r} day={day} category={r.habit.categoryId ? categoryOf.get(r.habit.categoryId) : undefined} />
             ))}
           </ul>
         ))}
@@ -178,10 +182,8 @@ export function HabitsScreen() {
         </Link>
       </p>
 
-      <button className="add-btn fab-round" onClick={() => nav('/habitos/nuevo')} aria-label="Nuevo hábito">
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
-          <path d="M12 5v14M5 12h14" />
-        </svg>
+      <button className="fab-round" onClick={() => nav('/habitos/nuevo')} aria-label="Nuevo hábito">
+        <IconPlus size={26} />
       </button>
     </>
   );

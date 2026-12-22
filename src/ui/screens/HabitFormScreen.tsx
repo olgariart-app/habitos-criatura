@@ -8,6 +8,7 @@ import { getDB } from '../../data/db';
 import { ensureDefaultCategories } from '../../data/upgradeService';
 import { useAppStatus } from '../appStatus';
 import { NumInput } from '../components/NumInput';
+import { IconClose, IconLeft } from '../components/Icons';
 import { createCategory, createHabit, updateHabit, useCategories, useHabits, validateHabit, type HabitInput } from '../../data/habitsRepo';
 
 type Kind = Frequency['kind'];
@@ -122,7 +123,7 @@ export function HabitFormScreen() {
     <>
       <header className="screen-header with-back">
         <button className="back" onClick={() => nav(-1)}>
-          ‹ Volver
+          <IconLeft size={18} /> Volver
         </button>
         <h1>{editing ? 'Editar hábito' : 'Nuevo hábito'}</h1>
       </header>
@@ -164,8 +165,8 @@ export function HabitFormScreen() {
               >
                 Crear
               </button>
-              <button className="btn secondary small-btn" onClick={() => setNewCat(null)}>
-                ✕
+              <button className="btn secondary small-btn" aria-label="Cancelar" onClick={() => setNewCat(null)}>
+                <IconClose size={18} />
               </button>
             </span>
           )}

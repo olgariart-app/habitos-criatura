@@ -1,0 +1,115 @@
+/* Identidad visual. Todo color, sombra y radio de la app sale de aquí. */
+@font-face {
+  font-family: 'Jakarta';
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2') format('woff2');
+}
+
+:root {
+  color-scheme: light;
+
+  /* Colores de marca (los mismos en claro y oscuro) */
+  --blue: #7195f5;
+  --violet: #a98ae8;
+  --coral: #f39486;
+  --mint: #70c9ae;
+  --sun: #f3c46b;
+
+  /* Fondo y superficies */
+  --bg: #f3f4fa;
+  --surface: rgba(255, 255, 255, 0.82);
+  --surface-solid: #ffffff;
+  --inset: rgba(86, 98, 150, 0.075);
+  --edge: rgba(255, 255, 255, 0.95);
+  --line: rgba(76, 86, 130, 0.13);
+  --glass: rgba(255, 255, 255, 0.86);
+
+  /* Texto */
+  --ink: #232743;
+  --muted: #656b88;
+
+  /* Colores legibles como texto o icono sobre la superficie */
+  --blue-ink: #4166d6;
+  --violet-ink: #7552c4;
+  --coral-ink: #bf4c3c;
+  --mint-ink: #1f7d63;
+  --sun-ink: #8f6410;
+
+  /* Fondos teñidos suaves */
+  --blue-soft: rgba(113, 149, 245, 0.16);
+  --violet-soft: rgba(169, 138, 232, 0.17);
+  --coral-soft: rgba(243, 148, 134, 0.19);
+  --mint-soft: rgba(112, 201, 174, 0.2);
+  --sun-soft: rgba(243, 196, 107, 0.26);
+
+  /* Degradados de acción */
+  --grad-action: linear-gradient(135deg, #5b81ee 0%, #8a6fdc 100%);
+  --grad-done: linear-gradient(135deg, #5cc3a4 0%, #45ab96 100%);
+  --grad-reward: linear-gradient(135deg, #f7d183 0%, #eeb04f 100%);
+  --grad-progress: linear-gradient(90deg, #7195f5 0%, #a98ae8 100%);
+
+  /* Elevación: 1 = fila, 2 = tarjeta, 3 = flotante */
+  --e1: 0 1px 2px rgba(46, 54, 104, 0.06);
+  --e2: 0 1px 2px rgba(46, 54, 104, 0.05), 0 10px 28px -10px rgba(46, 54, 104, 0.18);
+  --e3: 0 2px 6px rgba(46, 54, 104, 0.1), 0 18px 40px -12px rgba(46, 54, 104, 0.34);
+  --scrim: rgba(35, 39, 67, 0.42);
+
+  --aura-1: rgba(113, 149, 245, 0.3);
+  --aura-2: rgba(169, 138, 232, 0.24);
+  --aura-3: rgba(112, 201, 174, 0.22);
+  --aura-4: rgba(243, 148, 134, 0.17);
+
+  --radius: 22px;
+  --radius-m: 16px;
+  --radius-s: 12px;
+  --tabbar: 64px;
+  --tab-gap: 10px;
+  --bottom: calc(var(--tabbar) + var(--tab-gap) + max(env(safe-area-inset-bottom) - 12px, 0px));
+  --spring: cubic-bezier(0.34, 1.5, 0.5, 1);
+  --ease: cubic-bezier(0.22, 0.8, 0.3, 1);
+
+  font-family: 'Jakarta', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* App.tsx resuelve «automático» y pone siempre claro u oscuro. */
+[data-theme='oscuro'] {
+  color-scheme: dark;
+  --bg: #14172a;
+  --surface: rgba(38, 43, 72, 0.78);
+  --surface-solid: #242946;
+  --inset: rgba(160, 175, 240, 0.09);
+  --edge: rgba(190, 202, 255, 0.11);
+  --line: rgba(180, 192, 245, 0.14);
+  --glass: rgba(34, 39, 66, 0.88);
+
+  --ink: #eef0fb;
+  --muted: #a4abc9;
+
+  --blue-ink: #9db6ff;
+  --violet-ink: #c5aefa;
+  --coral-ink: #ffab9e;
+  --mint-ink: #86dcc2;
+  --sun-ink: #f7d28a;
+
+  --blue-soft: rgba(113, 149, 245, 0.2);
+  --violet-soft: rgba(169, 138, 232, 0.2);
+  --coral-soft: rgba(243, 148, 134, 0.18);
+  --mint-soft: rgba(112, 201, 174, 0.17);
+  --sun-soft: rgba(243, 196, 107, 0.17);
+
+  --e1: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --e2: 0 1px 2px rgba(0, 0, 0, 0.2), 0 12px 30px -12px rgba(0, 0, 0, 0.6);
+  --e3: 0 2px 6px rgba(0, 0, 0, 0.3), 0 20px 44px -12px rgba(0, 0, 0, 0.75);
+  --scrim: rgba(8, 10, 22, 0.62);
+
+  --aura-1: rgba(93, 125, 230, 0.28);
+  --aura-2: rgba(146, 110, 220, 0.22);
+  --aura-3: rgba(80, 170, 145, 0.14);
+  --aura-4: rgba(220, 120, 105, 0.12);
+}

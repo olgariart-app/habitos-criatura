@@ -1,0 +1,293 @@
+/* ---------- Navegación entre periodos ---------- */
+.period-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+.period-nav > span {
+  flex: 1;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+}
+.small-nav {
+  margin-bottom: 8px;
+}
+
+/* ---------- Resumen ---------- */
+.big-stat {
+  display: grid;
+  gap: 4px;
+}
+.big-stat .pct {
+  font-size: 58px;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  justify-self: start;
+  padding-right: 0.06em;
+  background: linear-gradient(120deg, var(--blue-ink), var(--violet));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.big-stat p {
+  margin: 6px 0 0;
+}
+.evo-sub {
+  color: var(--muted);
+}
+.evo-summary .bar {
+  margin: 10px 0 4px;
+}
+.evo-phrase {
+  font-weight: 700;
+}
+.evo-groups {
+  margin: 12px 0 0;
+  border-top: 1px solid var(--line);
+}
+.evo-group {
+  display: grid;
+  grid-template-columns: 1fr auto 3.4em;
+  gap: 10px;
+  align-items: baseline;
+  padding: 11px 0;
+}
+.evo-group:last-child {
+  padding-bottom: 0;
+}
+.evo-group strong {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.stat-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.stat-pair > div {
+  display: grid;
+  gap: 2px;
+}
+.stat-pair strong {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.stat-pair span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.stat-pair.inner {
+  margin: 8px 0 12px;
+}
+.stat-pair.inner > div {
+  padding: 13px 14px;
+  border-radius: var(--radius-m);
+  background: var(--inset);
+}
+.stat-pair.inner strong {
+  font-size: 20px;
+}
+.stat-pair + p.muted {
+  margin: 0 6px 14px;
+}
+
+/* ---------- Calendarios con número ---------- */
+.cal {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+  margin-bottom: 12px;
+}
+.cal-h {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--muted);
+  padding-bottom: 2px;
+}
+.cal-d {
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1.5px solid transparent;
+  border-radius: 13px;
+  background: var(--inset);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: transform 0.2s var(--spring);
+}
+.cal-d:active {
+  transform: scale(0.9);
+}
+.cal-d:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.cal-d.partial {
+  background: color-mix(in srgb, var(--mint) 38%, transparent);
+}
+.cal-d.done,
+.cal-d.lvl-4 {
+  background: linear-gradient(140deg, #3ba68c, #2a8a73);
+  color: #fff;
+  font-weight: 750;
+}
+.cal-d.off:not(.done):not(.partial) {
+  background: transparent;
+  color: var(--muted);
+  border: 1.5px dashed var(--line);
+}
+.cal-d.today,
+.cal-d.done.today {
+  border: 2px solid var(--coral);
+}
+.cal-d.sel {
+  outline: 2px solid var(--blue);
+  outline-offset: 1.5px;
+}
+.cal-d.lvl-n {
+  background: transparent;
+}
+.lvl-0 {
+  background: var(--inset);
+}
+.lvl-1 {
+  background: color-mix(in srgb, var(--mint) 26%, transparent);
+}
+.lvl-2 {
+  background: color-mix(in srgb, var(--mint) 55%, transparent);
+}
+.lvl-3 {
+  background: var(--mint);
+}
+.cal-d.lvl-3 {
+  color: #10382e;
+  font-weight: 700;
+}
+.heat-legend i.lvl-4 {
+  background: #2f9079;
+}
+.week-cal .cal-d {
+  font-size: 16px;
+}
+.heat-legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.heat-legend i {
+  width: 14px;
+  height: 14px;
+  border-radius: 5px;
+}
+.day-detail {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.day-detail h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.day-detail .btn {
+  width: 100%;
+}
+.day-detail .check,
+.day-detail .stepper {
+  width: auto;
+}
+.day-detail .check {
+  width: 50px;
+}
+.detail-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  font-size: 15px;
+}
+.detail-row > span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.detail-row small {
+  text-align: right;
+}
+.state-ico {
+  color: color-mix(in srgb, var(--muted) 60%, transparent);
+}
+.state-ico.on {
+  color: var(--mint-ink);
+}
+.hab-day {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* ---------- Constancia (barras) ---------- */
+.evo {
+  display: flex;
+  align-items: stretch;
+  gap: 5px;
+  height: 128px;
+  margin-top: 8px;
+}
+.evo-col {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 5px;
+  text-align: center;
+}
+.evo-val,
+.evo-label {
+  font-size: 9px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.evo-track {
+  display: flex;
+  align-items: flex-end;
+  border-radius: 8px;
+  background: var(--inset);
+  overflow: hidden;
+}
+.evo-track span {
+  display: block;
+  width: 100%;
+  border-radius: 8px;
+  background: linear-gradient(180deg, var(--violet), var(--blue));
+  transform-origin: bottom;
+  animation: grow 0.6s var(--ease) backwards;
+}
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+.runs li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 0;
+  font-size: 14px;
+}
+.runs li strong {
+  font-weight: 650;
+  white-space: nowrap;
+}

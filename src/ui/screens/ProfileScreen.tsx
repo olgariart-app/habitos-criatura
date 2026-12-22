@@ -3,14 +3,14 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { DEFAULT_REMINDER_DAYS } from '../../core/backup/reminder';
-import { CATEGORY_PALETTE } from '../../core/habits/categories';
+import { CATEGORY_PALETTE, categoryColor } from '../../core/habits/categories';
 import type { Category } from '../../core/types';
 import { getDB } from '../../data/db';
 import { createCategory, deleteCategory, recolorCategory, renameCategory, useCategories, useHabits } from '../../data/habitsRepo';
-import { setSetting } from '../../data/settingsRepo';
+import { setSetting, type Theme } from '../../data/settingsRepo';
 import { APP_VERSION, BUILD_TIME, useAppStatus } from '../appStatus';
 import { Dialog } from '../components/Dialog';
-import { IconBell, IconData, IconPalette, IconTags, IconUser } from '../components/Icons';
+import { IconBell, IconData, IconPalette, IconRight, IconTags, IconUser } from '../components/Icons';
 import { SubHeader } from '../components/SubHeader';
 import { ScreenHeader } from './Placeholders';
 
@@ -26,9 +26,7 @@ function MenuRow({ to, icon, title, desc }: { to: string; icon: ReactNode; title
           <strong>{title}</strong>
           <small>{desc}</small>
         </span>
-        <span className="menu-go" aria-hidden="true">
-          ›
-        </span>
+        <IconRight size={18} className="menu-go" />
       </Link>
     </li>
   );
@@ -56,7 +54,7 @@ export function ProfileScreen() {
           title="Datos y copias de seguridad"
           desc={s.lastExportAt ? `Última copia: ${fmtDateTime(s.lastExportAt)}` : 'Aún no has exportado ninguna copia'}
         />
-        <MenuRow to="/perfil/apariencia" icon={<IconPalette />} title="Apariencia" desc="Tema de la app" />
+        <MenuRow to="/perfil/apariencia" icon={<IconPalette />} title="Apariencia" desc="Claro, oscuro o automático" />
       </ul>
       {s.backupDue && (
         <p className="muted small center">
@@ -136,7 +134,7 @@ function CategoryRow({ c, count, onDelete }: { c: Category; count: number; onDel
     <li className="cat-item">
       <div className="cat-row">
         <button className="dot-btn" aria-label={`Cambiar color de ${c.name}`} aria-expanded={open} onClick={() => setOpen(!open)}>
-          <i className="dot big-dot" style={{ background: c.color }} />
+          <i className="dot big-dot" style={{ background: categoryColor(c.color) }} />
         </button>
         <input
           value={name}
@@ -162,7 +160,7 @@ function CategoryRow({ c, count, onDelete }: { c: Category; count: number; onDel
       </div>
       {open && (
         <ColorPicker
-          value={c.color}
+          value={categoryColor(c.color)}
           onPick={(color) => {
             void recolorCategory(c.id, color);
             setOpen(false);
@@ -306,7 +304,11 @@ export function ProfileNotificationsScreen() {
 
 // --- E. Apariencia ----------------------------------------------------------------
 
-export const THEMES = [{ id: 'calido', name: 'Cálido', desc: 'Crema, verde salvia y terracota' }] as const;
+const THEMES: { id: Theme; name: string }[] = [
+  { id: 'auto', name: 'Automático' },
+  { id: 'claro', name: 'Claro' },
+  { id: 'oscuro', name: 'Oscuro' },
+];
 
 export function ProfileAppearanceScreen() {
   const s = useAppStatus();
@@ -315,23 +317,25 @@ export function ProfileAppearanceScreen() {
       <SubHeader title="Apariencia" />
       <section className="card">
         <h2>Tema</h2>
-        <ul className="plain-list">
+        <p className="muted small">En automático, la app cambia a la vez que el modo claro u oscuro del iPhone.</p>
+        <div className="themes" role="radiogroup" aria-label="Tema">
           {THEMES.map((t) => (
-            <li key={t.id} className="theme-row">
-              <span className="theme-swatches" aria-hidden="true">
-                <i style={{ background: '#f6f1e7' }} />
-                <i style={{ background: '#7f9a6e' }} />
-                <i style={{ background: '#b5684a' }} />
+            <button
+              key={t.id}
+              role="radio"
+              aria-checked={s.settings.theme === t.id}
+              className={`theme-opt ${s.settings.theme === t.id ? 'on' : ''}`}
+              onClick={() => void setSetting(getDB(), 'theme', t.id)}
+            >
+              <span className={`theme-mini ${t.id}`} aria-hidden="true">
+                <i />
+                <i />
+                <i />
               </span>
-              <span className="menu-text">
-                <strong>{t.name}</strong>
-                <small>{t.desc}</small>
-              </span>
-              {s.settings.theme === t.id && <span className="ok small">Predeterminado ✓</span>}
-            </li>
+              {t.name}
+            </button>
           ))}
-        </ul>
-        <p className="muted small">Más adelante podrás elegir otros temas aquí.</p>
+        </div>
       </section>
     </>
   );

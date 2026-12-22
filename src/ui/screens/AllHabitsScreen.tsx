@@ -1,9 +1,11 @@
 // Lista de todos los hábitos por categoría, y los archivados.
 import { Link, useNavigate } from 'react-router';
 import type { Habit } from '../../core/types';
+import { categoryColor } from '../../core/habits/categories';
 import { describeFrequency } from '../../core/habits/describe';
 import { openPause } from '../../core/habits/progress';
 import { useCategories, useHabits } from '../../data/habitsRepo';
+import { IconLeft } from '../components/Icons';
 
 function List({ items }: { items: Habit[] }) {
   return (
@@ -37,7 +39,7 @@ export function AllHabitsScreen() {
     <>
       <header className="screen-header with-back">
         <button className="back" onClick={() => nav(-1)}>
-          ‹ Volver
+          <IconLeft size={18} /> Volver
         </button>
         <h1>Todos mis hábitos</h1>
       </header>
@@ -49,7 +51,7 @@ export function AllHabitsScreen() {
       {groups.map((g) => (
         <section key={g.key} className="card">
           <h2>
-            {g.color && <i className="dot" style={{ background: g.color }} />}
+            {g.color && <i className="dot" style={{ background: categoryColor(g.color) }} />}
             {g.name}
           </h2>
           <List items={g.items} />

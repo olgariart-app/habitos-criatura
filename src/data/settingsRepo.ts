@@ -3,24 +3,29 @@ import { DEFAULT_REMINDER_DAYS } from '../core/backup/reminder';
 import type { AppDB } from './db';
 import { getMeta, setMeta } from './metaRepo';
 
+export type Theme = 'auto' | 'claro' | 'oscuro';
+const THEMES: unknown[] = ['auto', 'claro', 'oscuro'];
+
 export type Settings = {
   userName: string;
   weekStartsOn: 1 | 7; // 1 = lunes, 7 = domingo
   backupReminderDays: number;
-  theme: 'calido'; // preparado para más temas en el futuro
+  theme: Theme;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
   userName: '',
   weekStartsOn: 1,
   backupReminderDays: DEFAULT_REMINDER_DAYS,
-  theme: 'calido',
+  theme: 'auto',
 };
 
 export async function getSettings(db: AppDB): Promise<Settings> {
   const rows = await db.settings.toArray();
   const out: Settings = { ...DEFAULT_SETTINGS };
   for (const r of rows) if (r.key in out) (out as Record<string, unknown>)[r.key] = r.value;
+  // El tema «cálido» de versiones anteriores ya no existe.
+  if (!THEMES.includes(out.theme)) out.theme = DEFAULT_SETTINGS.theme;
   return out;
 }
 

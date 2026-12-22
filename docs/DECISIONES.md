@@ -57,3 +57,12 @@ El identificador del registro es `hábito:fecha`, así es imposible duplicar reg
 - Una única tabla `game` (clave y valor) hasta definir las mecánicas de la criatura.
 - Del motor anterior se conserva lo genérico: lienzo, modelos, cámara, gestos, luz, rutas,
   movimiento y guardado automático.
+
+## 10. Identidad visual nueva (22 de diciembre de 2026)
+
+- Base neutra con degradados muy suaves; el color marca jerarquía: azul y violeta para actuar,
+  menta para lo cumplido, coral para hoy y los avisos, amarillo para créditos y recompensas.
+- Todos los colores, sombras y radios salen de `src/ui/styles/tokens.css`, con modo claro y oscuro.
+- La letra (Plus Jakarta Sans) va incluida en la app: no se descarga de ningún servicio externo.
+- Las categorías creadas con la paleta antigua se ven con el tono equivalente de la nueva, sin
+  cambiar lo guardado (`categoryColor`).

@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
-import { HashRouter, NavLink, Navigate, Route, Routes, useNavigate } from 'react-router';
-import { IconHabits, IconProfile, IconStats, IconWorld } from './components/Icons';
+import { useEffect, useLayoutEffect, useState } from 'react';
+import { HashRouter, NavLink, Navigate, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router';
+import { IconData, IconHabits, IconProfile, IconStats, IconWorld } from './components/Icons';
+import { BurstLayer } from './components/Burst';
 import { useAppStatus } from './appStatus';
 import { HabitsScreen } from './screens/HabitsScreen';
 import { HabitFormScreen } from './screens/HabitFormScreen';
@@ -17,6 +18,7 @@ function BackupBanner() {
   if (!s.backupDue) return null;
   return (
     <button className="banner" onClick={() => nav('/perfil/datos')}>
+      <IconData size={22} />
       <span>
         <strong>Haz una copia de seguridad.</strong> {s.lastExportAt ? 'Han pasado varios días desde la última.' : 'Aún no has guardado ninguna.'}
       </span>
@@ -50,14 +52,28 @@ const TABS = [
 
 function Shell() {
   const { settings } = useAppStatus();
+  const { pathname } = useLocation();
+  const navigation = useNavigationType();
+  useLayoutEffect(() => {
+    // Una sección nueva empieza arriba; al volver atrás se respeta la posición.
+    if (navigation !== 'POP') window.scrollTo(0, 0);
+  }, [pathname, navigation]);
   useEffect(() => {
-    // Preparado para temas: los colores salen de variables CSS según data-theme.
-    document.documentElement.dataset.theme = settings.theme ?? 'calido';
+    // Los colores salen de variables CSS según data-theme; en «automático» manda el sistema.
+    const system = window.matchMedia('(prefers-color-scheme: dark)');
+    const apply = () => {
+      const dark = settings.theme === 'oscuro' || (settings.theme === 'auto' && system.matches);
+      document.documentElement.dataset.theme = dark ? 'oscuro' : 'claro';
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#14172a' : '#f3f4fa');
+    };
+    apply();
+    system.addEventListener('change', apply);
+    return () => system.removeEventListener('change', apply);
   }, [settings.theme]);
   return (
     <div className="shell">
       <BackupBanner />
-      <main className="content">
+      <main className="content" key={pathname}>
         <Routes>
           <Route path="/habitos" element={<HabitsScreen />} />
           <Route path="/habitos/nuevo" element={<HabitFormScreen />} />
@@ -76,6 +92,7 @@ function Shell() {
         </Routes>
       </main>
       <SavedPill />
+      <BurstLayer />
       <nav className="tabbar" aria-label="Secciones">
         {TABS.map(({ to, label, Icon }) => (
           <NavLink key={to} to={to} className={({ isActive }) => `tab ${isActive ? 'active' : ''}`}>
