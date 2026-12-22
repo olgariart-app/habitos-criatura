@@ -9,10 +9,13 @@ import { categoryColor } from '../../core/habits/categories';
 import { describeFrequency, describeProgress } from '../../core/habits/describe';
 import { evolution, monthRange, rangeStats, weekRange } from '../../core/habits/stats';
 import { archiveHabit, deleteHabitForever, pauseHabit, restoreHabit, resumeHabit, useCategories, useHabits, useLogs } from '../../data/habitsRepo';
+import { DIFFICULTY } from '../../core/game/config/economy';
+import { bonusFor } from '../../core/game/wallet';
+import { useDifficulty } from '../../data/game/walletRepo';
 import { APP_VERSION, useAppStatus } from '../appStatus';
 import { Dialog } from '../components/Dialog';
 import { HabitCalendar } from '../components/HabitCalendar';
-import { IconLeft } from '../components/Icons';
+import { IconCoin, IconLeft } from '../components/Icons';
 
 export function dayLabel(day: ISODate, today: ISODate): string {
   if (day === today) return 'Hoy';
@@ -32,6 +35,7 @@ export function HabitDetailScreen() {
   const { settings } = useAppStatus();
   const [modal, setModal] = useState<'none' | 'archive' | 'delete'>('none');
   const [showRuns, setShowRuns] = useState(false);
+  const difficulty = useDifficulty(id);
   const today = localDay();
   const habit = habits?.find((h) => h.id === id);
   const hl = useMemo(() => (logs ?? []).filter((l) => l.habitId === id), [logs, id]);
@@ -158,6 +162,24 @@ export function HabitDetailScreen() {
           Los días que no tocan, las pausas y el periodo en curso no rompen la racha. Romperla no borra nada: tu récord se conserva.
         </p>
       </section>
+
+      {difficulty && (
+        <section className="card">
+          <h2>Recompensa</h2>
+          <div className="credit-table">
+            <div>
+              <span>Dificultad {DIFFICULTY[difficulty].name.toLowerCase()}</span>
+              <strong>
+                <IconCoin size={16} /> {DIFFICULTY[difficulty].credits}
+              </strong>
+            </div>
+            <div>
+              <span>Bonificación por racha</span>
+              <strong>+{bonusFor(streaks.current)} %</strong>
+            </div>
+          </div>
+        </section>
+      )}
 
       <section className="card">
         <h2>Constancia</h2>

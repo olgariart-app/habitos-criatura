@@ -53,10 +53,14 @@ describe('arquitectura', () => {
     expect(check('src/core/game', /^(three|@react-three|react)/)).toEqual([]);
   });
 
-  it('el juego no usa los datos ni la lógica de los hábitos (todavía sin integración)', () => {
+  it('solo la capa de recompensas (core/rewards y data/rewards) une los hábitos con el juego', () => {
     expect(check('src/game', /(habitsRepo|core\/habits|ui\/)/)).toEqual([]);
     expect(check('src/data/game', /(habitsRepo|core\/habits)/)).toEqual([]);
-    expect(check('src/data', /data\/game|\/game\//).filter((x) => !x.startsWith(join('src', 'data', 'game')))).toEqual([]);
+    expect(check('src/data', /data\/game|\/game\//).filter((x) => !/^src.data.(game|rewards)/.test(x))).toEqual([]);
+    expect(check('src/core/game', /rewards/)).toEqual([]);
+    expect(check('src/core/habits', /rewards/)).toEqual([]);
+    // Las recompensas leen los hábitos, pero nunca los escriben.
+    expect(files('src/data/rewards').filter((f) => /db\.(habits|logs|categories|settings)\.(put|add|update|delete|clear|bulk|modify)/.test(readFileSync(f, 'utf8')))).toEqual([]);
   });
 
   it('Three.js y React Three Fiber solo se usan dentro de src/game', () => {
@@ -75,6 +79,7 @@ describe('arquitectura', () => {
     // fija: solo contiene el import dinámico del juego.
     const offenders = files('src')
       .filter((f) => !f.startsWith(join('src', 'game')))
+      .filter((f) => !/^src.(core|data)./.test(f)) // ahí «../game» es la lógica o los datos del juego
       .flatMap((f) =>
         staticImportsOf(f)
           .filter((s) => /(^|\/)game(\/|$)/.test(s) && !/core\/game|data\/game/.test(s) && !s.startsWith('./') && !/\/game(\/index)?$/.test(s))

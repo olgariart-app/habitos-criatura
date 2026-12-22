@@ -13,6 +13,7 @@ import { Dialog } from '../components/Dialog';
 import { IconBell, IconData, IconPalette, IconRight, IconTags, IconUser } from '../components/Icons';
 import { SubHeader } from '../components/SubHeader';
 import { ScreenHeader } from './Placeholders';
+import { GradeCard } from './ProgressScreen';
 
 const fmtDateTime = (iso: string) =>
   new Date(iso).toLocaleString('es-ES', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -39,6 +40,9 @@ export function ProfileScreen() {
   return (
     <>
       <ScreenHeader title="Perfil" subtitle={name ? `Hola, ${name}` : undefined} />
+      <Link to="/perfil/progreso" className="grade-card-link" aria-label="Créditos y grados">
+        <GradeCard />
+      </Link>
       <ul className="menu card">
         <MenuRow to="/perfil/cuenta" icon={<IconUser />} title="Mi perfil" desc="Nombre y día de inicio de la semana" />
         <MenuRow

@@ -6,9 +6,11 @@ import { localDay } from '../../core/habits/dates';
 import { WEEKDAY_SHORT, describeFrequency } from '../../core/habits/describe';
 import { getDB } from '../../data/db';
 import { ensureDefaultCategories } from '../../data/upgradeService';
+import { DEFAULT_DIFFICULTY, DIFFICULTIES, DIFFICULTY, type Difficulty } from '../../core/game/config/economy';
+import { setDifficulty, useDifficulty } from '../../data/game/walletRepo';
 import { useAppStatus } from '../appStatus';
 import { NumInput } from '../components/NumInput';
-import { IconClose, IconLeft } from '../components/Icons';
+import { IconClose, IconCoin, IconLeft } from '../components/Icons';
 import { createCategory, createHabit, updateHabit, useCategories, useHabits, validateHabit, type HabitInput } from '../../data/habitsRepo';
 
 type Kind = Frequency['kind'];
@@ -66,6 +68,10 @@ export function HabitFormScreen() {
   const [newCat, setNewCat] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(!id);
+  // La dificultad es del juego: se guarda aparte y no forma parte del hábito.
+  const savedLevel = useDifficulty(id);
+  const [chosen, setLevel] = useState<Difficulty | null>(null);
+  const level = chosen ?? savedLevel ?? DEFAULT_DIFFICULTY;
 
   useEffect(() => {
     if (!editing || loaded) return;
@@ -104,7 +110,8 @@ export function HabitFormScreen() {
     if (err) return setError(err);
     try {
       if (editing) await updateHabit(editing.id, input, undefined, settings.weekStartsOn);
-      else await createHabit(input);
+      const habitId = editing ? editing.id : await createHabit(input);
+      await setDifficulty(habitId, level);
       nav(editing ? `/habitos/${editing.id}` : '/habitos', { replace: true });
     } catch (e) {
       setError((e as Error).message);
@@ -271,6 +278,23 @@ export function HabitFormScreen() {
             estadísticas y rachas pasadas no cambian.
           </p>
         )}
+      </section>
+
+      <section className="card form">
+        <h2>Dificultad</h2>
+        <p className="muted small">Cuánto te cuesta a ti. Decide los créditos que ganas cada vez que lo completas; no cambia tus estadísticas.</p>
+        <div className="levels" role="radiogroup" aria-label="Dificultad">
+          {DIFFICULTIES.map((d) => (
+            <button key={d} role="radio" aria-checked={level === d} className={`level ${level === d ? 'on' : ''}`} onClick={() => setLevel(d)}>
+              {DIFFICULTY[d].name}
+              <span className="credit-inline">
+                <IconCoin size={14} />
+                {DIFFICULTY[d].credits}
+              </span>
+            </button>
+          ))}
+        </div>
+        {editing && savedLevel !== level && <p className="muted small field-hint">Se aplica a partir de ahora: lo que ya has ganado no cambia.</p>}
       </section>
 
       {error && <p className="form-error">{error}</p>}

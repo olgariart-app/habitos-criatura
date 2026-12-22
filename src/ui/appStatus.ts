@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { isBackupDue } from '../core/backup/reminder';
 import type { BackupCounts } from '../core/backup/format';
+import { WELCOME_CREDITS } from '../core/game/config/economy';
+import { syncRewards, type RewardChange } from '../data/rewards/rewardsService';
 import { getDB, onSaved } from '../data/db';
 import { currentFingerprint, dailySnapshotIfNeeded, hasUserData, readAllData } from '../data/backupService';
 import { getMeta, setMeta } from '../data/metaRepo';
@@ -25,6 +27,8 @@ export type AppStatus = {
   backupDue: boolean;
   persisted: boolean | null;
   lastSavedAt: Date | null;
+  /** Última recompensa o corrección, para avisar. */
+  lastReward: RewardChange | null;
 };
 
 let status: AppStatus = {
@@ -37,6 +41,7 @@ let status: AppStatus = {
   backupDue: false,
   persisted: null,
   lastSavedAt: null,
+  lastReward: null,
 };
 const listeners = new Set<() => void>();
 function set(patch: Partial<AppStatus>) {
@@ -72,6 +77,19 @@ export async function refreshStatus(): Promise<void> {
   });
 }
 
+/** Pone al día los créditos con los hábitos. Si falla, los hábitos siguen funcionando igual. */
+async function updateRewards(): Promise<boolean> {
+  try {
+    const r = await syncRewards(getDB());
+    if (!r.first && r.credits === 0 && r.xp === 0) return false;
+    set({ lastReward: r.first ? { ...r, credits: r.credits + WELCOME_CREDITS } : r });
+    return true;
+  } catch (e) {
+    console.error('No se pudieron calcular las recompensas', e);
+    return false;
+  }
+}
+
 let started = false;
 /** Tareas al abrir la app: copia interna diaria, permiso de almacenamiento y estado. */
 export async function startup(): Promise<void> {
@@ -79,8 +97,10 @@ export async function startup(): Promise<void> {
   started = true;
   const db = getDB();
   onSaved((at) => {
-    set({ lastSavedAt: at });
-    void refreshStatus();
+    void updateRewards().then((rewarded) => {
+      if (!rewarded) set({ lastSavedAt: at }); // el aviso de créditos ya confirma el guardado
+      return refreshStatus();
+    });
   });
   await upgradeLocalData(db, APP_VERSION).catch(() => 0);
   await ensureDefaultCategories(db).catch(() => undefined);
@@ -88,6 +108,7 @@ export async function startup(): Promise<void> {
     await setMeta(db, 'firstDataAt', new Date().toISOString());
   }
   await dailySnapshotIfNeeded(db, APP_VERSION).catch(() => false);
+  await updateRewards();
   await refreshStatus();
   set({ persisted: await requestPersistentStorage().catch(() => null) });
 }
