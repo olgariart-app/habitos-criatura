@@ -11,6 +11,7 @@ import { LogControl } from '../components/LogControl';
 import { CategoryIcon, IconDown, IconPlus } from '../components/Icons';
 import { MonthDots } from '../components/MonthDots';
 import { dailyCompletion } from '../../core/habits/stats';
+import { WalletPill } from '../components/WalletPill';
 import { useAppStatus } from '../appStatus';
 import { ScreenHeader } from './Placeholders';
 
@@ -130,7 +131,7 @@ export function HabitsScreen() {
 
   return (
     <>
-      <ScreenHeader title="Hábitos" />
+      <ScreenHeader title="Hábitos" action={<WalletPill />} />
       <DateHero day={day} />
 
       <MonthDots month={month} day={day} today={today} weekStartsOn={settings.weekStartsOn} habits={habits} logs={logs} onMonth={setMonth} onSelect={setDay}>

@@ -28,6 +28,17 @@ Estados: Pendiente · En desarrollo · Implementada · Probada (tests automátic
 | Iconos propios de un solo estilo, también por categoría | Probada | Sin emojis |
 | Animaciones al completar, al cambiar de sección y en las barras | Probada | Respetan «Reducir movimiento» del iPhone |
 
+## Fase 2: créditos, experiencia y grados (22 de diciembre, versión 0.3.0)
+
+| Funcionalidad | Estado | Notas |
+| --- | --- | --- |
+| Dificultad por hábito (5 niveles) | Probada | No existía: se guarda en los datos del juego; sin elegir cuenta como media |
+| Créditos por cumplimiento, una sola vez | Probada | Recargar, importar o pulsar varias veces no duplica |
+| Corrección al desmarcar | Probada | Se retira la recompensa y al volver a marcar vuelve la misma |
+| Bonificación por racha (3, 7, 14 y 30 cumplimientos seguidos) | Probada | En la frecuencia de cada hábito |
+| Experiencia y cinco grados | Probada | La app no tenía experiencia: se crea una sola, a partir de los cumplimientos |
+| Pantalla «Créditos y grados» | Probada | Perfil, o tocando el saldo |
+
 # Heredado de habitos-jardin
 
 ## Fase 3: sistema de hábitos

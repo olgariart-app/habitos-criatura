@@ -69,6 +69,7 @@ export function ProfileDataScreen() {
 
   const reloadSnapshots = () => listSnapshots(db).then(setSnapshots);
   useEffect(() => {
+    void refreshStatus(); // los datos del juego cambian sin pasar por el aviso de guardado
     void reloadSnapshots();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s.fingerprint]);
@@ -116,9 +117,10 @@ export function ProfileDataScreen() {
   const confirmImport = (backup: Backup, summary: BackupSummary) =>
     run(async () => {
       const undo = await importBackup(db, backup, APP_VERSION);
-      await refreshStatus();
       // Solo se comparan las tablas importadas: una copia de habitos-jardin no trae datos de este juego.
+      // Se comprueba enseguida, antes de que se pongan al día los créditos.
       const fp = await currentFingerprint(db, summary.scope);
+      await refreshStatus();
       setModal({
         kind: 'message',
         title: fp === summary.fingerprint ? 'Datos recuperados' : 'Atención',

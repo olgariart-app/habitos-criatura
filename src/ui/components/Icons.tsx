@@ -205,3 +205,13 @@ export function CategoryIcon({ name, size = 20 }: { name?: string; size?: number
   const Found = CATEGORY_ICONS.find(([re]) => name && re.test(name))?.[1] ?? IconGoal;
   return <Found size={size} />;
 }
+
+// --- Economía ------------------------------------------------------------------------
+export const IconCoin = icon(<path d="M12 5.5l1.7 4.1 4.4.4-3.3 2.9 1 4.3L12 14.9l-3.8 2.3 1-4.3L5.9 10l4.4-.4z" />, <path d="M12 5.5l1.7 4.1 4.4.4-3.3 2.9 1 4.3L12 14.9l-3.8 2.3 1-4.3L5.9 10l4.4-.4z" />);
+export const IconLock = icon(
+  <>
+    <rect x="5" y="10.5" width="14" height="9.5" rx="3" />
+    <path d="M8.3 10.5V8a3.7 3.7 0 0 1 7.4 0v2.5" />
+  </>,
+  <rect x="5" y="10.5" width="14" height="9.5" rx="3" />,
+);

@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useState } from 'react';
 import { HashRouter, NavLink, Navigate, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router';
 import { IconData, IconHabits, IconProfile, IconStats, IconWorld } from './components/Icons';
 import { BurstLayer } from './components/Burst';
+import { RewardToast } from './components/RewardToast';
 import { useAppStatus } from './appStatus';
 import { HabitsScreen } from './screens/HabitsScreen';
 import { HabitFormScreen } from './screens/HabitFormScreen';
@@ -10,6 +11,7 @@ import { AllHabitsScreen } from './screens/AllHabitsScreen';
 import { WorldScreen } from './screens/WorldScreen';
 import { StatsScreen } from './screens/StatsScreen';
 import { ProfileAccountScreen, ProfileAppearanceScreen, ProfileHabitsScreen, ProfileNotificationsScreen, ProfileScreen } from './screens/ProfileScreen';
+import { ProgressScreen } from './screens/ProgressScreen';
 import { ProfileDataScreen } from './screens/ProfileDataScreen';
 
 function BackupBanner() {
@@ -83,6 +85,7 @@ function Shell() {
           <Route path="/mundo" element={<WorldScreen />} />
           <Route path="/evolucion" element={<StatsScreen />} />
           <Route path="/perfil" element={<ProfileScreen />} />
+          <Route path="/perfil/progreso" element={<ProgressScreen />} />
           <Route path="/perfil/cuenta" element={<ProfileAccountScreen />} />
           <Route path="/perfil/habitos" element={<ProfileHabitsScreen />} />
           <Route path="/perfil/notificaciones" element={<ProfileNotificationsScreen />} />
@@ -92,6 +95,7 @@ function Shell() {
         </Routes>
       </main>
       <SavedPill />
+      <RewardToast />
       <BurstLayer />
       <nav className="tabbar" aria-label="Secciones">
         {TABS.map(({ to, label, Icon }) => (

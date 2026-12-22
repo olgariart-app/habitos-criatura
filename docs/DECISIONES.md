@@ -66,3 +66,18 @@ El identificador del registro es `hábito:fecha`, así es imposible duplicar reg
 - La letra (Plus Jakarta Sans) va incluida en la app: no se descarga de ningún servicio externo.
 - Las categorías creadas con la paleta antigua se ven con el tono equivalente de la nueva, sin
   cambiar lo guardado (`categoryColor`).
+
+## 11. Economía conectada a los hábitos (22 de diciembre de 2026)
+
+- La capa `core/rewards` + `data/rewards` es la única que conoce los dos sistemas. Lee los hábitos
+  y nunca los modifica.
+- Cada cumplimiento tiene un identificador fijo (hábito, día y número de vez). La recompensa se
+  guarda con ese identificador y su importe no cambia: sincronizar es repetible sin duplicar.
+- Desmarcar desactiva la recompensa; volver a marcar reactiva la misma. Si los créditos ya se
+  habían gastado, el saldo se queda en 0 y se compensa con las siguientes recompensas.
+- Hábitos semanales, mensuales o cada X días: se premia cada sesión hasta el objetivo del periodo.
+- Pausar, archivar, borrar o cambiar la frecuencia de un hábito no quita lo ya ganado.
+- Lo anterior a la activación de la economía da experiencia, pero no créditos.
+- No había dificultad ni experiencia en la app: la dificultad se guarda en los datos del juego y la
+  experiencia es la suma de los cumplimientos. Todos los valores están en
+  `core/game/config/economy.ts`.
