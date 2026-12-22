@@ -1,6 +1,6 @@
 // Ciclo de día y noche: cuánta luz de día hay a una hora (de 0 = noche a 1 = día). Se calcula
 // siempre con la hora del dispositivo, así funciona aunque la app haya estado cerrada; no hay
-// ningún reloj en marcha. Solo cambia el aspecto: no influye en los cultivos ni en nada más.
+// ningún reloj en marcha. Solo cambia el aspecto: no influye en nada más.
 import { DAYLIGHT, type DaylightConfig } from './catalog/daylight';
 
 const hoursOf = (d: Date) => d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600 + d.getMilliseconds() / 3_600_000;

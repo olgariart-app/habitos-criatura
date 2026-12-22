@@ -58,8 +58,8 @@ describe('formato de la copia', () => {
 
   it('rechaza una copia sin una tabla', async () => {
     const backup = await buildBackup(buildTestData(NOW), '0.2.0', NOW.toISOString());
-    delete (backup.data as Partial<typeof backup.data>).plots;
-    expect(await validateBackup(JSON.stringify(backup))).toMatchObject({ ok: false, error: expect.stringContaining('plots') });
+    delete (backup.data as Partial<typeof backup.data>).logs;
+    expect(await validateBackup(JSON.stringify(backup))).toMatchObject({ ok: false, error: expect.stringContaining('logs') });
   });
 
   it('rechaza filas duplicadas', async () => {
@@ -75,7 +75,7 @@ describe('formato de la copia', () => {
   });
 
   it('nombre de archivo con fecha', () => {
-    expect(backupFileName(new Date(2026, 11, 18, 9, 5))).toBe('habitos-jardin-copia-2026-12-18-0905.json');
+    expect(backupFileName(new Date(2026, 11, 18, 9, 5))).toBe('habitos-criatura-copia-2026-12-18-0905.json');
   });
 });
 

@@ -56,7 +56,7 @@ export function isWalkable(g: NavGrid, p: Vec2): boolean {
   return g.blocked[toCell(g, p.x) * g.n + toCell(g, p.z)] === 0;
 }
 
-/** Punto libre más cercano (por si se toca dentro de un obstáculo, p. ej. una parcela). */
+/** Punto libre más cercano (por si se toca dentro de un obstáculo). */
 export function nearestWalkable(g: NavGrid, p: Vec2, from?: Vec2): Vec2 | null {
   const cx = toCell(g, p.x);
   const cz = toCell(g, p.z);

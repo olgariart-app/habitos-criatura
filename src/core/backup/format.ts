@@ -1,22 +1,12 @@
 // Formato del archivo de copia de seguridad: crear, comprobar y resumir.
 // Lógica pura: no lee ni escribe en la base de datos.
-import { upgradeHabit } from '../habits/upgrade';
-import {
-  LEGACY_TABLES,
-  TABLE_KEYS,
-  TABLE_NAMES,
-  emptyData,
-  tablesInSchema,
-  tablesOwnedBySchema,
-  type AppData,
-  type ISODateTime,
-  type TableName,
-} from '../types';
+import { HABIT_TABLES, TABLE_KEYS, TABLE_NAMES, type AppData, type ISODateTime, type TableName } from '../types';
+import { ORIGINAL_FORMAT, ORIGINAL_SCHEMA_VERSION, ORIGINAL_TABLE_KEYS, habitsFromOriginal, originalTablesInSchema } from './original';
 
-export const BACKUP_FORMAT = 'habitos-jardin-backup';
+export const BACKUP_FORMAT = 'habitos-criatura-backup';
 export const BACKUP_FORMAT_VERSION = 1;
 /** Versión de la estructura de datos. Sube cuando cambian las tablas. */
-export const SCHEMA_VERSION = 6; // 3: tablas propias del juego (mundo y progresión); 4: registro de operaciones; 5: distribución del jardín; 6: decoración comprada
+export const SCHEMA_VERSION = 1;
 
 export type BackupCounts = Record<TableName, number>;
 
@@ -31,7 +21,7 @@ export type Backup = {
   data: AppData;
   /**
    * Solo en memoria, nunca en el archivo: tablas que esta copia sustituye al importarla.
-   * Una copia antigua (sin datos del juego) no toca las tablas del juego.
+   * Una copia de la app original (habitos-jardin) solo trae hábitos y no toca el juego.
    */
   scope?: TableName[];
 };
@@ -59,24 +49,21 @@ export function canonicalStringify(value: unknown): string {
   return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalStringify(obj[k])}`).join(',')}}`;
 }
 
-/**
- * Ordena las filas de cada tabla por su clave, para que el orden no afecte a la huella.
- * Con `tables` solo incluye esas tablas (las copias antiguas tienen menos tablas y su
- * suma de control se calculó solo con ellas).
- */
-export function normalizeData(data: AppData, tables: TableName[] = TABLE_NAMES): AppData {
-  const out = emptyData();
-  for (const t of TABLE_NAMES) {
-    if (!tables.includes(t)) {
-      delete (out as Partial<AppData>)[t];
-      continue;
-    }
-    const key = TABLE_KEYS[t];
-    const rows = [...((data[t] ?? []) as unknown as Record<string, unknown>[])];
+/** Ordena las filas de cada tabla por su clave, para que el orden no afecte a la huella. */
+function sortTables(data: Record<string, unknown>, keys: Record<string, string>, tables: string[]): Record<string, unknown[]> {
+  const out: Record<string, unknown[]> = {};
+  for (const t of tables) {
+    const key = keys[t];
+    const rows = [...((data[t] ?? []) as Record<string, unknown>[])];
     rows.sort((a, b) => String(a[key]).localeCompare(String(b[key])));
-    (out[t] as unknown) = rows;
+    out[t] = rows;
   }
   return out;
+}
+
+/** Datos con las filas ordenadas. Con `tables` solo incluye esas tablas. */
+export function normalizeData(data: AppData, tables: TableName[] = TABLE_NAMES): AppData {
+  return sortTables(data, TABLE_KEYS, tables) as unknown as AppData;
 }
 
 async function sha256Hex(text: string): Promise<string> {
@@ -88,19 +75,20 @@ function countsOf(data: AppData): BackupCounts {
   return Object.fromEntries(TABLE_NAMES.map((t) => [t, data[t].length])) as BackupCounts;
 }
 
-async function checksumOf(schemaVersion: number, data: AppData): Promise<string> {
-  return `sha256:${await sha256Hex(canonicalStringify({ schemaVersion, data: normalizeData(data, tablesInSchema(schemaVersion)) }))}`;
+/** Suma de control: incluye la versión de la estructura y todas sus tablas ya ordenadas. */
+async function checksumOf(schemaVersion: number, sorted: unknown): Promise<string> {
+  return `sha256:${await sha256Hex(canonicalStringify({ schemaVersion, data: sorted }))}`;
 }
 
 /**
  * Huella corta de los datos: si dos huellas coinciden, los datos son idénticos.
- * Por defecto: las tablas de siempre y las nuevas del juego solo si tienen algo (así la
- * huella de quien no ha usado el juego no cambia con esta versión). Con `tables` (parte de
- * las tablas), solo esas: sirve para comprobar una importación de una copia antigua.
+ * Por defecto: las tablas de hábitos y las del juego solo si tienen algo (así la huella de
+ * quien no ha usado el juego no cambia al ampliarlo). Con `tables` (parte de las tablas),
+ * solo esas: sirve para comprobar una importación que no trae datos del juego.
  */
 export async function fingerprint(data: AppData, tables?: TableName[]): Promise<string> {
   const all = !tables || TABLE_NAMES.every((t) => tables.includes(t));
-  const use = !all ? tables : TABLE_NAMES.filter((t) => LEGACY_TABLES.includes(t) || (data[t]?.length ?? 0) > 0);
+  const use = !all ? tables : TABLE_NAMES.filter((t) => HABIT_TABLES.includes(t) || (data[t]?.length ?? 0) > 0);
   return (await sha256Hex(canonicalStringify(normalizeData(data, use)))).slice(0, 12);
 }
 
@@ -121,31 +109,14 @@ export async function buildBackup(data: AppData, appVersion: string, exportedAt:
 export function backupFileName(exportedAt: Date): string {
   const p = (n: number) => String(n).padStart(2, '0');
   const d = exportedAt;
-  return `habitos-jardin-copia-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.json`;
+  return `habitos-criatura-copia-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.json`;
 }
 
 /**
  * Migraciones entre versiones de la estructura de datos.
  * migrations[n] convierte datos de la versión n a la n + 1.
  */
-const migrations: Record<number, (data: AppData) => AppData> = {
-  // 1 → 2: los hábitos guardan reglas anteriores y pausas; «veces por semana» pasa a «días por semana».
-  1: (data) => ({ ...data, habits: data.habits.map(upgradeHabit) }),
-  // 2 → 3: tablas propias del juego (vacías) y escenario de cada parcela.
-  2: (data) => ({
-    ...data,
-    plots: (data.plots ?? []).map((p) => ({ sceneId: 'jardin', ...p })),
-    inventory: data.inventory ?? [],
-    world: data.world ?? [],
-    progress: data.progress ?? [],
-  }),
-  // 3 → 4: registro de operaciones económicas (vacío).
-  3: (data) => ({ ...data, ledger: data.ledger ?? [] }),
-  // 4 → 5: distribución del jardín (vacía = la de siempre).
-  4: (data) => ({ ...data, layout: data.layout ?? [] }),
-  // 5 → 6: decoración y ropa compradas (vacía).
-  5: (data) => ({ ...data, collection: data.collection ?? [] }),
-};
+const migrations: Record<number, (data: AppData) => AppData> = {};
 
 export function migrate(data: AppData, fromVersion: number): AppData {
   let out = data;
@@ -159,7 +130,11 @@ export function migrate(data: AppData, fromVersion: number): AppData {
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
-/** Comprueba un archivo de copia antes de importarlo. No modifica nada. */
+/**
+ * Comprueba un archivo de copia antes de importarlo. No modifica nada.
+ * También admite las copias de la app original (habitos-jardin): se comprueban enteras y se
+ * recuperan solo los hábitos y los ajustes, sin los datos del jardín.
+ */
 export async function validateBackup(text: string): Promise<ValidationResult> {
   let parsed: unknown;
   try {
@@ -167,22 +142,25 @@ export async function validateBackup(text: string): Promise<ValidationResult> {
   } catch {
     return { ok: false, error: 'El archivo no es una copia de seguridad válida (no se puede leer).' };
   }
-  if (!isObject(parsed) || parsed.format !== BACKUP_FORMAT) {
+  const original = isObject(parsed) && parsed.format === ORIGINAL_FORMAT;
+  if (!isObject(parsed) || (parsed.format !== BACKUP_FORMAT && !original)) {
     return { ok: false, error: 'Este archivo no es una copia de seguridad de esta app.' };
   }
   const { formatVersion, schemaVersion, data } = parsed;
   if (typeof formatVersion !== 'number' || formatVersion > BACKUP_FORMAT_VERSION) {
     return { ok: false, error: 'La copia es de una versión más nueva de la app. Actualiza la app e inténtalo de nuevo.' };
   }
-  if (typeof schemaVersion !== 'number' || schemaVersion < 1 || schemaVersion > SCHEMA_VERSION) {
+  if (typeof schemaVersion !== 'number' || schemaVersion < 1 || schemaVersion > (original ? ORIGINAL_SCHEMA_VERSION : SCHEMA_VERSION)) {
     return { ok: false, error: 'La versión de los datos de la copia no es compatible.' };
   }
   if (!isObject(data)) return { ok: false, error: 'La copia está incompleta: faltan los datos.' };
 
-  for (const t of tablesInSchema(schemaVersion)) {
+  const keys: Record<string, string> = original ? ORIGINAL_TABLE_KEYS : TABLE_KEYS;
+  const tables: string[] = original ? originalTablesInSchema(schemaVersion) : TABLE_NAMES;
+  for (const t of tables) {
     const rows = data[t];
     if (!Array.isArray(rows)) return { ok: false, error: `La copia está incompleta: falta la tabla «${t}».` };
-    const key = TABLE_KEYS[t];
+    const key = keys[t];
     const seen = new Set<string>();
     for (const r of rows) {
       if (!isObject(r) || (typeof r[key] !== 'string' && typeof r[key] !== 'number')) {
@@ -194,8 +172,7 @@ export async function validateBackup(text: string): Promise<ValidationResult> {
     }
   }
 
-  const typed = data as unknown as AppData;
-  if (parsed.checksum !== (await checksumOf(schemaVersion, typed))) {
+  if (parsed.checksum !== (await checksumOf(schemaVersion, sortTables(data, keys, tables)))) {
     return {
       ok: false,
       error: 'La copia está dañada o ha sido modificada (la suma de control no coincide). No se ha importado nada.',
@@ -203,9 +180,9 @@ export async function validateBackup(text: string): Promise<ValidationResult> {
   }
 
   let current: AppData;
-  const scope = tablesOwnedBySchema(schemaVersion);
+  const scope = original ? HABIT_TABLES : TABLE_NAMES;
   try {
-    current = normalizeData(migrate(typed, schemaVersion));
+    current = normalizeData(original ? habitsFromOriginal(data) : migrate(data as unknown as AppData, schemaVersion));
   } catch (e) {
     return { ok: false, error: `No se pudo actualizar la copia: ${(e as Error).message}` };
   }

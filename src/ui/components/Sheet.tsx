@@ -1,4 +1,4 @@
-// Hoja que sube desde abajo, para paneles que no son una pregunta (tienda, inventario).
+// Hoja que sube desde abajo, para paneles que no son una pregunta.
 // Se cierra con la ✕, tocando fuera o con Escape; cerrar no cambia ningún dato.
 import { useEffect, type ReactNode } from 'react';
 

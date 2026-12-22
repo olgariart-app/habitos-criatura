@@ -89,7 +89,7 @@ export function IsoCamera({ initial, onViewChange }: { initial?: CameraView; onV
       if (!pts.has(e.pointerId)) return;
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pts.size === 1 && drag && drag.id === e.pointerId) {
-        // Si el dedo está arrastrando la casa o una parcela (modo de edición), la vista no se mueve.
+        // Si el dedo está arrastrando un elemento del escenario, la vista no se mueve.
         if (isItemDragging()) {
           drag.x = e.clientX;
           drag.y = e.clientY;

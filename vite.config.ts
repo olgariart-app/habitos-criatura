@@ -17,9 +17,9 @@ export default defineConfig({
       injectRegister: false, // se registra en src/platform/updates.ts para buscar versiones nuevas al volver a la app
       includeAssets: ['icons/apple-touch-icon.png'],
       manifest: {
-        name: 'Hábitos y jardín',
-        short_name: 'Hábitos',
-        description: 'Seguimiento de hábitos con un pequeño jardín',
+        name: 'Hábitos y criatura',
+        short_name: 'Criatura',
+        description: 'Seguimiento de hábitos con una criatura virtual',
         lang: 'es',
         display: 'standalone',
         orientation: 'portrait',
@@ -34,6 +34,8 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // Nombre propio de la caché: esta app y habitos-jardin se publican en el mismo dominio.
+        cacheId: 'habitos-criatura',
         globPatterns: ['**/*.{js,css,html,png,svg,glb,webmanifest}'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         skipWaiting: true,

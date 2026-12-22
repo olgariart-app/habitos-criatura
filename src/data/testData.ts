@@ -1,5 +1,5 @@
 // Datos de prueba para ensayar las copias de seguridad antes de usar datos reales.
-// Rellenan todas las tablas; no son funcionalidades (los hábitos llegan en la Fase 3).
+// Solo hábitos y ajustes: el juego todavía no guarda nada.
 import type { AppData, Category, Habit, HabitLog } from '../core/types';
 import { emptyData } from '../core/types';
 import { DEFAULT_CATEGORIES } from '../core/habits/categories';
@@ -62,17 +62,6 @@ export function buildTestData(now = new Date(), days = 120, seed = 42): AppData 
   data.categories = categories;
   data.habits = habits;
   data.logs = logs;
-  data.plots = [
-    { id: 'parcela-1', cropId: 'zanahoria', plantedAt: new Date(now.getTime() - 3600e3).toISOString() },
-    { id: 'parcela-2', cropId: null, plantedAt: null },
-    { id: 'parcela-3', cropId: 'fresa', plantedAt: new Date(now.getTime() - 86400e3).toISOString() },
-  ];
-  data.inventory = [
-    { itemId: 'semilla-zanahoria', quantity: 4 },
-    { itemId: 'semilla-fresa', quantity: 3 },
-    { itemId: 'zanahoria', quantity: 2 },
-    { itemId: 'fresa', quantity: 5 },
-  ];
   data.settings = [
     { key: 'userName', value: 'Prueba' },
     { key: 'weekStartsOn', value: 1 },

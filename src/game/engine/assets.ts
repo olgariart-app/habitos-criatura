@@ -14,7 +14,7 @@ let loader: GLTFLoader | null = null;
 function acquire(url: string): Entry {
   let e = cache.get(url);
   if (!e) {
-    // Los modelos del escenario van comprimidos con meshopt (ver tools/make-garden-glb.mjs).
+    // Los modelos del escenario van comprimidos con meshopt (ver tools/compress-glb.mjs).
     loader ??= new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     const entry: Entry = { promise: Promise.resolve(null as unknown as Object3D), scene: null, users: 0 };
     entry.promise = loader.loadAsync(url).then((gltf) => {

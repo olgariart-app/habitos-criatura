@@ -1,4 +1,4 @@
-// Luz de día actual (0 = noche, 1 = día) para dibujar el jardín. No hay ningún bucle: se
+// Luz de día actual (0 = noche, 1 = día) para dibujar el escenario. No hay ningún bucle: se
 // calcula al entrar, al volver a la app y en el momento exacto del siguiente cambio (cada
 // minuto durante el amanecer y el anochecer; fuera de ellos, una sola espera hasta el próximo).
 import { useEffect, useState } from 'react';

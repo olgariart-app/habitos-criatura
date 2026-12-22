@@ -24,14 +24,8 @@ const TABLE_LABELS: Record<string, string> = {
   categories: 'Categorías',
   habits: 'Hábitos',
   logs: 'Registros',
-  plots: 'Parcelas',
-  inventory: 'Inventario',
   settings: 'Ajustes',
-  world: 'Mundo',
-  progress: 'Progreso del juego',
-  ledger: 'Registro de monedas',
-  layout: 'Distribución del jardín',
-  collection: 'Decoración y ropa',
+  game: 'Mi mundo',
 };
 
 const REASON_LABELS: Record<Snapshot['reason'], string> = {
@@ -123,7 +117,7 @@ export function ProfileDataScreen() {
     run(async () => {
       const undo = await importBackup(db, backup, APP_VERSION);
       await refreshStatus();
-      // Solo se comparan las tablas importadas: una copia antigua no trae datos del juego.
+      // Solo se comparan las tablas importadas: una copia de habitos-jardin no trae datos de este juego.
       const fp = await currentFingerprint(db, summary.scope);
       setModal({
         kind: 'message',
@@ -197,7 +191,7 @@ export function ProfileDataScreen() {
             Pulsa <strong>Importar copia</strong>. Se abre la app Archivos.
           </li>
           <li>
-            En «Explorar», entra en <strong>Drive</strong> y busca el archivo <span className="mono">habitos-jardin-copia-…json</span> más reciente.
+            En «Explorar», entra en <strong>Drive</strong> y busca el archivo <span className="mono">habitos-criatura-copia-…json</span> más reciente.
           </li>
           <li>Revisa el resumen que muestra la app y confirma. La huella debe coincidir con la del archivo.</li>
         </ol>
@@ -336,7 +330,7 @@ export function ProfileDataScreen() {
             },
           ]}
         >
-          <p>Se borrarán hábitos, registros, jardín, inventario y ajustes de este iPhone.</p>
+          <p>Se borrarán hábitos, registros, datos de Mi mundo y ajustes de este iPhone.</p>
           <p className="small muted">Antes se guarda un punto de restauración.</p>
         </Dialog>
       )}
@@ -360,8 +354,7 @@ export function ProfileDataScreen() {
           ]}
         >
           <p>
-            Se sustituirán los datos actuales por 6 hábitos de prueba con unos 4 meses de registros, 3 parcelas e inventario. Antes se guarda un punto de
-            restauración.
+            Se sustituirán los datos actuales por 6 hábitos de prueba con unos 4 meses de registros. Antes se guarda un punto de restauración.
           </p>
         </Dialog>
       )}

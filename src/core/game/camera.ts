@@ -11,11 +11,11 @@ export const CAMERA = {
   home: { x: 0, z: 0.6 },
   /** Hasta 3,5 veces más cerca que la vista general; nunca más lejos. */
   maxZoom: 3.5,
-  /** El centro de la vista no sale del jardín. */
+  /** El centro de la vista no sale del escenario. */
   panLimit: 6,
 } as const;
 
-/** Zoom de la vista general para que todo el jardín quepa en pantalla (medidas de la prueba). */
+/** Zoom de la vista general para que todo el escenario quepa en pantalla (medidas de la prueba). */
 export function baseZoomFor(width: number, height: number): number {
   return Math.min(width / 20.6, height / 15);
 }

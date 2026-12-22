@@ -1,4 +1,4 @@
-// Horario del ciclo de día y noche del jardín (hora local del dispositivo). Solo datos: se
+// Horario del ciclo de día y noche (hora local del dispositivo). Solo datos: se
 // puede ajustar aquí sin tocar nada más.
 export type DaylightConfig = {
   dayStart: number; // hora (0–24, admite decimales: 6.5 = 06:30) en que es de día

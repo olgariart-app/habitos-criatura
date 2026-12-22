@@ -1,0 +1,432 @@
+{
+ "format": "habitos-jardin-backup",
+ "formatVersion": 1,
+ "schemaVersion": 6,
+ "appVersion": "0.12.0",
+ "exportedAt": "2026-12-20T10:00:00.000Z",
+ "counts": {
+  "categories": 7,
+  "habits": 6,
+  "logs": 22,
+  "plots": 3,
+  "inventory": 4,
+  "settings": 3,
+  "world": 1,
+  "progress": 1,
+  "ledger": 0,
+  "layout": 0,
+  "collection": 0
+ },
+ "checksum": "sha256:2777948719bfd9a59e7af4ee61472002993289cb094a3f92898a6cc5faad956e",
+ "data": {
+  "categories": [
+   {
+    "id": "cat-aprendizaje",
+    "name": "Aprendizaje",
+    "color": "#8a9bb0",
+    "order": 2,
+    "createdAt": "2026-12-10T10:00:00.000Z"
+   },
+   {
+    "id": "cat-bienestar",
+    "name": "Bienestar",
+    "color": "#6f8f86",
+    "order": 6,
+    "createdAt": "2026-12-10T10:00:00.000Z"
+   },
+   {
+    "id": "cat-creatividad",
+    "name": "Creatividad",
+    "color": "#a5809a",
+    "order": 4,
+    "createdAt": "2026-12-10T10:00:00.000Z"
+   },
+   {
+    "id": "cat-deporte",
+    "name": "Deporte",
+    "color": "#b5684a",
+    "order": 1,
+    "createdAt": "2026-12-10T10:00:00.000Z"
+   },
+   {
+    "id": "cat-hogar",
+    "name": "Hogar",
+    "color": "#c9a66b",
+    "order": 5,
+    "createdAt": "2026-12-10T10:00:00.000Z"
+   },
+   {
+    "id": "cat-salud",
+    "name": "Salud",
+    "color": "#7f9a6e",
+    "order": 0,
+    "createdAt": "2026-12-10T10:00:00.000Z"
+   },
+   {
+    "id": "cat-trabajo",
+    "name": "Trabajo",
+    "color": "#a28a68",
+    "order": 3,
+    "createdAt": "2026-12-10T10:00:00.000Z"
+   }
+  ],
+  "habits": [
+   {
+    "id": "hab-ejercicio",
+    "name": "Ejercicio (prueba)",
+    "description": "Hábito de prueba",
+    "categoryId": "cat-deporte",
+    "frequency": {
+     "kind": "daysPerWeek",
+     "days": 3
+    },
+    "target": {
+     "amount": 1,
+     "unit": "veces"
+    },
+    "startDate": "2026-12-10",
+    "order": 0,
+    "archivedAt": null,
+    "pastRules": [],
+    "pauses": [],
+    "createdAt": "2026-12-10T10:00:00.000Z",
+    "updatedAt": "2026-12-10T10:00:00.000Z"
+   },
+   {
+    "id": "hab-estudiar",
+    "name": "Estudiar (prueba)",
+    "description": "Hábito de prueba",
+    "categoryId": "cat-aprendizaje",
+    "frequency": {
+     "kind": "daily"
+    },
+    "target": {
+     "amount": 30,
+     "unit": "minutos"
+    },
+    "startDate": "2026-12-10",
+    "order": 2,
+    "archivedAt": null,
+    "pastRules": [],
+    "pauses": [],
+    "createdAt": "2026-12-10T10:00:00.000Z",
+    "updatedAt": "2026-12-10T10:00:00.000Z"
+   },
+   {
+    "id": "hab-gimnasio",
+    "name": "Gimnasio (prueba)",
+    "description": "Hábito de prueba",
+    "categoryId": "cat-deporte",
+    "frequency": {
+     "kind": "everyNDays",
+     "n": 14
+    },
+    "target": {
+     "amount": 1,
+     "unit": "veces"
+    },
+    "startDate": "2026-12-10",
+    "order": 4,
+    "archivedAt": null,
+    "pastRules": [],
+    "pauses": [],
+    "createdAt": "2026-12-10T10:00:00.000Z",
+    "updatedAt": "2026-12-10T10:00:00.000Z"
+   },
+   {
+    "id": "hab-leer",
+    "name": "Leer (prueba)",
+    "description": "Hábito de prueba",
+    "categoryId": "cat-aprendizaje",
+    "frequency": {
+     "kind": "daysPerWeek",
+     "days": 5
+    },
+    "target": {
+     "amount": 1,
+     "unit": "veces"
+    },
+    "startDate": "2026-12-10",
+    "order": 1,
+    "archivedAt": null,
+    "pastRules": [],
+    "pauses": [],
+    "createdAt": "2026-12-10T10:00:00.000Z",
+    "updatedAt": "2026-12-10T10:00:00.000Z"
+   },
+   {
+    "id": "hab-libro",
+    "name": "Terminar un libro (prueba)",
+    "description": "Hábito de prueba",
+    "categoryId": "cat-creatividad",
+    "frequency": {
+     "kind": "timesPerMonth",
+     "times": 1
+    },
+    "target": {
+     "amount": 1,
+     "unit": "veces"
+    },
+    "startDate": "2026-12-10",
+    "order": 3,
+    "archivedAt": null,
+    "pastRules": [],
+    "pauses": [],
+    "createdAt": "2026-12-10T10:00:00.000Z",
+    "updatedAt": "2026-12-10T10:00:00.000Z"
+   },
+   {
+    "id": "hab-plantas",
+    "name": "Regar plantas (prueba)",
+    "description": "Hábito de prueba",
+    "categoryId": "cat-hogar",
+    "frequency": {
+     "kind": "weekdays",
+     "days": [
+      1,
+      4
+     ]
+    },
+    "target": {
+     "amount": 1,
+     "unit": "veces"
+    },
+    "startDate": "2026-12-10",
+    "order": 5,
+    "archivedAt": "2026-12-17T10:00:00.000Z",
+    "pastRules": [],
+    "pauses": [],
+    "createdAt": "2026-12-10T10:00:00.000Z",
+    "updatedAt": "2026-12-10T10:00:00.000Z"
+   }
+  ],
+  "logs": [
+   {
+    "id": "hab-ejercicio:2026-12-10",
+    "habitId": "hab-ejercicio",
+    "date": "2026-12-10",
+    "amount": 1,
+    "updatedAt": "2026-12-10T10:00:00.000Z"
+   },
+   {
+    "id": "hab-ejercicio:2026-12-16",
+    "habitId": "hab-ejercicio",
+    "date": "2026-12-16",
+    "amount": 1,
+    "updatedAt": "2026-12-16T10:00:00.000Z"
+   },
+   {
+    "id": "hab-ejercicio:2026-12-20",
+    "habitId": "hab-ejercicio",
+    "date": "2026-12-20",
+    "amount": 1,
+    "updatedAt": "2026-12-20T10:00:00.000Z"
+   },
+   {
+    "id": "hab-estudiar:2026-12-11",
+    "habitId": "hab-estudiar",
+    "date": "2026-12-11",
+    "amount": 20,
+    "updatedAt": "2026-12-11T10:00:00.000Z"
+   },
+   {
+    "id": "hab-estudiar:2026-12-12",
+    "habitId": "hab-estudiar",
+    "date": "2026-12-12",
+    "amount": 18,
+    "updatedAt": "2026-12-12T10:00:00.000Z"
+   },
+   {
+    "id": "hab-estudiar:2026-12-14",
+    "habitId": "hab-estudiar",
+    "date": "2026-12-14",
+    "amount": 28,
+    "updatedAt": "2026-12-14T10:00:00.000Z"
+   },
+   {
+    "id": "hab-estudiar:2026-12-16",
+    "habitId": "hab-estudiar",
+    "date": "2026-12-16",
+    "amount": 24,
+    "updatedAt": "2026-12-16T10:00:00.000Z"
+   },
+   {
+    "id": "hab-estudiar:2026-12-17",
+    "habitId": "hab-estudiar",
+    "date": "2026-12-17",
+    "amount": 23,
+    "updatedAt": "2026-12-17T10:00:00.000Z"
+   },
+   {
+    "id": "hab-estudiar:2026-12-19",
+    "habitId": "hab-estudiar",
+    "date": "2026-12-19",
+    "amount": 37,
+    "updatedAt": "2026-12-19T10:00:00.000Z"
+   },
+   {
+    "id": "hab-gimnasio:2026-12-14",
+    "habitId": "hab-gimnasio",
+    "date": "2026-12-14",
+    "amount": 1,
+    "updatedAt": "2026-12-14T10:00:00.000Z"
+   },
+   {
+    "id": "hab-gimnasio:2026-12-17",
+    "habitId": "hab-gimnasio",
+    "date": "2026-12-17",
+    "amount": 1,
+    "updatedAt": "2026-12-17T10:00:00.000Z"
+   },
+   {
+    "id": "hab-gimnasio:2026-12-20",
+    "habitId": "hab-gimnasio",
+    "date": "2026-12-20",
+    "amount": 1,
+    "updatedAt": "2026-12-20T10:00:00.000Z"
+   },
+   {
+    "id": "hab-leer:2026-12-12",
+    "habitId": "hab-leer",
+    "date": "2026-12-12",
+    "amount": 1,
+    "updatedAt": "2026-12-12T10:00:00.000Z"
+   },
+   {
+    "id": "hab-leer:2026-12-16",
+    "habitId": "hab-leer",
+    "date": "2026-12-16",
+    "amount": 1,
+    "updatedAt": "2026-12-16T10:00:00.000Z"
+   },
+   {
+    "id": "hab-leer:2026-12-17",
+    "habitId": "hab-leer",
+    "date": "2026-12-17",
+    "amount": 1,
+    "updatedAt": "2026-12-17T10:00:00.000Z"
+   },
+   {
+    "id": "hab-leer:2026-12-18",
+    "habitId": "hab-leer",
+    "date": "2026-12-18",
+    "amount": 1,
+    "updatedAt": "2026-12-18T10:00:00.000Z"
+   },
+   {
+    "id": "hab-plantas:2026-12-10",
+    "habitId": "hab-plantas",
+    "date": "2026-12-10",
+    "amount": 1,
+    "updatedAt": "2026-12-10T10:00:00.000Z"
+   },
+   {
+    "id": "hab-plantas:2026-12-13",
+    "habitId": "hab-plantas",
+    "date": "2026-12-13",
+    "amount": 1,
+    "updatedAt": "2026-12-13T10:00:00.000Z"
+   },
+   {
+    "id": "hab-plantas:2026-12-14",
+    "habitId": "hab-plantas",
+    "date": "2026-12-14",
+    "amount": 1,
+    "updatedAt": "2026-12-14T10:00:00.000Z"
+   },
+   {
+    "id": "hab-plantas:2026-12-16",
+    "habitId": "hab-plantas",
+    "date": "2026-12-16",
+    "amount": 1,
+    "updatedAt": "2026-12-16T10:00:00.000Z"
+   },
+   {
+    "id": "hab-plantas:2026-12-18",
+    "habitId": "hab-plantas",
+    "date": "2026-12-18",
+    "amount": 1,
+    "updatedAt": "2026-12-18T10:00:00.000Z"
+   },
+   {
+    "id": "hab-plantas:2026-12-20",
+    "habitId": "hab-plantas",
+    "date": "2026-12-20",
+    "amount": 1,
+    "updatedAt": "2026-12-20T10:00:00.000Z"
+   }
+  ],
+  "plots": [
+   {
+    "id": "parcela-1",
+    "cropId": "zanahoria",
+    "plantedAt": "2026-12-20T09:00:00.000Z"
+   },
+   {
+    "id": "parcela-2",
+    "cropId": null,
+    "plantedAt": null
+   },
+   {
+    "id": "parcela-3",
+    "cropId": "fresa",
+    "plantedAt": "2026-12-19T10:00:00.000Z"
+   }
+  ],
+  "inventory": [
+   {
+    "itemId": "fresa",
+    "quantity": 5
+   },
+   {
+    "itemId": "semilla-fresa",
+    "quantity": 3
+   },
+   {
+    "itemId": "semilla-zanahoria",
+    "quantity": 4
+   },
+   {
+    "itemId": "zanahoria",
+    "quantity": 2
+   }
+  ],
+  "settings": [
+   {
+    "key": "backupReminderDays",
+    "value": 7
+   },
+   {
+    "key": "userName",
+    "value": "Prueba"
+   },
+   {
+    "key": "weekStartsOn",
+    "value": 1
+   }
+  ],
+  "world": [
+   {
+    "id": "main",
+    "sceneId": "jardin",
+    "character": {
+     "position": {
+      "x": 1,
+      "z": 1
+     },
+     "facing": 0
+    },
+    "updatedAt": "2026-12-20T10:00:00Z"
+   }
+  ],
+  "progress": [
+   {
+    "key": "monedas",
+    "value": 33
+   }
+  ],
+  "ledger": [],
+  "layout": [],
+  "collection": []
+ }
+}

@@ -1,9 +1,9 @@
-// Luz del cielo de las zonas exteriores (jardín, pueblo) según la hora del día.
+// Luz del cielo de las zonas exteriores según la hora del día.
 import { useEffect } from 'react';
 import { useThree } from '@react-three/fiber';
 import { Color } from 'three';
 
-// Colores del día y de la noche. La noche es azulada pero deja ver bien caminos y parcelas.
+// Colores del día y de la noche. La noche es azulada pero deja ver bien el escenario.
 const SKY = {
   background: [new Color('#f3ece0'), new Color('#1f2a42')],
   hemiSky: [new Color('#fff3dc'), new Color('#8a9fd6')],
@@ -13,7 +13,7 @@ const SKY = {
 const mix = ([day, night]: Color[], k: number) => night.clone().lerp(day, k);
 
 /**
- * Luz del jardín según la hora (k: 0 = noche, 1 = día). Siempre las mismas dos luces (cambiar
+ * Luz del escenario según la hora (k: 0 = noche, 1 = día). Siempre las mismas dos luces (cambiar
  * cuántas hay obligaría a recompilar todos los materiales): solo cambian su color e
  * intensidad, y el color del fondo. Cada cambio pide un único dibujo.
  */

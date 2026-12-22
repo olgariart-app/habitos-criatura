@@ -37,10 +37,7 @@ Los hábitos eliminados se archivan para no perder su historial y poder recupera
 
 El identificador del registro es `hábito:fecha`, así es imposible duplicar registros.
 
-## 7. Crecimiento de cultivos por hora de plantación
-
-Sin temporizadores activos: se guarda la hora de plantación y el estado se calcula
-al abrir. Funciona con la app cerrada y no gasta batería.
+## 7. (Retirada: crecimiento de cultivos del juego anterior)
 
 ## 8. Rachas y constancia (18 de diciembre de 2026)
 - Las rachas no se guardan aparte: se calculan siempre a partir de los registros, las pausas y las reglas con fecha. Así corregir un día pasado las actualiza y nunca se desajustan.
@@ -49,14 +46,14 @@ al abrir. Funciona con la app cerrada y no gasta batería.
 - `constancySummary()` en `src/core/habits/streaks.ts` es el punto de conexión para el juego en una fase posterior.
 - Al cambiar la frecuencia, la regla nueva se aplica desde el inicio del periodo actual y la anterior se guarda con su fecha de fin.
 
-## 9. Base técnica del videojuego (19 de diciembre de 2026)
+## 9. App independiente centrada en una criatura (22 de diciembre de 2026)
 
-- Dos sistemas separados (hábitos y juego) con su propia lógica, datos y módulos; ver `docs/ARQUITECTURA.md`.
-- Motor: Three.js 0.187 + React Three Fiber 9, los mismos de la prueba técnica (60 fps en el iPhone 16).
-  Se cargan de forma diferida: la app publicada no los descarga hasta que «Mi mundo» use el juego.
-- Movimiento: cuadrícula interna y A* para calcular rutas; desplazamiento continuo y suavizado.
-- La lógica del juego no depende de los modelos 3D (crecimiento por hora de siembra, decisión 7).
-- Datos: misma base de datos, tablas propias. Versión 2 de la base de datos (solo añade tablas).
-  Copia de seguridad, estructura 3. Las copias antiguas siguen siendo válidas y al importarlas no
-  se toca el juego.
-- Sin integración con los hábitos todavía (`constancySummary()` sigue siendo el punto previsto).
+- Repositorio nuevo con su propio historial, que empieza con una copia íntegra de habitos-jardin
+  0.12.0. No es un fork. Las decisiones 1 a 8 vienen de allí.
+- Base de datos, caché, formato y nombre de las copias propios, porque las dos apps comparten
+  dominio en GitHub Pages (ver `docs/ARQUITECTURA.md`).
+- La base de datos empieza en la versión 1: no hereda tablas ni migraciones del jardín.
+- Se pueden importar copias de habitos-jardin para no empezar de cero; solo hábitos y ajustes.
+- Una única tabla `game` (clave y valor) hasta definir las mecánicas de la criatura.
+- Del motor anterior se conserva lo genérico: lienzo, modelos, cámara, gestos, luz, rutas,
+  movimiento y guardado automático.

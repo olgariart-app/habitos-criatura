@@ -44,7 +44,7 @@ describe('ida y vuelta completa', () => {
     expect(await currentFingerprint(db)).toBe(fpBefore);
     const after = await readAllData(db);
     for (const t of Object.keys(before) as (keyof typeof before)[]) {
-      const key = t === 'inventory' ? 'itemId' : t === 'settings' ? 'key' : 'id';
+      const key = t === 'settings' || t === 'game' ? 'key' : 'id';
       const sort = (rows: Record<string, unknown>[]) => [...rows].sort((a, b) => String(a[key]).localeCompare(String(b[key])));
       expect(sort(after[t] as never)).toEqual(sort(before[t] as never));
     }
@@ -78,7 +78,7 @@ describe('protección frente a pérdidas', () => {
   it('un archivo dañado no cambia nada', async () => {
     await loadTestData(db, 5);
     const fp = await currentFingerprint(db);
-    const v = await validateBackup('{"format":"habitos-jardin-backup"');
+    const v = await validateBackup('{"format":"habitos-criatura-backup"');
     expect(v.ok).toBe(false);
     expect(await currentFingerprint(db)).toBe(fp);
   });

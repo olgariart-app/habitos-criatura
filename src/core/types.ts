@@ -54,8 +54,8 @@ export type HabitLog = {
 };
 
 // Los tipos del juego viven en su propio sistema (core/game); aquí solo se reúnen para la copia.
-import type { GardenLayout, InventoryItem, LedgerEntry, OwnedItem, Plot, ProgressEntry, WorldState } from './game/types';
-export type { GardenLayout, InventoryItem, LedgerEntry, OwnedItem, Plot, ProgressEntry, WorldState };
+import type { GameEntry } from './game/types';
+export type { GameEntry };
 
 export type Setting = {
   key: string;
@@ -70,14 +70,8 @@ export type AppData = {
   logs: HabitLog[];
   // Ajustes generales de la app
   settings: Setting[];
-  // Juego
-  plots: Plot[];
-  inventory: InventoryItem[];
-  world: WorldState[];
-  progress: ProgressEntry[];
-  ledger: LedgerEntry[]; // registro de operaciones económicas (desde la estructura 4)
-  layout: GardenLayout[]; // posición de la casa y las parcelas de cada zona (desde la estructura 5)
-  collection: OwnedItem[]; // decoración y ropa compradas (desde la estructura 6)
+  // Juego (vacía hasta que se definan las mecánicas de la criatura)
+  game: GameEntry[];
 };
 
 export type TableName = keyof AppData;
@@ -87,59 +81,16 @@ export const TABLE_KEYS: Record<TableName, string> = {
   categories: 'id',
   habits: 'id',
   logs: 'id',
-  plots: 'id',
-  inventory: 'itemId',
   settings: 'key',
-  world: 'id',
-  progress: 'key',
-  ledger: 'id',
-  layout: 'sceneId',
-  collection: 'itemId',
+  game: 'key',
 };
 
 export const TABLE_NAMES = Object.keys(TABLE_KEYS) as TableName[];
 
 export function emptyData(): AppData {
-  return { categories: [], habits: [], logs: [], plots: [], inventory: [], settings: [], world: [], progress: [], ledger: [], layout: [], collection: [] };
+  return { categories: [], habits: [], logs: [], settings: [], game: [] };
 }
 
 /** Tablas de cada sistema. Los ajustes son de la app y van con los hábitos. */
 export const HABIT_TABLES: TableName[] = ['categories', 'habits', 'logs', 'settings'];
-export const GAME_TABLES: TableName[] = ['plots', 'inventory', 'world', 'progress', 'ledger', 'layout', 'collection'];
-
-/** Tablas que tenía la estructura de datos hasta la versión 2 (antes de separar el juego). */
-export const LEGACY_TABLES: TableName[] = ['categories', 'habits', 'logs', 'plots', 'inventory', 'settings'];
-
-/** Tablas de la estructura 3 (juego sin registro de operaciones). */
-export const SCHEMA3_TABLES: TableName[] = ['categories', 'habits', 'logs', 'plots', 'inventory', 'settings', 'world', 'progress'];
-
-/** Tablas de la estructura 4 (juego sin distribución del jardín). */
-export const SCHEMA4_TABLES: TableName[] = [...SCHEMA3_TABLES, 'ledger'];
-
-/** Tablas de la estructura 5 (sin decoración comprada). */
-export const SCHEMA5_TABLES: TableName[] = [...SCHEMA4_TABLES, 'layout'];
-
-/** Tablas que existen en una copia según la versión de su estructura de datos. */
-export function tablesInSchema(schemaVersion: number): TableName[] {
-  if (schemaVersion < 3) return LEGACY_TABLES;
-  if (schemaVersion === 3) return SCHEMA3_TABLES;
-  if (schemaVersion === 4) return SCHEMA4_TABLES;
-  if (schemaVersion === 5) return SCHEMA5_TABLES;
-  return TABLE_NAMES;
-}
-
-/**
- * Tablas que una copia de esa versión puede sustituir al importarla o restaurarla.
- * Las copias anteriores a la versión 3 no tenían datos del juego: al importarlas,
- * el juego se queda como está.
- */
-export function tablesOwnedBySchema(schemaVersion: number): TableName[] {
-  if (schemaVersion < 3) return HABIT_TABLES;
-  // Una copia de la estructura 3 no tenía registro de operaciones: no lo borra.
-  if (schemaVersion === 3) return SCHEMA3_TABLES;
-  // Una copia de la estructura 4 no tenía la distribución del jardín: no la borra.
-  if (schemaVersion === 4) return SCHEMA4_TABLES;
-  // Una copia de la estructura 5 no tenía la decoración comprada: no la borra.
-  if (schemaVersion === 5) return SCHEMA5_TABLES;
-  return TABLE_NAMES;
-}
+export const GAME_TABLES: TableName[] = ['game'];

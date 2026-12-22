@@ -7,7 +7,6 @@ import { Canvas, useThree } from '@react-three/fiber';
 import type { WebGLRenderer } from 'three';
 import { CAMERA } from '../../core/game/camera';
 import { releaseAllModels } from './assets';
-import { getRuntime, setRuntime } from './runtime';
 
 /** Vuelve a dibujar al volver a la app (iOS puede haber descartado la imagen). */
 function RedrawOnResume() {
@@ -46,7 +45,6 @@ export function GameCanvas({ children, background = '#f3ece0' }: { children: Rea
       onCreated={({ gl: r }) => {
         gl.current = r;
         r.setClearColor(background);
-        r.domElement.addEventListener('webglcontextlost', () => setRuntime({ contextLost: getRuntime().contextLost + 1 }));
       }}
       style={{ touchAction: 'none' }}
     >

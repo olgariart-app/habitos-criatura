@@ -6,7 +6,7 @@ import { habitOn, isActiveOn, progressOn } from '../src/core/habits/progress';
 import { rangeStats, weekRange } from '../src/core/habits/stats';
 import { constancySummary, globalStreaks, habitStreaks, streaksFrom } from '../src/core/habits/streaks';
 import { needsUpgrade, upgradeHabit } from '../src/core/habits/upgrade';
-import { migrate } from '../src/core/backup/format';
+import { habitsFromOriginal } from '../src/core/backup/original';
 import { emptyData } from '../src/core/types';
 import { rulesAfterEdit } from '../src/data/habitsRepo';
 
@@ -183,7 +183,7 @@ describe('actualización de datos antiguos', () => {
   it('una copia de la versión 1 se adapta al importarla', () => {
     const data = emptyData();
     data.habits = [{ ...habit({ frequency: { kind: 'timesPerWeek', times: 9 } }), pastRules: undefined, pauses: undefined } as unknown as Habit];
-    const out = migrate(data, 1);
+    const out = habitsFromOriginal(data);
     expect(out.habits[0].frequency).toEqual({ kind: 'daysPerWeek', days: 7 });
     expect(out.habits[0].pauses).toEqual([]);
   });
