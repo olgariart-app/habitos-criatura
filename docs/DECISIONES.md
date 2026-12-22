@@ -81,3 +81,15 @@ El identificador del registro es `hábito:fecha`, así es imposible duplicar reg
 - No había dificultad ni experiencia en la app: la dificultad se guarda en los datos del juego y la
   experiencia es la suma de los cumplimientos. Todos los valores están en
   `core/game/config/economy.ts`.
+
+## 12. Mi mundo (22 de diciembre de 2026)
+
+- La cámara está dentro de la habitación, a la altura de los ojos de la mascota. Solo se eleva al
+  decorar. No hay vista isométrica.
+- Bienestar calculado a partir de la hora de la última comida, sin procesos en segundo plano: de 100
+  a «hambriento» en unas 30 horas, con un mínimo de 12. Nadie muere ni desaparece.
+- La ración de recuperación es gratuita, aparece siempre que la mascota no está activa y la deja
+  activa. Acariciar siempre es posible.
+- El comportamiento (`petSim.ts`) es lógica pura con pesos por personalidad, bienestar y lo que hacen
+  las demás, para que no hagan todas lo mismo a la vez.
+- Modelos hechos con formas sencillas, sin texturas ni descargas. Una mascota son unas 10 piezas.

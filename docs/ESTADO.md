@@ -13,11 +13,9 @@ Estados: Pendiente · En desarrollo · Implementada · Probada (tests automátic
 | Hábitos, Evolución y Perfil iguales que en la original | Probada | Comparadas pantalla a pantalla con los mismos datos |
 | Copias de seguridad propias e importación de copias de habitos-jardin | Probada | De la original solo se traen hábitos y ajustes |
 | Juego del jardín retirado | Hecho | |
-| «Mi mundo» con pantalla provisional | Probada | |
 | Instalable y sin conexión | Probada | Icono provisional (huella) |
 | Publicación en GitHub Pages | Hecho | `https://olgariart-app.github.io/habitos-criatura/` |
 | Instalación en el iPhone de Olga | Pendiente de validar | |
-| Sistema de cuidado de la criatura | Pendiente | Por definir; no se desarrolla hasta que Olga lo indique |
 
 ## Fase 1: rediseño visual (22 de diciembre, versión 0.2.0)
 
@@ -38,6 +36,17 @@ Estados: Pendiente · En desarrollo · Implementada · Probada (tests automátic
 | Bonificación por racha (3, 7, 14 y 30 cumplimientos seguidos) | Probada | En la frecuencia de cada hábito |
 | Experiencia y cinco grados | Probada | La app no tenía experiencia: se crea una sola, a partir de los cumplimientos |
 | Pantalla «Créditos y grados» | Probada | Perfil, o tocando el saldo |
+
+## Fases 3 y 4: Mi mundo, alimentación y bienestar (22 de diciembre, versión 0.4.0)
+
+| Funcionalidad | Estado | Notas |
+| --- | --- | --- |
+| Habitación 3D con la cámara a la altura de la mascota | Probada | Primer plano, seguimiento y vista amplia. Falta medirla en el iPhone |
+| Tres especies (Boro, Zuri y Tiko) con carácter propio | Probada | Modelos provisionales, sustituibles sin perder nada |
+| Adoptar, poner nombre, color y marcas; elegir quién va en primer plano | Probada | Plazas según el grado |
+| Acariciar, llamar, caminar a un punto, jugar con la pelota | Probada | |
+| Alimentación y bienestar (activo, hambriento, apático) | Probada | Nunca baja de un mínimo; ración gratuita de recuperación |
+| Día y noche según la hora | Probada | |
 
 # Heredado de habitos-jardin
 

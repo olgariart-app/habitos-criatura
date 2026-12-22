@@ -215,3 +215,69 @@ export const IconLock = icon(
   </>,
   <rect x="5" y="10.5" width="14" height="9.5" rx="3" />,
 );
+
+// --- Mi mundo -------------------------------------------------------------------
+const bowl = <path d="M4 12.5h16l-1.6 5.2a2 2 0 0 1-1.9 1.4H7.5a2 2 0 0 1-1.9-1.4z" />;
+export const IconCare = icon(
+  <>
+    {bowl}
+    <path d="M7 12.3a5 5 0 0 1 10 0M10 5.2c-.7-.8-.7-1.6 0-2.4M14 5.2c-.7-.8-.7-1.6 0-2.4" />
+  </>,
+  bowl,
+);
+export const IconBall = icon(
+  <>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M5.8 6.3c3 2.6 3.6 8 .3 11.6M18.2 6.3c-3 2.6-3.6 8-.3 11.6" />
+  </>,
+  <circle cx="12" cy="12" r="8.5" />,
+);
+const seat = <path d="M4 11.5a2 2 0 0 1 4 0V14h8v-2.500a2 2 0 0 1 4 0V18H4z" />;
+export const IconDecorate = icon(
+  <>
+    {seat}
+    <path d="M6 9.500V8a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v1.500M6 18v1.500M18 18v1.500" />
+  </>,
+  seat,
+);
+export const IconTimer = icon(
+  <>
+    <circle cx="12" cy="13.500" r="7.500" />
+    <path d="M12 9.500v4l2.600 1.700M9.500 3h5" />
+  </>,
+  <circle cx="12" cy="13.500" r="7.500" />,
+);
+const bag = <path d="M5.500 8.500h13l.9 9.300a2 2 0 0 1-2 2.200H6.600a2 2 0 0 1-2-2.200z" />;
+export const IconShop = icon(
+  <>
+    {bag}
+    <path d="M8.500 11V7.500a3.500 3.500 0 0 1 7 0V11" />
+  </>,
+  bag,
+);
+export const IconSettings = icon(
+  <>
+    <path d="M4 7.500h9M17.500 7.500H20M4 16.500h2.500M11 16.500h9" />
+    <circle cx="15.200" cy="7.500" r="2.300" />
+    <circle cx="8.700" cy="16.500" r="2.300" />
+  </>,
+);
+export const IconRotate = icon(<path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400M19.500 4v4h-4" />, undefined, 2.1);
+const boxShape = <path d="M4.500 9h15v9a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2z" />;
+export const IconStore = icon(
+  <>
+    {boxShape}
+    <path d="M4.500 9L6 4.500h12L19.500 9M9.500 13h5" />
+  </>,
+  boxShape,
+);
+export const IconCall = icon(<path d="M4 10v4h3.500L13 18.500v-13L7.500 10zM16.500 9a4.200 4.200 0 0 1 0 6M18.800 6.500a7.800 7.800 0 0 1 0 11" />, <path d="M4 10v4h3.500L13 18.500v-13L7.500 10z" />);
+export const IconWalk = icon(
+  <>
+    <ellipse cx="8" cy="8.500" rx="3" ry="4.200" />
+    <path d="M6.300 15.500h3.400a1.700 1.700 0 0 1-3.400 0z" />
+    <ellipse cx="16" cy="11.500" rx="3" ry="4.200" />
+    <path d="M14.300 18.500h3.400a1.700 1.700 0 0 1-3.400 0z" />
+  </>,
+);
+export const IconEdit = icon(<path d="M5 19l.8-3.600L15.600 5.600a2 2 0 0 1 2.800 2.800L8.600 18.200z" />, <path d="M5 19l.8-3.600L15.600 5.600a2 2 0 0 1 2.800 2.800L8.600 18.200z" />);
