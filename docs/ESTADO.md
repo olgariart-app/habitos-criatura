@@ -48,6 +48,21 @@ Estados: Pendiente · En desarrollo · Implementada · Probada (tests automátic
 | Alimentación y bienestar (activo, hambriento, apático) | Probada | Nunca baja de un mínimo; ración gratuita de recuperación |
 | Día y noche según la hora | Probada | |
 
+## Fases 5 a 8 (22 de diciembre, versión 0.8.0)
+
+| Funcionalidad | Estado | Notas |
+| --- | --- | --- |
+| Tienda con cinco secciones, precios centralizados y grados | Probada | Los accesorios y ambientes se prueban antes de comprar |
+| Inventario permanente; la comida se consume | Probada | Dos toques seguidos no cobran dos veces |
+| Accesorios: cabeza, gafas y cuello | Probada | |
+| Modo decorar: colocar, mover, girar y retirar | Probada | Solo sitios válidos; las mascotas rodean los muebles |
+| Paredes, suelos, ventanas, luz, exteriores, ambientes y colecciones | Probada | |
+| Vida autónoma: pasear, dormir, ventana, juguetes, muebles y otras mascotas | Probada | Con carácter por especie |
+| Concentración, descanso y respiración con la mascota | Probada | Siguen contando con la app cerrada; no dan créditos |
+| Paseos con temporizador o a mano | Probada | Solo tiempo |
+| Pasos de Apple Salud | No conectado | Requiere una app nativa; `StepSource` está preparado |
+| Rendimiento en el iPhone 16 | Pendiente de validar | |
+
 # Heredado de habitos-jardin
 
 ## Fase 3: sistema de hábitos

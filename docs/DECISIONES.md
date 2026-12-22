@@ -93,3 +93,12 @@ El identificador del registro es `hábito:fecha`, así es imposible duplicar reg
 - El comportamiento (`petSim.ts`) es lógica pura con pesos por personalidad, bienestar y lo que hacen
   las demás, para que no hagan todas lo mismo a la vez.
 - Modelos hechos con formas sencillas, sin texturas ni descargas. Una mascota son unas 10 piezas.
+
+## 13. Tienda, decoración, actividades y paseos (22 de diciembre de 2026)
+
+- Un producto comprado no se pierde nunca; solo se gasta la comida. Hasta 4 unidades de cada mueble.
+- Se decora sobre un borrador y se guarda con «Listo». No se puede guardar un objeto que choque, se
+  salga o deje a las mascotas sin paso. Mientras se decora, las mascotas no se ven.
+- Las actividades y los paseos no dan créditos: la única fuente son los hábitos.
+- Los paseos guardan solo tiempo. Los pasos quedan vacíos hasta que haya una fuente real; no se
+  estiman.

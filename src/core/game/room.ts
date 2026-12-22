@@ -105,13 +105,18 @@ export function placementError(items: Placed[], p: Placed): PlacementError | nul
   return null;
 }
 
-/** Busca el sitio libre más cercano al centro para un objeto recién sacado del inventario. */
+/**
+ * Busca sitio para un objeto recién sacado del inventario: alfombras y juguetes, en el centro; los
+ * muebles, contra la pared del fondo y sin tapar la ventana.
+ */
 export function findFreeSpot(items: Placed[], itemId: string, uid: string): Placed | null {
   const item = placeableOf(itemId);
   if (!item) return null;
   const spots: Vec2[] = [];
   for (let x = -2.8; x <= 2.8; x += 0.4) for (let z = -2.8; z <= ROOM.frontLimit; z += 0.4) spots.push({ x, z });
-  spots.sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z));
+  const central = item.flat || item.group === 'juguetes' || item.group === 'cuencos';
+  const cost = (s: Vec2) => (central ? Math.hypot(s.x, s.z) : (s.z + 3) * 1.4 + (Math.abs(s.x) < 1.2 ? 2.5 : 0) + Math.abs(s.x) * 0.1);
+  spots.sort((a, b) => cost(a) - cost(b));
   for (const rot of [0, 1] as const) {
     for (const s of spots) {
       const p: Placed = { uid, itemId, ...clampToRoom(item, s.x, s.z, rot), rot };

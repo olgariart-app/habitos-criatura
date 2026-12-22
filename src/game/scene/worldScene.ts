@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { placeableOf, type WearSlot } from '../../core/game/catalog/items';
 import { footprint, ROOM, type Placed, type Room } from '../../core/game/room';
-import type { PetSim } from '../../core/game/petSim';
+import { between, type PetSim } from '../../core/game/petSim';
 import type { Vec2 } from '../../core/game/types';
 import type { ViewMode, ViewPet } from '../../core/game/view';
 import { disposeObject } from '../engine/dispose';
@@ -17,7 +17,7 @@ import { wear } from '../models/wearables';
 import { CameraRig } from './cameraRig';
 import { Particles } from './particles';
 
-type PetNode = { model: PetModel; animator: Animator; worn: Map<WearSlot, { id: string; remove(): void }>; blob: THREE.Mesh; puff: number };
+type PetNode = { model: PetModel; animator: Animator; worn: Map<WearSlot, { id: string; remove(): void }>; blob: THREE.Mesh; puff: number; fade: number };
 type ItemNode = { placed: Placed; object: THREE.Object3D; height: number; hidden: boolean };
 export type Pick = { kind: 'mascota' | 'pelota' | 'objeto'; id: string } | { kind: 'suelo'; at: Vec2 } | null;
 
@@ -46,6 +46,7 @@ export class WorldScene {
   private daylight = 1;
   private room: Room | null = null;
   private time = 0;
+  private wayAt = 0;
   private env: THREE.Texture;
   private ray = new THREE.Raycaster();
 
@@ -148,7 +149,7 @@ export class WorldScene {
       if (!n) {
         const model = PET_MODELS[p.species](p.look);
         model.root.add(this.blob(0.95, 0.95, 0.5));
-        n = { model, animator: animatePet(model, i * 1.7 + 0.6), worn: new Map(), blob: model.root.children.at(-1) as THREE.Mesh, puff: 0 };
+        n = { model, animator: animatePet(model, i * 1.7 + 0.6), worn: new Map(), blob: model.root.children.at(-1) as THREE.Mesh, puff: 0, fade: 1 };
         this.pets.set(p.id, n);
         this.root.add(model.root);
       }
@@ -268,16 +269,17 @@ export class WorldScene {
     this.particles.update(dt, this.camera);
     if (this.shell) this.shell.setElevated(editing);
     this.rig.update(dt, this.mode, this.subject(), this.held);
-    if (!editing) this.clearSight();
+    if (!editing) this.clearSight(dt);
     else for (const n of this.items.values()) this.setHidden(n, false);
   }
 
-  private subject() {
+  /** Lo que sigue la cámara; `one`: siempre la mascota elegida, también en la vista amplia. */
+  private subject(one = false) {
     const p = (this.focusId && this.sim.pet(this.focusId)) || this.sim.pets[0];
     const n = p && this.pets.get(p.id);
     if (!p || !n) return null;
     let { x, z } = p.walker.character.position;
-    if (this.mode === 'amplia') {
+    if (this.mode === 'amplia' && !one) {
       // Vista amplia: centrada en el grupo.
       const all = this.sim.pets.map((o) => o.walker.character.position);
       x = all.reduce((s, o) => s + o.x, 0) / all.length;
@@ -306,13 +308,26 @@ export class WorldScene {
   }
 
   /** Si un mueble alto queda entre la cámara y la mascota, se vuelve casi transparente. */
-  private clearSight(): void {
-    const s = this.subject();
+  private clearSight(dt: number): void {
+    const s = this.subject(true);
     const c = this.camera.position;
+    const focus = (this.focusId && this.sim.pet(this.focusId)) || this.sim.pets[0];
+    // Las otras mascotas se apartan andando; mientras tanto se ven translúcidas.
+    if (focus && this.mode !== 'amplia' && this.time > this.wayAt) {
+      this.wayAt = this.time + 0.7;
+      this.sim.makeWay(focus.id, { x: c.x, z: c.z });
+    }
+    for (const p of this.sim.pets) {
+      const n = this.pets.get(p.id);
+      if (!n) continue;
+      const blocks = p !== focus && this.mode !== 'amplia' && !!s && between(p.walker.character.position, s, c, 0.5);
+      const fade = n.fade + ((blocks ? 0.14 : 1) - n.fade) * (1 - Math.exp(-dt * 7));
+      this.setFade(n, blocks || fade < 0.98 ? fade : 1);
+    }
     for (const n of this.items.values()) {
       const def = placeableOf(n.placed.itemId)!;
       let blocks = false;
-      if (s && n.height > 0.42 && this.mode !== 'amplia') {
+      if (s && n.height > 0.42) {
         const { x, z } = n.placed;
         const dx = s.x - c.x;
         const dz = s.z - c.z;
@@ -323,6 +338,21 @@ export class WorldScene {
       }
       this.setHidden(n, blocks);
     }
+  }
+  private setFade(n: PetNode, fade: number): void {
+    if (n.fade === fade) return;
+    const flip = (n.fade === 1) !== (fade === 1);
+    n.fade = fade;
+    n.model.root.traverse((o) => {
+      const m = (o as THREE.Mesh).material as THREE.Material | undefined;
+      if (!m || o === n.blob) return;
+      m.userData.solid ??= m.opacity;
+      m.opacity = m.userData.solid * fade;
+      if (!flip) return;
+      m.userData.clear ??= m.transparent;
+      m.transparent = fade < 1 || m.userData.clear;
+      m.needsUpdate = true;
+    });
   }
   private setHidden(n: ItemNode, hidden: boolean): void {
     if (n.hidden === hidden) return;

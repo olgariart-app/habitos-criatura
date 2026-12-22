@@ -155,6 +155,22 @@ export class PetSim {
     this.begin(p, 'llamada', at, 4, CAMERA_LOOK);
   }
 
+  /** Aparta a quien se haya parado entre la cámara (`from`) y la mascota en primer plano. */
+  makeWay(focus: string, from: Vec2): void {
+    const f = this.pet(focus);
+    if (!f) return;
+    const a = f.walker.character.position;
+    for (const p of this.pets) {
+      if (p === f || this.busy(p) || p.friend === focus || p.phase !== 'hacer' || p.pose === 'dormido') continue;
+      const b = p.walker.character.position;
+      if (!between(b, a, from, 0.75)) continue;
+      const side = b.x === a.x ? (this.rnd() < 0.5 ? -1 : 1) : Math.sign(b.x - a.x);
+      const spots = [side, -side].map((s) => nearestWalkable(this.grid, { x: Math.max(-2.5, Math.min(2.5, a.x + s * 1.7)), z: a.z - 0.5 }));
+      const to = spots.find((s) => s && !between(s, a, from, 0.75));
+      if (to) this.begin(p, 'pasear', to, 1, CAMERA_LOOK);
+    }
+  }
+
   /** Sirve comida: la mascota va a su cuenco (o donde esté libre delante) y come. */
   serve(id: string, color: string): void {
     const p = this.pet(id);
@@ -611,6 +627,14 @@ export class PetSim {
       }
     }
   }
+}
+
+/** ¿Está `p` a menos de `r` de la línea que va de `a` a `b`, sin contar lo que queda detrás de `a`? */
+export function between(p: Vec2, a: Vec2, b: Vec2, r: number): boolean {
+  const dx = b.x - a.x;
+  const dz = b.z - a.z;
+  const t = ((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz || 1);
+  return t > 0.05 && t < 1.2 && Math.hypot(a.x + dx * t - p.x, a.z + dz * t - p.z) < r;
 }
 
 /** Muebles que se usan para estar un rato: todo menos cuencos, pelotas y juguetes. */

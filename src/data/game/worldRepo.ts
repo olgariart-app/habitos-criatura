@@ -1,7 +1,7 @@
 // Mascotas, inventario, habitación, actividades y paseos en la base de datos.
 //
 // Claves de la tabla `game`: `pet:<id>`, `own:<producto>`, `room`, `selected`, `session`,
-// `session-log:<id>`, `walk`, `walk-log:<id>`. Todo entra en la copia de seguridad.
+// `session-log:<id>`, `view`, `walk`, `walk-log:<id>`. Todo entra en la copia de seguridad.
 import { useLiveQuery } from 'dexie-react-hooks';
 import { itemOf, type WearSlot } from '../../core/game/catalog/items';
 import { defaultLook, SPECIES, type Look, type SpeciesId } from '../../core/game/catalog/species';
@@ -23,18 +23,19 @@ const newId = () => crypto.randomUUID();
 
 // --- Lectura ---------------------------------------------------------------------------
 
-export type World = { pets: Pet[]; selected: string | null; owned: Map<string, number>; room: Room; session: Session | null; walk: OngoingWalk | null };
+export type World = { pets: Pet[]; selected: string | null; owned: Map<string, number>; room: Room; session: Session | null; walk: OngoingWalk | null; /** Cámara habitual. */ view: 'seguir' | 'amplia' };
 
 const known = new Set(SPECIES.map((s) => s.id));
 
 export async function readWorld(db: AppDB): Promise<World> {
-  const [pets, owned, room, selected, session, walk] = await Promise.all([
+  const [pets, owned, room, selected, session, walk, view] = await Promise.all([
     getGameGroup<Pet>(db, PET),
     getGameGroup<number>(db, OWN),
     getGameValue<Room>(db, 'room'),
     getGameValue<string>(db, 'selected'),
     getGameValue<Session | null>(db, 'session'),
     getGameValue<OngoingWalk | null>(db, 'walk'),
+    getGameValue<string>(db, 'view'),
   ]);
   const list = [...pets.values()].filter((p) => known.has(p.species)).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   return {
@@ -44,6 +45,7 @@ export async function readWorld(db: AppDB): Promise<World> {
     room: sanitizeRoom(room, owned),
     session: session ?? null,
     walk: walk ?? null,
+    view: view === 'amplia' ? 'amplia' : 'seguir',
   };
 }
 
@@ -131,6 +133,7 @@ export function buyItem(itemId: string, db = getDB(), now = new Date()): Promise
 
 // --- Habitación -------------------------------------------------------------------------------
 
+export const saveView = (view: 'seguir' | 'amplia', db = getDB()) => setGameValue(db, 'view', view);
 export const saveRoom = (room: Room, db = getDB()) => setGameValue(db, 'room', room);
 
 // --- Actividades compartidas --------------------------------------------------------------------

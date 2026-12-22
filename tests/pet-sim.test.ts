@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { placeableOf } from '../src/core/game/catalog/items';
 import { isWalkable } from '../src/core/game/navigation';
-import { PetSim, type PetInput } from '../src/core/game/petSim';
+import { between, PetSim, type PetInput } from '../src/core/game/petSim';
 import { DEFAULT_ROOM, findFreeSpot, roomGrid, type Placed } from '../src/core/game/room';
 
 function seeded(seed: number) {
@@ -168,5 +168,24 @@ describe('interacciones', () => {
     s.setRoom(items.filter((i) => i.uid !== uid));
     expect(s.pets[0].y).toBe(0);
     expect(s.pets[0].target).toBeNull();
+  });
+});
+
+describe('mascota en primer plano', () => {
+  it('quien se para entre la cámara y ella se aparta', () => {
+    let seed = 5;
+    const sim = new PetSim(() => (seed = (seed * 16807) % 2147483647) / 2147483647);
+    sim.setPets([
+      { id: 'a', species: 'boro', mood: 'activo', treated: false },
+      { id: 'b', species: 'tiko', mood: 'activo', treated: false },
+    ]);
+    const [a, b] = sim.pets;
+    a.walker = { character: { position: { x: 0, z: 0 }, facing: 0 }, path: [] };
+    b.walker = { character: { position: { x: 0.1, z: 1.2 }, facing: 0 }, path: [] };
+    a.left = 60;
+    const camera = { x: 0, z: 3 };
+    sim.makeWay('a', camera);
+    for (let i = 0; i < 90; i++) sim.step(1 / 30);
+    expect(between(b.walker.character.position, a.walker.character.position, camera, 0.6)).toBe(false);
   });
 });

@@ -13,6 +13,8 @@ import type { RewardEntry } from '../src/core/game/wallet';
 import { getGameGroup, setGameValue } from '../src/data/game/gameRepo';
 import { readWallet, REWARD } from '../src/data/game/walletRepo';
 import { addManualWalk, adoptPet, buyItem, endSession, endWalk, feedPet, readWorld, renamePet, rescuePet, saveRoom, startSession, startWalk, wearItem } from '../src/data/game/worldRepo';
+import { validateBackup } from '../src/core/backup/format';
+import { createBackup, importBackup } from '../src/data/backupService';
 import { createDB, type AppDB } from '../src/data/db';
 
 const T0 = new Date('2026-12-01T10:00:00Z');
@@ -199,5 +201,26 @@ describe('actividades y paseos', () => {
   it('una fuente futura se puede enchufar sin tocar la lógica', async () => {
     const w = await finishWalk('x', { petId: 'a', startedAt: T0.toISOString() }, later(1), { id: 'prueba', name: 'Prueba', stepsBetween: async () => 4200 });
     expect(w.steps).toBe(4200);
+  });
+});
+
+describe('copia de seguridad', () => {
+  it('guarda y restaura mascotas, inventario, habitación, actividades y paseos', async () => {
+    const id = await adoptPet('tiko', 'Rayo', undefined, db, T0);
+    await earn(500);
+    await buyItem('gorra', db, T0);
+    await wearItem(id, 'cabeza', 'gorra', db);
+    await saveRoom({ ...DEFAULT_ROOM, style: { ...DEFAULT_ROOM.style, pared: 'pared-menta' } }, db);
+    await startSession({ kind: 'descanso', petId: id, minutes: 5 }, db, T0);
+    await endSession(true, db, later(1));
+    await addManualWalk(id, 30, db, later(2));
+    const before = await db.game.toArray();
+    const checked = await validateBackup(JSON.stringify(await createBackup(db, 'x')));
+    if (!checked.ok) throw new Error('copia no válida');
+    const other = createDB(`mundo-${n++}`);
+    await importBackup(other, checked.backup, 'x');
+    expect(await other.game.toArray()).toEqual(before);
+    expect((await readWorld(other)).pets[0].worn).toEqual({ cabeza: 'gorra' });
+    expect((await readWallet(other)).credits).toBe((await readWallet(db)).credits);
   });
 });
