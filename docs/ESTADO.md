@@ -15,7 +15,8 @@ Estados: Pendiente · En desarrollo · Implementada · Probada (tests automátic
 | Juego del jardín retirado | Hecho | |
 | «Mi mundo» con pantalla provisional | Probada | |
 | Instalable y sin conexión | Probada | Icono provisional (huella) |
-| Publicación en GitHub Pages e instalación en el iPhone | Pendiente | |
+| Publicación en GitHub Pages | Hecho | `https://olgariart-app.github.io/habitos-criatura/` |
+| Instalación en el iPhone de Olga | Pendiente de validar | |
 | Sistema de cuidado de la criatura | Pendiente | Por definir; no se desarrolla hasta que Olga lo indique |
 
 # Heredado de habitos-jardin
