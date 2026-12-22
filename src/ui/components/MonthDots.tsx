@@ -4,6 +4,7 @@ import type { Habit, HabitLog, ISODate } from '../../core/types';
 import { addDays, compareDays, endOfMonth, isoWeekday, startOfMonth, type WeekStart } from '../../core/habits/dates';
 import { WEEKDAY_SHORT } from '../../core/habits/describe';
 import { dailyCompletion, dotLevel } from '../../core/habits/stats';
+import { IconLeft, IconRight } from './Icons';
 
 export function MonthDots({
   month,
@@ -37,12 +38,12 @@ export function MonthDots({
   return (
     <div className="mdots card">
       <div className="mdots-nav">
-        <button aria-label="Mes anterior" onClick={() => onMonth(addDays(first, -1))}>
-          ‹
+        <button className="icon-btn" aria-label="Mes anterior" onClick={() => onMonth(addDays(first, -1))}>
+          <IconLeft size={18} />
         </button>
         <span>{title.charAt(0).toUpperCase() + title.slice(1)}</span>
-        <button aria-label="Mes siguiente" disabled={compareDays(last, today) >= 0} onClick={() => onMonth(addDays(last, 1))}>
-          ›
+        <button className="icon-btn" aria-label="Mes siguiente" disabled={compareDays(last, today) >= 0} onClick={() => onMonth(addDays(last, 1))}>
+          <IconRight size={18} />
         </button>
       </div>
       <div className="mdots-grid">

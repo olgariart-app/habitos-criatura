@@ -1,0 +1,6 @@
+/* Orden importante: variables, base común y después cada pantalla. */
+@import './tokens.css';
+@import './base.css';
+@import './habits.css';
+@import './stats.css';
+@import './profile.css';

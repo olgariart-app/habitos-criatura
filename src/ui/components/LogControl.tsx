@@ -2,6 +2,8 @@
 import { useState } from 'react';
 import type { Habit, ISODate } from '../../core/types';
 import { setLog } from '../../data/habitsRepo';
+import { burstFrom } from './Burst';
+import { IconCheck, IconMinus, IconPlus } from './Icons';
 
 export function LogControl({ habit, day, amount }: { habit: Habit; day: ISODate; amount: number }) {
   const simple = habit.target.unit === 'veces' && habit.target.amount === 1;
@@ -16,11 +18,12 @@ export function LogControl({ habit, day, amount }: { habit: Habit; day: ISODate;
         className={`check ${done ? 'on' : ''}`}
         aria-label={done ? `Desmarcar ${habit.name}` : `Marcar ${habit.name}`}
         aria-pressed={done}
-        onClick={() => void setLog(habit.id, day, done ? 0 : 1)}
+        onClick={(e) => {
+          if (!done) burstFrom(e.currentTarget);
+          void setLog(habit.id, day, done ? 0 : 1);
+        }}
       >
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M6 12.5l4 4 8-9" />
-        </svg>
+        <IconCheck size={24} />
       </button>
     );
   }
@@ -45,7 +48,7 @@ export function LogControl({ habit, day, amount }: { habit: Habit; day: ISODate;
   return (
     <div className={`stepper ${done ? 'on' : ''}`}>
       <button aria-label="Restar" disabled={amount <= 0} onClick={() => void setLog(habit.id, day, Math.max(0, amount - step))}>
-        −
+        <IconMinus size={18} />
       </button>
       <button
         className="qty"
@@ -58,8 +61,13 @@ export function LogControl({ habit, day, amount }: { habit: Habit; day: ISODate;
         {amount.toLocaleString('es-ES', { maximumFractionDigits: 2 })}
         {habit.target.unit !== 'veces' && <small>{habit.target.unit.slice(0, 3)}</small>}
       </button>
-      <button aria-label="Sumar" onClick={() => void setLog(habit.id, day, amount + step)}>
-        +
+      <button aria-label="Sumar" 
+        onClick={(e) => {
+          if (!done && amount + step >= habit.target.amount) burstFrom(e.currentTarget);
+          void setLog(habit.id, day, amount + step);
+        }}
+      >
+        <IconPlus size={18} />
       </button>
     </div>
   );

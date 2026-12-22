@@ -5,6 +5,7 @@ import { addDays, compareDays, endOfMonth, isoWeekday, startOfMonth, type WeekSt
 import { WEEKDAY_SHORT } from '../../core/habits/describe';
 import { habitOn, isActiveOn, isDueOn, isPausedOn } from '../../core/habits/progress';
 import { LogControl } from './LogControl';
+import { IconLeft, IconRight } from './Icons';
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const fmt = (d: ISODate, o: Intl.DateTimeFormatOptions) => new Date(`${d}T12:00:00`).toLocaleDateString('es-ES', o);
@@ -33,12 +34,12 @@ export function HabitCalendar({ habit, logs, today, weekStartsOn }: { habit: Hab
   return (
     <>
       <div className="period-nav small-nav">
-        <button aria-label="Mes anterior" disabled={!canPrev} onClick={() => setMonth(startOfMonth(addDays(first, -1)))}>
-          ‹
+        <button className="icon-btn" aria-label="Mes anterior" disabled={!canPrev} onClick={() => setMonth(startOfMonth(addDays(first, -1)))}>
+          <IconLeft size={18} />
         </button>
         <span>{cap(fmt(first, { month: 'long', year: 'numeric' }))}</span>
-        <button aria-label="Mes siguiente" disabled={!canNext} onClick={() => setMonth(addDays(last, 1))}>
-          ›
+        <button className="icon-btn" aria-label="Mes siguiente" disabled={!canNext} onClick={() => setMonth(addDays(last, 1))}>
+          <IconRight size={18} />
         </button>
       </div>
       <div className="cal">

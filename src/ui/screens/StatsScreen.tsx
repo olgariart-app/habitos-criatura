@@ -3,11 +3,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import type { ISODate } from '../../core/types';
 import { addDays, compareDays, isoWeekday, localDay } from '../../core/habits/dates';
+import { categoryColor } from '../../core/habits/categories';
 import { WEEKDAY_SHORT } from '../../core/habits/describe';
 import { dayActivity, heatLevel, monthRange, periodSummary, previousRange, weekRange, type DayItem, type GoalGroup, type Range } from '../../core/habits/stats';
 import { GLOBAL_THRESHOLD, globalStreaks } from '../../core/habits/streaks';
 import { useCategories, useHabits, useLogs } from '../../data/habitsRepo';
 import { useAppStatus } from '../appStatus';
+import { IconDone, IconLeft, IconPending, IconRight } from '../components/Icons';
 import { ScreenHeader } from './Placeholders';
 import { dayLabel } from './HabitDetailScreen';
 
@@ -154,12 +156,12 @@ export function StatsScreen() {
       </div>
 
       <div className="period-nav">
-        <button aria-label="Periodo anterior" onClick={() => step(-1)}>
-          ‹
+        <button className="icon-btn" aria-label="Periodo anterior" onClick={() => step(-1)}>
+          <IconLeft size={18} />
         </button>
         <span>{rangeTitle(range, kind)}</span>
-        <button aria-label="Periodo siguiente" disabled={isCurrent} onClick={() => step(1)}>
-          ›
+        <button className="icon-btn" aria-label="Periodo siguiente" disabled={isCurrent} onClick={() => step(1)}>
+          <IconRight size={18} />
         </button>
       </div>
 
@@ -207,7 +209,7 @@ export function StatsScreen() {
               className={`chip ${catFilter === c.id ? 'on' : ''}`}
               onClick={() => setCatFilter(c.id)}
             >
-              <i className="dot" style={{ background: c.color }} />
+              <i className="dot" style={{ background: categoryColor(c.color) }} />
               {c.name}
             </button>
           ))}
@@ -273,7 +275,7 @@ export function StatsScreen() {
                   {detail.items.map((i) => (
                     <li key={i.habit.id} className="detail-row">
                       <span>
-                        {i.done ? '✓ ' : '○ '}
+                        {i.done ? <IconDone size={20} className="state-ico on" /> : <IconPending size={20} className="state-ico" />}
                         {i.habit.name}
                       </span>
                       <small className="muted">{itemText(i)}</small>
