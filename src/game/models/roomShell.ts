@@ -197,7 +197,7 @@ function sunPatch(o: Opening): HTMLCanvasElement {
   if (o.bars.h.length) c.fillRect(0, 122, 256, 9);
   // Bordes suaves: se encoge y la tarjeta gráfica lo estira (Safari no tiene filtros de lienzo).
   const small = document.createElement('canvas');
-  small.width = small.height = 40;
-  small.getContext('2d')!.drawImage(canvas, 0, 0, 40, 40);
+  small.width = small.height = 110;
+  small.getContext('2d')!.drawImage(canvas, 0, 0, 110, 110);
   return small;
 }
