@@ -1,8 +1,7 @@
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 import { HashRouter, NavLink, Navigate, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router';
 import { IconData, IconHabits, IconProfile, IconStats, IconWorld } from './components/Icons';
-import { BurstLayer } from './components/Burst';
-import { RewardToast } from './components/RewardToast';
+import { Snackbar } from './components/Snackbar';
 import { useAppStatus } from './appStatus';
 import { HabitsScreen } from './screens/HabitsScreen';
 import { HabitFormScreen } from './screens/HabitFormScreen';
@@ -29,22 +28,6 @@ function BackupBanner() {
   );
 }
 
-function SavedPill() {
-  const { lastSavedAt } = useAppStatus();
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    if (!lastSavedAt) return;
-    setVisible(true);
-    const t = setTimeout(() => setVisible(false), 1400);
-    return () => clearTimeout(t);
-  }, [lastSavedAt]);
-  return (
-    <div className={`saved-pill ${visible ? 'show' : ''}`} aria-live="polite">
-      Guardado
-    </div>
-  );
-}
-
 const TABS = [
   { to: '/habitos', label: 'Hábitos', Icon: IconHabits },
   { to: '/mundo', label: 'Mi mundo', Icon: IconWorld },
@@ -66,7 +49,7 @@ function Shell() {
     const apply = () => {
       const dark = settings.theme === 'oscuro' || (settings.theme === 'auto' && system.matches);
       document.documentElement.dataset.theme = dark ? 'oscuro' : 'claro';
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#14172a' : '#f3f4fa');
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#1b1a19' : '#f5f1e8');
     };
     apply();
     system.addEventListener('change', apply);
@@ -94,9 +77,7 @@ function Shell() {
           <Route path="*" element={<Navigate to="/habitos" replace />} />
         </Routes>
       </main>
-      <SavedPill />
-      <RewardToast />
-      <BurstLayer />
+      <Snackbar />
       <nav className="tabbar" aria-label="Secciones">
         {TABS.map(({ to, label, Icon }) => (
           <NavLink key={to} to={to} className={({ isActive }) => `tab ${isActive ? 'active' : ''}`}>

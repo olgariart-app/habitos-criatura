@@ -3,37 +3,34 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  margin: 0 4px 18px;
+  margin: 6px 2px 20px;
 }
 .date-hero-num {
-  min-width: 1.1em;
-  font-size: 64px;
-  line-height: 0.95;
-  font-weight: 800;
-  letter-spacing: -0.055em;
-  padding-right: 0.06em;
-  font-variant-numeric: tabular-nums;
-  background: linear-gradient(140deg, var(--blue-ink) 10%, var(--violet) 95%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  min-width: 1em;
+  font-family: var(--serif);
+  font-size: 78px;
+  line-height: 0.86;
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  font-variant-numeric: lining-nums;
 }
 .date-hero-sep {
   align-self: stretch;
-  width: 3px;
-  margin: 6px 0;
-  border-radius: 9px;
-  background: var(--grad-progress);
-  opacity: 0.35;
+  width: 1px;
+  margin: 4px 0;
+  background: var(--edge);
+  filter: brightness(0.88);
 }
 .date-hero-text {
   display: grid;
   gap: 2px;
 }
 .date-hero-month {
-  font-size: 23px;
-  font-weight: 750;
-  letter-spacing: -0.02em;
+  font-family: var(--serif);
+  font-size: 27px;
+  line-height: 1.1;
+  font-weight: 500;
+  letter-spacing: -0.015em;
 }
 .date-hero-text small {
   font-size: 14px;
@@ -49,7 +46,7 @@
   align-items: center;
   justify-content: space-between;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   margin-bottom: 6px;
 }
 .mdots-nav .icon-btn {
@@ -64,7 +61,7 @@
 .mdots-h {
   text-align: center;
   font-size: 11px;
-  font-weight: 650;
+  font-weight: 600;
   color: var(--muted);
   padding-bottom: 3px;
 }
@@ -92,21 +89,20 @@
   background: color-mix(in srgb, var(--mint) 78%, transparent);
 }
 .mdot .lv-3 {
-  background: linear-gradient(140deg, #54bd9e, #329a82);
-  box-shadow: 0 3px 8px -3px rgba(50, 154, 130, 0.75);
+  background: var(--done);
 }
 .mdot:disabled {
   cursor: default;
 }
 .mdot.future i {
   background: transparent;
-  box-shadow: inset 0 0 0 1.5px var(--line);
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 .mdot.today i {
-  box-shadow: inset 0 0 0 2.5px var(--coral);
+  box-shadow: inset 0 0 0 2px var(--coral);
 }
-.mdot.sel i {
-  outline: 2px solid var(--blue);
+.mdot.sel:not(.today) i {
+  outline: 1.5px solid var(--select);
   outline-offset: 2.5px;
   transform: scale(0.94);
 }
@@ -121,17 +117,16 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  font-size: 18px;
+  font-size: 15px;
 }
 .day-progress-pct {
-  font-size: 20px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-  color: var(--blue-ink);
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 500;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 .day-progress .thin-bar {
-  height: 10px;
+  height: 6px;
 }
 
 /* ---------- Secciones desplegables ---------- */
@@ -152,13 +147,15 @@
   border: 0;
   background: none;
   color: var(--ink);
-  font-size: 16px;
-  font-weight: 700;
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 500;
   text-align: left;
 }
 .fold-head small {
+  font-family: 'Jakarta', sans-serif;
   font-size: 13px;
-  font-weight: 550;
+  font-weight: 500;
   color: var(--muted);
 }
 .fold-head .icon {
@@ -178,7 +175,7 @@
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 9px;
+  gap: 8px;
 }
 .habit {
   display: flex;
@@ -186,7 +183,7 @@
   gap: 12px;
   padding: 12px;
   border: 1px solid var(--edge);
-  border-radius: 18px;
+  border-radius: 13px;
   background: var(--surface-solid);
   box-shadow: var(--e1);
   animation: rise 0.35s var(--ease) backwards;
@@ -194,7 +191,6 @@
 .habit.is-done {
   background: var(--mint-soft);
   border-color: transparent;
-  box-shadow: none;
 }
 .habit-main {
   flex: 1;
@@ -221,13 +217,13 @@
   place-items: center;
   width: 38px;
   height: 38px;
-  border-radius: 13px;
-  color: color-mix(in srgb, var(--c) 72%, var(--ink));
-  background: color-mix(in srgb, var(--c) 22%, transparent);
+  border-radius: 10px;
+  color: color-mix(in srgb, var(--c) 58%, var(--ink));
+  background: color-mix(in srgb, var(--c) 20%, var(--surface-solid));
 }
 .habit-name {
-  font-weight: 700;
-  font-size: 15.5px;
+  font-weight: 600;
+  font-size: 15px;
   letter-spacing: -0.01em;
   overflow-wrap: anywhere;
 }
@@ -243,43 +239,41 @@ p.habit-progress {
   margin-top: 4px;
 }
 .habit.is-done .bar > span {
-  background: var(--grad-done);
+  background: var(--done);
 }
 
 .check {
   flex: none;
   display: grid;
   place-items: center;
-  width: 50px;
-  height: 50px;
+  width: 46px;
+  height: 46px;
   padding: 0;
-  border: 2px solid var(--line);
-  border-radius: 18px;
-  background: var(--inset);
-  color: color-mix(in srgb, var(--muted) 45%, transparent);
+  border: 1.5px solid var(--edge);
+  border-radius: 50%;
+  background: transparent;
+  color: color-mix(in srgb, var(--muted) 38%, transparent);
   transition:
-    background 0.2s,
-    color 0.2s,
-    border-color 0.2s,
-    transform 0.3s var(--spring);
+  background 0.2s,
+  color 0.2s,
+  border-color 0.2s,
+  transform 0.2s var(--ease);
 }
 .check:active {
-  transform: scale(0.86);
+  transform: scale(0.94);
 }
 .check.on {
-  background: var(--grad-done);
+  background: var(--done);
   border-color: transparent;
-  color: #fff;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    0 8px 16px -8px rgba(69, 171, 150, 0.9);
+  color: var(--on-done);
 }
 .check.on .icon {
   animation: check-in 0.4s var(--spring);
 }
 @keyframes check-in {
   from {
-    transform: scale(0.3) rotate(-18deg);
+    opacity: 0;
+    transform: scale(0.6);
   }
 }
 
@@ -287,7 +281,7 @@ p.habit-progress {
   flex: none;
   display: inline-flex;
   align-items: center;
-  border-radius: 16px;
+  border-radius: 12px;
   background: var(--inset);
   overflow: hidden;
 }
@@ -302,7 +296,7 @@ p.habit-progress {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--blue-ink);
+  color: var(--ink);
 }
 .stepper.on button {
   color: var(--mint-ink);
@@ -319,7 +313,7 @@ p.habit-progress {
   place-content: center;
   color: var(--ink);
   font-size: 17px;
-  font-weight: 750;
+  font-weight: 600;
   line-height: 1.05;
   font-variant-numeric: tabular-nums;
 }
@@ -349,16 +343,14 @@ p.habit-progress {
   height: 58px;
   padding: 0;
   border: 0;
-  border-radius: 21px;
-  color: #fff;
-  background: var(--grad-action);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    0 14px 26px -10px rgba(91, 100, 225, 0.85);
-  transition: transform 0.25s var(--spring);
+  border-radius: 50%;
+  color: var(--on-action);
+  background: var(--action);
+  box-shadow: var(--e3);
+  transition: transform 0.2s var(--ease);
 }
 .fab-round:active {
-  transform: scale(0.9);
+  transform: scale(0.95);
 }
 
 /* ---------- Formulario ---------- */
@@ -374,7 +366,7 @@ p.habit-progress {
   gap: 2px;
   text-align: left;
   padding: 12px 15px;
-  border: 1.5px solid transparent;
+  border: 1px solid transparent;
   border-radius: var(--radius-m);
   background: var(--inset);
   transition:
@@ -383,18 +375,18 @@ p.habit-progress {
 }
 .choice strong {
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .choice small {
   font-size: 13px;
   color: var(--muted);
 }
 .choice.on {
-  border-color: var(--blue);
-  background: var(--blue-soft);
+  border-color: var(--select);
+  background: var(--select-soft);
 }
 .choice.on strong {
-  color: var(--blue-ink);
+  color: var(--ink);
 }
 .weekdays {
   display: grid;
@@ -406,13 +398,13 @@ p.habit-progress {
   aspect-ratio: 1;
   padding: 0;
   border: 0;
-  border-radius: 14px;
+  border-radius: 10px;
   background: var(--inset);
-  font-weight: 700;
+  font-weight: 600;
 }
 .wd.on {
-  background: var(--grad-action);
-  color: #fff;
+  background: var(--select);
+  color: var(--bg);
 }
 .field input.num {
   width: 78px;
@@ -433,7 +425,7 @@ p.habit-progress {
 .preview {
   margin: 14px 0 0;
   padding: 12px 14px;
-  background: var(--blue-soft);
+  background: var(--inset);
   border-radius: var(--radius-s);
   font-size: 14px;
 }

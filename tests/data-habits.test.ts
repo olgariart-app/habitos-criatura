@@ -3,6 +3,8 @@ import { createDB, type AppDB } from '../src/data/db';
 import {
   archiveHabit,
   createCategory,
+  dissolveCategory,
+  restoreLog,
   createHabit,
   deleteCategory,
   deleteHabitForever,
@@ -74,8 +76,8 @@ describe('hábitos en la base de datos', () => {
   });
 
   it('categorías: nombre único y al borrarla los hábitos quedan sin categoría', async () => {
-    const cat = await createCategory('Salud', db);
-    await expect(createCategory('salud', db)).rejects.toThrow(/Ya existe/);
+    const cat = await createCategory({ name: 'Salud' }, db);
+    await expect(createCategory({ name: 'salud' }, db)).rejects.toThrow(/Ya existe/);
     const id = await createHabit({ ...base, categoryId: cat }, db);
     await deleteCategory(cat, db);
     expect((await db.habits.get(id))?.categoryId).toBeNull();
@@ -111,8 +113,8 @@ describe('hábitos en la base de datos', () => {
 
 describe('categorías: borrar con reasignación', () => {
   it('al borrar una categoría sus hábitos pasan a la elegida y no se borra ninguno', async () => {
-    const a = await createCategory('Salud', db);
-    const b = await createCategory('Deporte', db, '#b5684a');
+    const a = await createCategory({ name: 'Salud' }, db);
+    const b = await createCategory({ name: 'Deporte', color: '#b5684a' }, db);
     expect((await db.categories.get(b))?.color).toBe('#b5684a');
     const h1 = await createHabit({ ...base, categoryId: a }, db);
     const h2 = await createHabit({ ...base, name: 'Otro', categoryId: a }, db);
@@ -123,23 +125,23 @@ describe('categorías: borrar con reasignación', () => {
     expect(await db.categories.get(a)).toBeUndefined();
   });
   it('no deja renombrar con un nombre que ya existe', async () => {
-    await createCategory('Salud', db);
-    const b = await createCategory('Deporte', db);
-    const { renameCategory } = await import('../src/data/habitsRepo');
-    await expect(renameCategory(b, 'salud', db)).rejects.toThrow(/Ya existe/);
+    await createCategory({ name: 'Salud' }, db);
+    const b = await createCategory({ name: 'Deporte' }, db);
+    const { updateCategory } = await import('../src/data/habitsRepo');
+    await expect(updateCategory(b, { name: 'salud', color: '#fff', icon: 'sol' }, db)).rejects.toThrow(/Ya existe/);
   });
 });
 
 describe('puesta al día al abrir la app', () => {
-  it('añade las siete categorías de serie sin duplicar las que ya existen', async () => {
+  it('añade las seis categorías de serie sin duplicar las que ya existen', async () => {
     const { ensureDefaultCategories, upgradeLocalData } = await import('../src/data/upgradeService');
-    await createCategory('salud', db);
+    await createCategory({ name: 'salud' }, db);
     await ensureDefaultCategories(db);
     const names = (await db.categories.toArray()).map((c) => c.name);
-    expect(names).toHaveLength(7);
-    expect(names).toEqual(expect.arrayContaining(['salud', 'Deporte', 'Aprendizaje', 'Trabajo', 'Creatividad', 'Hogar', 'Bienestar']));
+    expect(names).toHaveLength(6);
+    expect(names).toEqual(expect.arrayContaining(['salud', 'Deporte', 'Aprendizaje', 'Trabajo', 'Creatividad', 'Hogar']));
     await ensureDefaultCategories(db);
-    expect(await db.categories.count()).toBe(7);
+    expect(await db.categories.count()).toBe(6);
     // hábito antiguo: se adapta y se guarda antes un punto de restauración
     await db.habits.add({
       ...(base as object),
@@ -154,5 +156,51 @@ describe('puesta al día al abrir la app', () => {
     expect((await db.habits.get('viejo'))?.frequency).toEqual({ kind: 'daysPerWeek', days: 3 });
     expect((await listSnapshots(db)).some((s) => s.reason === 'antes-de-actualizar')).toBe(true);
     expect(await upgradeLocalData(db, 'test')).toBe(0);
+  });
+});
+
+describe('«Bienestar» se retira sin perder nada', () => {
+  const old = { id: 'cat-bienestar', name: 'Bienestar', color: '#5fb7d4', order: 6, createdAt: '' };
+  it('vacía desaparece sola; con hábitos se queda hasta repartirlos', async () => {
+    const { retireOldCategories } = await import('../src/data/upgradeService');
+    await db.categories.add(old);
+    await retireOldCategories(db);
+    expect(await db.categories.get(old.id)).toBeUndefined();
+
+    await db.categories.add(old);
+    const salud = await createCategory({ name: 'Salud' }, db);
+    const a = await createHabit({ ...base, categoryId: old.id }, db);
+    const b = await createHabit({ ...base, name: 'Otro', categoryId: old.id }, db);
+    await setLog(a, '2026-12-10', 20, db);
+    await retireOldCategories(db);
+    expect((await db.habits.get(a))?.categoryId).toBe(old.id);
+
+    // Si falta uno por decidir no cambia nada
+    await expect(dissolveCategory(old.id, { [a]: salud }, db)).rejects.toThrow(/Elige/);
+    expect((await db.habits.get(a))?.categoryId).toBe(old.id);
+    await dissolveCategory(old.id, { [a]: salud, [b]: null }, db);
+    expect([(await db.habits.get(a))?.categoryId, (await db.habits.get(b))?.categoryId]).toEqual([salud, null]);
+    expect(await db.logs.count()).toBe(1);
+    expect(await db.categories.get(old.id)).toBeUndefined();
+  });
+  it('una categoría propia con ese nombre se respeta', async () => {
+    const { retireOldCategories } = await import('../src/data/upgradeService');
+    const id = await createCategory({ name: 'Bienestar' }, db);
+    await retireOldCategories(db);
+    expect(await db.categories.get(id)).toBeDefined();
+  });
+});
+
+describe('deshacer', () => {
+  it('deja el registro exactamente como estaba', async () => {
+    const id = await createHabit(base, db);
+    await setLog(id, '2026-12-10', 8, db);
+    const was = await db.logs.get(`${id}:2026-12-10`);
+    const before = await setLog(id, '2026-12-10', 20, db);
+    await restoreLog(id, '2026-12-10', before, db);
+    expect(await db.logs.get(`${id}:2026-12-10`)).toEqual(was);
+    const none = await setLog(id, '2026-12-11', 20, db);
+    await restoreLog(id, '2026-12-11', none, db);
+    expect(await db.logs.get(`${id}:2026-12-11`)).toBeUndefined();
   });
 });

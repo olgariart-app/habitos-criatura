@@ -3,9 +3,8 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  color: #7a4f05;
-  background: var(--grad-reward);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  color: var(--sun-ink);
+  background: var(--sun-soft);
 }
 .wallet-pill {
   flex: none;
@@ -17,7 +16,6 @@
   border: 1px solid var(--edge);
   border-radius: 999px;
   background: var(--surface);
-  box-shadow: var(--e2);
   color: var(--ink);
   text-decoration: none;
   font-size: 15px;
@@ -28,7 +26,7 @@
   height: 26px;
 }
 .wallet-pill strong {
-  font-weight: 800;
+  font-weight: 600;
 }
 .grade-chip {
   display: grid;
@@ -40,69 +38,17 @@
   background: var(--violet-soft);
   color: var(--violet-ink);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 600;
 }
 .grade-chip.big {
   flex: none;
   min-width: 42px;
   height: 42px;
-  border-radius: 14px;
-  font-size: 15px;
+  border-radius: 11px;
+  font-family: var(--serif);
+  font-size: 18px;
 }
 
-.reward-toast {
-  position: fixed;
-  z-index: 45;
-  top: calc(env(safe-area-inset-top) + 12px);
-  left: 50%;
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  max-width: calc(100vw - 32px);
-  padding: 9px 20px 9px 10px;
-  border: 1px solid var(--edge);
-  border-radius: 20px;
-  background: var(--surface-solid);
-  box-shadow: var(--e3);
-  pointer-events: none;
-  opacity: 0;
-  transform: translate(-50%, -28px) scale(0.92);
-  transition:
-    opacity 0.25s,
-    transform 0.45s var(--spring);
-}
-.reward-toast.show {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-.reward-toast > span:last-child {
-  display: grid;
-  white-space: nowrap;
-}
-.reward-toast strong {
-  font-size: 15px;
-  font-weight: 750;
-}
-.reward-toast small {
-  font-size: 12.5px;
-  color: var(--muted);
-}
-.reward-toast .coin {
-  width: 38px;
-  height: 38px;
-  filter: grayscale(0.7);
-}
-.reward-toast.up .coin {
-  filter: none;
-}
-.reward-toast.up.show .coin {
-  animation: coin-flip 0.7s var(--ease);
-}
-@keyframes coin-flip {
-  from {
-    transform: rotateY(-220deg) scale(0.6);
-  }
-}
 
 .grade-card {
   display: flex;
@@ -115,14 +61,12 @@
   place-items: center;
   width: 58px;
   height: 58px;
-  border-radius: 20px;
-  background: linear-gradient(145deg, #a98ae8, #6f86ee);
-  color: #fff;
-  font-size: 21px;
-  font-weight: 800;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.4),
-    0 10px 20px -10px rgba(110, 95, 220, 0.9);
+  border-radius: 14px;
+  background: var(--violet-soft);
+  color: var(--violet-ink);
+  font-family: var(--serif);
+  font-size: 25px;
+  font-weight: 500;
 }
 .grade-main {
   flex: 1;
@@ -131,8 +75,10 @@
   gap: 7px;
 }
 .grade-main strong {
-  font-size: 17px;
-  font-weight: 750;
+  font-family: var(--serif);
+  font-size: 21px;
+  line-height: 1.1;
+  font-weight: 500;
 }
 .grade-main small {
   font-size: 12.5px;
@@ -160,7 +106,7 @@
   align-items: center;
   gap: 5px;
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 600;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -185,27 +131,43 @@
 .credit-inline .icon {
   color: var(--sun-ink);
 }
-.bonus-row {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 7px;
-  margin: 8px 0 12px;
+.credit-table {
+  margin-bottom: 8px;
 }
-.bonus-row > div {
+.level-table {
   display: grid;
-  gap: 2px;
-  justify-items: center;
-  padding: 11px 4px;
-  border-radius: 15px;
-  background: var(--sun-soft);
+  grid-template-columns: 1.3fr 1.1fr auto auto;
+  gap: 11px 14px;
+  align-items: baseline;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
 }
-.bonus-row strong {
+.level-table strong {
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 500;
+}
+.level-table small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.results li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+}
+.results li > span:first-child {
+  display: grid;
+  gap: 1px;
+}
+.results strong {
   font-size: 15px;
-  font-weight: 800;
-  color: var(--sun-ink);
+  font-weight: 600;
 }
-.bonus-row small {
-  font-size: 11px;
+.results small {
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -221,22 +183,22 @@
   align-content: space-between;
   gap: 8px;
   padding: 11px 2px 9px;
-  border: 1.5px solid transparent;
-  border-radius: 15px;
+  border: 1px solid transparent;
+  border-radius: 11px;
   background: var(--inset);
   font-size: 12px;
   line-height: 1.2;
-  font-weight: 650;
+  font-weight: 600;
 }
 .level .credit-inline {
   gap: 3px;
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 600;
 }
 .level.on {
-  border-color: var(--blue);
-  background: var(--blue-soft);
-  color: var(--blue-ink);
+  border-color: var(--select);
+  background: var(--select-soft);
+  color: var(--ink);
 }
 .coin .icon {
   transform: scale(1.25);

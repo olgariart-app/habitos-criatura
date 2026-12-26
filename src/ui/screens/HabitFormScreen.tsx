@@ -7,11 +7,14 @@ import { WEEKDAY_SHORT, describeFrequency } from '../../core/habits/describe';
 import { getDB } from '../../data/db';
 import { ensureDefaultCategories } from '../../data/upgradeService';
 import { DEFAULT_DIFFICULTY, DIFFICULTIES, DIFFICULTY, type Difficulty } from '../../core/game/config/economy';
+import { creditsFor } from '../../core/rewards/completions';
 import { setDifficulty, useDifficulty } from '../../data/game/walletRepo';
 import { useAppStatus } from '../appStatus';
 import { NumInput } from '../components/NumInput';
-import { IconClose, IconCoin, IconLeft } from '../components/Icons';
-import { createCategory, createHabit, updateHabit, useCategories, useHabits, validateHabit, type HabitInput } from '../../data/habitsRepo';
+import { isRetired } from '../../core/habits/categories';
+import { CategoryCard, CategoryEditor, NewCategoryCard } from '../components/Categories';
+import { IconCoin, IconLeft } from '../components/Icons';
+import { createHabit, updateHabit, useCategories, useHabits, validateHabit, type HabitInput } from '../../data/habitsRepo';
 
 type Kind = Frequency['kind'];
 
@@ -65,7 +68,7 @@ export function HabitFormScreen() {
   const [unit, setUnit] = useState('veces');
   const [customUnit, setCustomUnit] = useState('');
   const [startDate, setStartDate] = useState(localDay());
-  const [newCat, setNewCat] = useState<string | null>(null);
+  const [newCat, setNewCat] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(!id);
   // La dificultad es del juego: se guarda aparte y no forma parte del hábito.
@@ -144,40 +147,16 @@ export function HabitFormScreen() {
           <span>Descripción (opcional)</span>
           <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={2} maxLength={300} />
         </label>
-        <label className="field">
-          <span>Categoría</span>
-          {newCat === null ? (
-            <select value={categoryId} onChange={(e) => (e.target.value === '__nueva' ? setNewCat('') : setCategoryId(e.target.value))}>
-              <option value="">Sin categoría</option>
-              {categories?.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-              <option value="__nueva">+ Nueva categoría…</option>
-            </select>
-          ) : (
-            <span className="inline-new">
-              <input autoFocus value={newCat} onChange={(e) => setNewCat(e.target.value)} placeholder="Nombre de la categoría" />
-              <button
-                className="btn primary small-btn"
-                onClick={async () => {
-                  try {
-                    setCategoryId(await createCategory(newCat));
-                    setNewCat(null);
-                  } catch (e) {
-                    setError((e as Error).message);
-                  }
-                }}
-              >
-                Crear
-              </button>
-              <button className="btn secondary small-btn" aria-label="Cancelar" onClick={() => setNewCat(null)}>
-                <IconClose size={18} />
-              </button>
-            </span>
-          )}
-        </label>
+      </section>
+
+      <section className="card form">
+        <h2>Categoría</h2>
+        <div className="cat-grid compact" role="radiogroup" aria-label="Categoría">
+          {categories?.filter((c) => !isRetired(c) || c.id === categoryId).map((c) => <CategoryCard key={c.id} category={c} selected={categoryId === c.id} onClick={() => setCategoryId(c.id)} />)}
+          <CategoryCard category={null} selected={!categoryId} onClick={() => setCategoryId('')} />
+          <NewCategoryCard onClick={() => setNewCat(true)} />
+        </div>
+        {newCat && <CategoryEditor onSaved={setCategoryId} onClose={() => setNewCat(false)} />}
       </section>
 
       <section className="card form">
@@ -282,14 +261,14 @@ export function HabitFormScreen() {
 
       <section className="card form">
         <h2>Dificultad</h2>
-        <p className="muted small">Cuánto te cuesta a ti. Decide los créditos que ganas cada vez que lo completas; no cambia tus estadísticas.</p>
+        <p className="muted small">Cuánto te cuesta a ti. Junto con la frecuencia decide los créditos de cada vez; no cambia tus estadísticas.</p>
         <div className="levels" role="radiogroup" aria-label="Dificultad">
           {DIFFICULTIES.map((d) => (
             <button key={d} role="radio" aria-checked={level === d} className={`level ${level === d ? 'on' : ''}`} onClick={() => setLevel(d)}>
               {DIFFICULTY[d].name}
               <span className="credit-inline">
                 <IconCoin size={14} />
-                {DIFFICULTY[d].credits}
+                {creditsFor(d, input.frequency, 0).base}
               </span>
             </button>
           ))}

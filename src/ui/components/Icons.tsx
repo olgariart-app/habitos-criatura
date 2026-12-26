@@ -1,6 +1,7 @@
 // Iconos de la app: un solo estilo (trazo redondeado de 1,8 y un relleno suave del mismo color).
 // Cada icono es una lista de trazos y, opcionalmente, las formas que llevan relleno.
 import type { ReactNode } from 'react';
+import type { CategoryIconId } from '../../core/habits/categories';
 
 type Props = { size?: number; className?: string };
 
@@ -190,19 +191,82 @@ const IconGoal = icon(
   target,
 );
 
-const CATEGORY_ICONS: [RegExp, typeof IconGoal][] = [
-  [/salud|medic|sueño|comida|nutri/i, IconHealth],
-  [/deport|ejerc|gim|entren/i, IconSport],
-  [/aprend|estud|lect|leer|idiom/i, IconLearn],
-  [/trabaj|laboral|negocio|finan/i, IconWork],
-  [/creativ|arte|músic|music|dibuj/i, IconSpark],
-  [/hogar|casa|famil/i, IconHome],
-  [/bienest|medit|relax|calma|natur/i, IconLeaf],
-];
+const drop = <path d="M12 3.8c3.6 4.2 5.8 7.200 5.800 10.200a5.800 5.800 0 0 1-11.600 0c0-3 2.200-6 5.800-10.200z" />;
+const IconDrop = icon(drop, drop);
+const IconFood = icon(<path d="M7 4v5.500M4.500 4v3.500a2.500 2.500 0 0 0 5 0V4M7 10v10M16.500 20v-6M16.500 14c-1.900 0-2.900-1.800-2.900-4.700S14.800 4 16.500 4z" />);
+const IconMusic = icon(
+  <>
+    <path d="M9.500 17V6l9-1.800v10.600" />
+    <circle cx="7.200" cy="17" r="2.300" />
+    <circle cx="16.200" cy="14.800" r="2.300" />
+  </>,
+);
+const banknote = <rect x="3.500" y="6.500" width="17" height="11" rx="2.500" />;
+const IconMoney = icon(
+  <>
+    {banknote}
+    <circle cx="12" cy="12" r="2.500" />
+    <path d="M6.500 9.500v.01M17.500 14.500v.01" strokeWidth="2.200" />
+  </>,
+  banknote,
+);
+const IconPeople = icon(
+  <>
+    <circle cx="9" cy="8.500" r="3.200" />
+    <path d="M3.500 19c.5-3.200 2.700-5 5.500-5s5 1.800 5.500 5M15.200 5.700a3.200 3.200 0 0 1 0 5.600M17 14.300c2 .6 3.200 2.300 3.500 4.700" />
+  </>,
+);
+const bubble = <path d="M4 7a2.500 2.500 0 0 1 2.500-2.500h11A2.500 2.500 0 0 1 20 7v7a2.500 2.500 0 0 1-2.500 2.500H11L7 20v-3.500h-.5A2.500 2.500 0 0 1 4 14z" />;
+const IconTalk = icon(
+  <>
+    {bubble}
+    <path d="M8 9h8M8 12.300h5" />
+  </>,
+  bubble,
+);
+const IconSun = icon(
+  <>
+    <circle cx="12" cy="12" r="3.800" />
+    <path d="M12 3.500v1.700M12 18.800v1.700M3.500 12h1.700M18.800 12h1.700M6 6l1.200 1.200M16.800 16.800L18 18M18 6l-1.200 1.200M7.200 16.800L6 18" />
+  </>,
+  <circle cx="12" cy="12" r="3.800" />,
+);
+const plane = <path d="M20 4L3.800 10.500l6.200 3.300L13.500 20z" />;
+const IconPlane = icon(
+  <>
+    {plane}
+    <path d="M10 13.800L20 4" />
+  </>,
+  plane,
+);
 
-/** Icono de una categoría según su nombre; las que no se reconocen llevan una diana. */
-export function CategoryIcon({ name, size = 20 }: { name?: string; size?: number }) {
-  const Found = CATEGORY_ICONS.find(([re]) => name && re.test(name))?.[1] ?? IconGoal;
+/** Dibujo de cada icono de categoría. */
+const DRAWN: Record<CategoryIconId, typeof IconGoal> = {
+  corazon: IconHealth,
+  pesas: IconSport,
+  libro: IconLearn,
+  maletin: IconWork,
+  chispa: IconSpark,
+  casa: IconHome,
+  hoja: IconLeaf,
+  luna: (p) => <IconRest {...p} />,
+  gota: IconDrop,
+  cubiertos: IconFood,
+  nota: IconMusic,
+  lapiz: (p) => <IconEdit {...p} />,
+  dinero: IconMoney,
+  personas: IconPeople,
+  dialogo: IconTalk,
+  sol: IconSun,
+  pasos: (p) => <IconWalk {...p} />,
+  avion: IconPlane,
+  huella: IconWorld,
+  reloj: (p) => <IconTimer {...p} />,
+  diana: IconGoal,
+};
+
+export function CategoryIcon({ id, size = 20 }: { id: CategoryIconId; size?: number }) {
+  const Found = DRAWN[id];
   return <Found size={size} />;
 }
 

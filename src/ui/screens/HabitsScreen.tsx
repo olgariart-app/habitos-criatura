@@ -1,13 +1,14 @@
 // Pantalla principal: calendario mensual de constancia, progreso del día y hábitos para registrar.
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import type { Category, Habit, HabitLog, ISODate } from '../../core/types';
 import { addDays, compareDays, localDay } from '../../core/habits/dates';
 import { habitOn, isActiveOn, isDayBased, isDueOn, progressOn, type PeriodProgress } from '../../core/habits/progress';
-import { categoryColor } from '../../core/habits/categories';
+import { categoryIcon, isRetired } from '../../core/habits/categories';
 import { describeFrequency, describeProgress } from '../../core/habits/describe';
 import { useCategories, useHabits, useLogs } from '../../data/habitsRepo';
 import { LogControl } from '../components/LogControl';
+import { DissolveCategory, tint } from '../components/Categories';
 import { CategoryIcon, IconDown, IconPlus } from '../components/Icons';
 import { MonthDots } from '../components/MonthDots';
 import { dailyCompletion } from '../../core/habits/stats';
@@ -47,8 +48,8 @@ function HabitRow({ habit, log, progress, day, category }: { habit: Habit; log?:
     <li className={`habit ${progress.state === 'cumplido' ? 'is-done' : ''}`}>
       <Link to={`/habitos/${habit.id}`} className="habit-main">
         <span className="habit-top">
-          <span className="glyph" style={{ '--c': category ? categoryColor(category.color) : 'var(--muted)' } as CSSProperties}>
-            <CategoryIcon name={category?.name} />
+          <span className="glyph" style={tint(category?.color)}>
+            <CategoryIcon id={categoryIcon(category)} />
           </span>
           <span className="habit-title">
             <span className="habit-name">{habit.name}</span>
@@ -65,6 +66,25 @@ function HabitRow({ habit, log, progress, day, category }: { habit: Habit; log?:
       </Link>
       <LogControl habit={habit} day={day} amount={log?.amount ?? 0} />
     </li>
+  );
+}
+
+/** «Bienestar» se retiró: si aún tiene hábitos, se ofrece elegir su nueva categoría. */
+function RetiredCategory({ habits, categories }: { habits: Habit[]; categories: Category[] }) {
+  const [open, setOpen] = useState(false);
+  const old = categories.find(isRetired);
+  const n = old ? habits.filter((h) => h.categoryId === old.id).length : 0;
+  if (!old || n === 0) return null;
+  return (
+    <section className="card retired">
+      <p>
+        La categoría «{old.name}» se retira. Elige a dónde {n === 1 ? 'pasa su hábito' : `pasan sus ${n} hábitos`}; mientras tanto todo sigue igual.
+      </p>
+      <button className="btn secondary small-btn" onClick={() => setOpen(true)}>
+        Elegir
+      </button>
+      {open && <DissolveCategory category={old} habits={habits} categories={categories} onClose={() => setOpen(false)} />}
+    </section>
   );
 }
 
@@ -150,6 +170,8 @@ export function HabitsScreen() {
           </small>
         </div>
       </MonthDots>
+
+      <RetiredCategory habits={habits} categories={categories ?? []} />
 
       {habits.filter((h) => !h.archivedAt).length === 0 && (
         <section className="card empty">

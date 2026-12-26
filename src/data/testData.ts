@@ -19,7 +19,7 @@ export function buildTestData(now = new Date(), days = 120, seed = 42): AppData 
   const created = new Date(now.getTime() - days * 864e5).toISOString();
   const data = emptyData();
 
-  const ids = ['cat-salud', 'cat-deporte', 'cat-aprendizaje', 'cat-trabajo', 'cat-creatividad', 'cat-hogar', 'cat-bienestar'];
+  const ids = ['cat-salud', 'cat-deporte', 'cat-aprendizaje', 'cat-trabajo', 'cat-creatividad', 'cat-hogar'];
   const categories: Category[] = DEFAULT_CATEGORIES.map((c, i) => ({ id: ids[i], ...c, order: i, createdAt: created }));
   const h = (id: string, name: string, categoryId: string, frequency: Habit['frequency'], amount: number, unit: string, order: number): Habit => ({
     id,

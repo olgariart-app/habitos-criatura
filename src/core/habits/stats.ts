@@ -263,3 +263,45 @@ export function dotLevel(rate: number | null): 'none' | 1 | 2 | 3 {
   if (rate >= 50) return 2;
   return 1;
 }
+
+// --- Evolución: vista anual y reparto por categorías ----------------------------------
+
+export const yearRange = (day: ISODate): Range => ({ start: `${day.slice(0, 4)}-01-01`, end: `${day.slice(0, 4)}-12-31` });
+
+/** Los doce meses de un año, con su cumplimiento real. `rate` null = mes sin nada que evaluar. */
+export function yearMonths(habits: Habit[], logs: HabitLog[], year: number, today: ISODate, weekStartsOn: WeekStart): PeriodSummary[] {
+  return Array.from({ length: 12 }, (_, m) =>
+    periodSummary(habits, logs, monthRange(`${year}-${String(m + 1).padStart(2, '0')}-01`), 'month', today, weekStartsOn),
+  );
+}
+
+/** Puntos que cambia el cumplimiento entre los últimos meses terminados y los anteriores (hasta 3 y 3). */
+export function yearTrend(months: PeriodSummary[]): number | null {
+  const rates = months.filter((m) => !m.open && m.total.rate !== null).map((m) => m.total.rate!);
+  const n = Math.min(3, Math.floor(rates.length / 2));
+  if (n === 0) return null;
+  const mean = (a: number[]) => a.reduce((s, x) => s + x, 0) / a.length;
+  return Math.round(mean(rates.slice(-n)) - mean(rates.slice(-2 * n, -n)));
+}
+
+/** Veces completadas por categoría en un rango, de más a menos (`categoryId` null = sin categoría). */
+export function categoryShare(
+  habits: Habit[],
+  logs: HabitLog[],
+  known: Set<string>,
+  range: Range,
+): { total: number; parts: { categoryId: string | null; count: number; percent: number }[] } {
+  const habitById = new Map(habits.map((h) => [h.id, h]));
+  const counts = new Map<string | null, number>();
+  let total = 0;
+  for (const l of logs) {
+    if (compareDays(l.date, range.start) < 0 || compareDays(l.date, range.end) > 0) continue;
+    const h = habitById.get(l.habitId);
+    if (!h || !isDayDone(h, l)) continue;
+    const id = h.categoryId && known.has(h.categoryId) ? h.categoryId : null;
+    counts.set(id, (counts.get(id) ?? 0) + 1);
+    total++;
+  }
+  const parts = [...counts].map(([categoryId, count]) => ({ categoryId, count, percent: (count / total) * 100 })).sort((a, b) => b.count - a.count);
+  return { total, parts };
+}

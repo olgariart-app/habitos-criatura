@@ -23,7 +23,7 @@ src/
       sessions.ts       Actividades compartidas (temporizador y respiración)
       walks.ts          Paseos y fuente de pasos intercambiable (hoy, ninguna)
       view.ts           Contrato entre la interfaz y la escena 3D
-    rewards/            Única lógica que une hábitos y economía
+    rewards/            Única lógica que une hábitos y economía (cumplimientos y extras de cada periodo)
   data/                 Base de datos (Dexie / IndexedDB «habitos-criatura»)
     game/               Datos del juego: gameRepo (clave y valor), walletRepo, worldRepo
     rewards/            Sincroniza los cumplimientos con las recompensas
