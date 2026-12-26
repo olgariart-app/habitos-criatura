@@ -9,13 +9,14 @@ Estados: Pendiente · En desarrollo · Implementada · Probada (tests automátic
 | Funcionalidad | Estado | Notas |
 | --- | --- | --- |
 | Diseño editorial en toda la app, claro y oscuro | Probada | Marfil y carbón, tipografía con serifa en los títulos |
+| Ajuste a la maqueta de Olga (0.10.0) | Probada | Colores, serifa, tarjeta «Hoy», barra inferior redondeada, en todas las pantallas |
 | Aviso al completar, con «Deshacer» | Probada | Devuelve el registro y los créditos a como estaban |
 | Categorías en tarjetas, con icono y color propios | Probada | También al crear o editar un hábito |
 | Borrar una categoría repartiendo antes sus hábitos | Probada | «Bienestar» usa el mismo camino |
 | Economía nueva, con límite diario y resultado semanal y mensual | Probada | `ECONOMIA.md`. El saldo anterior se conserva |
 | Vista anual en Evolución | Probada | Compara con el año anterior si hay datos |
 | Anillo de categorías | Probada | En semana, mes y año |
-| Mascotas y objetos con el estilo nuevo | En desarrollo | Muestra en `tools/arte` (zorro, seis objetos y habitación), fuera de la app. Pendiente de que Olga valide la dirección |
+| Mascotas y objetos con el estilo nuevo | En desarrollo | Muestra en `tools/arte` (zorro, seis objetos y habitación), fuera de la app. Olga pide menos realismo: se rehace la muestra |
 
 ## App independiente (22 de diciembre, versión 0.1.0)
 

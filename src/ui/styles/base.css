@@ -96,9 +96,9 @@ button {
 .screen-header h1 {
   margin: 0;
   font-family: var(--serif);
-  font-size: 36px;
-  line-height: 1.08;
-  font-weight: 500;
+  font-size: 44px;
+  line-height: 1.05;
+  font-weight: 600;
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
@@ -128,8 +128,7 @@ button {
 }
 
 /* ---------- Tarjetas ---------- */
-.card,
-.fold {
+.card {
   background: var(--surface);
   border: 1px solid var(--edge);
   border-radius: var(--radius);
@@ -142,7 +141,7 @@ button {
   font-family: var(--serif);
   font-size: 21px;
   line-height: 1.2;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: -0.01em;
 }
 .card.empty {
@@ -471,55 +470,42 @@ p.muted.small {
 /* ---------- Barra de secciones flotante ---------- */
 .tabbar {
   position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: var(--bottom);
+  left: 12px;
+  right: 12px;
+  bottom: var(--tab-gap);
+  height: var(--tabbar);
+  max-width: 536px;
+  margin: 0 auto;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 140px));
-  justify-content: center;
-  align-items: start;
-  padding: 0 10px env(safe-area-inset-bottom);
-  border-top: 1px solid var(--edge);
-  background: var(--surface);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 6px;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  background: var(--surface-solid);
+  box-shadow: var(--e3);
   z-index: 10;
   transition:
-  transform 0.35s var(--ease),
-  opacity 0.3s;
+    transform 0.35s var(--ease),
+    opacity 0.3s;
 }
 .tab {
-  position: relative;
   display: grid;
   place-items: center;
   align-content: center;
-  gap: 4px;
-  height: var(--tabbar);
-  color: var(--muted);
+  gap: 3px;
+  border-radius: 999px;
+  color: color-mix(in srgb, var(--ink) 82%, var(--surface));
   text-decoration: none;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
-  transition: color 0.2s;
-}
-.tab::before {
-  content: '';
-  position: absolute;
-  top: -1px;
-  left: 32%;
-  right: 32%;
-  height: 2px;
-  background: var(--action);
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-.tab > * {
-  position: relative;
+  transition:
+    color 0.2s,
+    background 0.2s;
 }
 .tab.active {
-  color: var(--ink);
+  background: var(--tab-on);
+  color: var(--on-tab);
   font-weight: 600;
-}
-.tab.active::before {
-  opacity: 1;
 }
 
 /* ---------- Avisos ---------- */
@@ -636,7 +622,7 @@ p.muted.small {
 }
 /* Deja libre el botón + */
 .shell:has(.fab-round) .snack {
-  left: 16px;
+  left: 14px;
   max-width: calc(100vw - 32px - 70px);
   transform: translateY(6px);
 }
@@ -683,7 +669,7 @@ p.muted.small {
   font-family: var(--serif);
   font-size: 25px;
   line-height: 1.15;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 .dialog-body p {

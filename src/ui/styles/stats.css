@@ -11,7 +11,7 @@
   text-align: center;
   font-family: var(--serif);
   font-size: 19px;
-  font-weight: 500;
+  font-weight: 600;
 }
 .small-nav {
   margin-bottom: 8px;
@@ -25,9 +25,9 @@
 .big-stat .pct {
   font-family: var(--serif);
   font-size: 72px;
-  font-weight: 400;
+  font-weight: 600;
   letter-spacing: -0.04em;
-  line-height: 0.95;
+  line-height: 1.05;
   font-variant-numeric: lining-nums;
   justify-self: start;
 }
@@ -74,7 +74,7 @@
   font-family: var(--serif);
   font-size: 30px;
   line-height: 1.1;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: -0.015em;
   font-variant-numeric: lining-nums;
 }
@@ -199,7 +199,7 @@
   margin: 0 0 6px;
   font-family: var(--serif);
   font-size: 19px;
-  font-weight: 500;
+  font-weight: 600;
 }
 .day-detail .btn {
   width: 100%;
@@ -383,7 +383,7 @@
 .year-detail strong {
   font-family: var(--serif);
   font-size: 19px;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 /* ---------- Categorías ---------- */
