@@ -10,6 +10,23 @@ type Make = (f: Fit) => THREE.Object3D;
 
 const lens = (color: string, opacity: number) => new THREE.MeshStandardMaterial({ color, roughness: 0.12, metalness: 0.1, transparent: opacity < 1, opacity });
 
+/** Contorno de la cabeza a la altura de los ojos: una elipse que pasa por la cara. */
+function outline(f: Fit) {
+  const cz = f.headZ ?? 0, rx = f.strap ?? f.headR * 1.04;
+  return { rx, cz, rz: (f.eyeZ - cz) / Math.sqrt(1 - (f.eyeX / rx) ** 2) };
+}
+
+/** Cinta que rodea la cabeza por detrás, desde el borde de unas gafas hasta el otro. */
+function band(f: Fit, from: number, y: number, tube: number): THREE.BufferGeometry {
+  const { rx, rz, cz } = outline(f);
+  const start = Math.asin(Math.min(0.95, from / rx)), n = 24;
+  const pts = Array.from({ length: n + 1 }, (_, i) => {
+    const a = start + ((Math.PI * 2 - start * 2) * i) / n;
+    return new THREE.Vector3(Math.sin(a) * (rx + tube * 0.3), y, cz + Math.cos(a) * (rz + tube * 0.3));
+  });
+  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, tube, 8);
+}
+
 /** Dos lentes delante de los ojos con su puente. */
 function glasses(f: Fit, o: { r: number; frame: string; tube: number; tint: string; opacity: number; squash?: number; strap?: string }): THREE.Object3D {
   const g = new THREE.Group();
@@ -28,7 +45,7 @@ function glasses(f: Fit, o: { r: number; frame: string; tube: number; tint: stri
     glass.rotation.y = turn;
     g.add(glass);
   }
-  if (o.strap) parts.push({ geo: ring(f.headR * 1.03, 0.022, Math.PI * 2, 40), color: o.strap, at: [0, f.eyeY + 0.01, 0], rot: [Math.PI / 2, 0, 0], scale: [1.08, 0.98, 1.6] });
+  if (o.strap) parts.push({ geo: band(f, f.eyeX + o.r * 0.9, f.eyeY + 0.01, 0.02), color: o.strap });
   g.add(solid(parts));
   return g;
 }
@@ -41,6 +58,8 @@ function neck(f: Fit, parts: Part[]): THREE.Object3D {
   g.add(solid(parts));
   return g;
 }
+/** Perfil redondeado para la copa de un gorro. */
+const dome = (r: number, h: number) => Array.from({ length: 13 }, (_, i): [number, number] => [Math.max(0.001, r * Math.cos((i / 12) * (Math.PI / 2)) ** 0.8), h * Math.sin((i / 12) * (Math.PI / 2))]);
 const flat: [number, number, number] = [Math.PI / 2, 0, 0];
 
 const onHead = (f: Fit, sink: number, tilt: number, parts: Part[]): THREE.Object3D => {
@@ -55,7 +74,7 @@ const MAKE: Record<string, Make> = {
   'gorro-lana': (f) => {
     const r = f.headR * 0.68;
     return onHead(f, 0.32, -0.12, [
-      { geo: lathe([[r, 0], [r * 0.98, r * 0.35], [r * 0.8, r * 0.75], [r * 0.45, r * 1.02], [0.001, r * 1.1]]), color: '#5f7fdc' },
+      { geo: lathe(dome(r, r * 1.1)), color: '#5f7fdc' },
       { geo: ring(r * 0.98, r * 0.17, Math.PI * 2, 36), color: '#f2efe6', at: [0, r * 0.05, 0], rot: flat },
       { geo: ball(r * 0.26, 18, 12), color: '#f3c46b', at: [0, r * 1.2, 0] },
     ]);
@@ -63,8 +82,8 @@ const MAKE: Record<string, Make> = {
   gorra: (f) => {
     const r = f.headR * 0.76;
     return onHead(f, 0.24, -0.02, [
-      { geo: lathe([[r, 0], [r * 0.98, r * 0.28], [r * 0.78, r * 0.62], [r * 0.4, r * 0.8], [0.001, r * 0.84]]), color: '#e8806f' },
-      { geo: cyl(r * 0.92, r * 0.92, 0.022, 36), color: '#c9604f', at: [0, 0.005, r * 0.8], scale: [0.86, 1, 0.86], rot: [0.16, 0, 0] },
+      { geo: lathe(dome(r, r * 0.84)), color: '#e8806f' },
+      { geo: cyl(r * 0.8, r * 0.8, 0.024, 36), color: '#c9604f', at: [0, 0.035, r * 1.02], scale: [1, 1, 0.92], rot: [0.02, 0, 0] },
       { geo: ball(0.02, 12, 8), color: '#f2efe6', at: [0, r * 0.85, 0] },
     ]);
   },
@@ -113,11 +132,13 @@ const MAKE: Record<string, Make> = {
   'gafas-piloto': (f) => glasses(f, { r: 0.094, frame: '#c08a4a', tube: 0.022, tint: '#9fd3e6', opacity: 0.4, strap: '#7a5638' }),
   visor: (f) => {
     const g = new THREE.Group();
-    const w = f.eyeX * 2 + 0.2 * (f.lens ?? 1);
-    const pane = new THREE.Mesh(new THREE.CylinderGeometry(f.eyeZ + 0.07, f.eyeZ + 0.07, 0.12 * (f.lens ?? 1), 36, 1, true, -1.02, 2.04), new THREE.MeshStandardMaterial({ color: '#a98ae8', emissive: '#6f7cf5', emissiveIntensity: 0.55, roughness: 0.15, transparent: true, opacity: 0.88, side: THREE.DoubleSide }));
-    pane.position.set(0, f.eyeY, 0);
-    pane.scale.x = w / (2 * (f.eyeZ + 0.07) * Math.sin(1.02));
-    g.add(pane, solid([{ geo: ring(f.headR * 1.04, 0.017, Math.PI * 2, 40), color: '#f2f4fb', at: [0, f.eyeY, 0], rot: flat, scale: [1.09, 1, 1.4] }]));
+    const { rx, rz, cz } = outline(f);
+    const edge = f.eyeX + 0.12 * (f.lens ?? 1), out = 1.1;
+    const half = Math.asin(Math.min(0.95, edge / (rx * out)));
+    const pane = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.16 * (f.lens ?? 1), 36, 1, true, -half, half * 2), new THREE.MeshStandardMaterial({ color: '#a98ae8', emissive: '#6f7cf5', emissiveIntensity: 0.55, roughness: 0.15, transparent: true, opacity: 0.88, side: THREE.DoubleSide }));
+    pane.position.set(0, f.eyeY + 0.012, cz);
+    pane.scale.set(rx * out, 1, rz * out);
+    g.add(pane, solid([{ geo: band(f, edge * 0.94, f.eyeY + 0.012, 0.018), color: '#f2f4fb' }]));
     return g;
   },
   panuelo: (f) => {

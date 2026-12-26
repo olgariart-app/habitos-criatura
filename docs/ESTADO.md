@@ -16,9 +16,9 @@ Estados: Pendiente · En desarrollo · Implementada · Probada (tests automátic
 | Economía nueva, con límite diario y resultado semanal y mensual | Probada | `ECONOMIA.md`. El saldo anterior se conserva |
 | Vista anual en Evolución | Probada | Compara con el año anterior si hay datos |
 | Anillo de categorías | Probada | En semana, mes y año |
-| Gato, perro y conejo (0.11.0) | Probada | Cuerpo de una pieza con textura, cara «Dulce», todas las posturas, marcas y accesorios. Adopción gratuita. Falta medir la fluidez en el iPhone de Olga |
+| Seis mascotas con el estilo de las referencias de Olga (0.13.0) | Probada | Mate, cabeza grande, a cuatro patas, con todas las posturas, marcas y accesorios. Falta medir la fluidez en el iPhone de Olga |
 | Zorro, oso y dragón como animales exóticos (0.12.0) | Probada | Sustituyen a Zuri, Boro y Tiko sin perder nada. Adoptar uno nuevo pide grado (II, III y IV) y créditos (400, 600 y 900). Falta verlos en el iPhone de Olga |
-| Comida, juguetes, accesorios y muebles con el estilo nuevo | Pendiente | Muestra en `tools/arte/objetos.ts` |
+| Comida, juguetes, accesorios y muebles con el estilo nuevo | Pendiente | Con el acabado mate de las mascotas |
 
 ## App independiente (22 de diciembre, versión 0.1.0)
 

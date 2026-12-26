@@ -119,8 +119,8 @@ El identificador del registro es `hábito:fecha`, así es imposible duplicar reg
 
 ## 15. Muestra artística de Mi mundo (26 de diciembre de 2026)
 
-- Las mascotas se esculpen con código: `tools/arte/mascota.ts`, con las formas de `especies.ts`, genera los `.glb`
-  de `src/game/models/pets`. `npx vite --port 5199` y `/tools/arte/foto.html` enseñan los objetos de muestra.
+- Las mascotas se esculpen con código: `tools/arte/esculpir.ts`, con las formas de `formas.ts`, genera los `.glb`
+  de `src/game/models/pets`.
 - El material del pelo no escribe su cobertura en el alfa del lienzo: si lo hace, el pelo sale moteado de blanco.
 
 ## 16. Ajuste a la maqueta de Hábitos (26 de diciembre de 2026)
@@ -161,3 +161,15 @@ El identificador del registro es `hábito:fecha`, así es imposible duplicar reg
 - La adopción y el cobro se guardan en la misma transacción, como una compra más (`mascota:<especie>`).
 - El dragón lleva huesos propios para las alas y un cuarto canal con el color de cuernos, cresta y membranas.
 - Los tres modelos sencillos anteriores quedan solo como sustitutos si no se puede descargar un archivo.
+
+## 20. Estilo mate a cuatro patas (26 de diciembre de 2026)
+
+- Olga envía tres referencias (figuras mate, cabeza grande, ojos pequeños) y pide verlas «a cuatro patas». Aprueba la
+  prueba para todas las mascotas. Este estilo sustituye al pelaje por capas de las secciones 17 y 18. Los personajes
+  son propios: las referencias solo marcan proporciones y acabado.
+- Color, marcas y zonas claras viajan en la malla como distancia a su borde y el material las recorta
+  (`pets/clay.ts`): el borde es limpio de cerca y cambiar de color no reconstruye nada.
+- Cada mascota se dibuja una vez (26.000 triángulos) en lugar de por capas (hasta 135.000). El grano es un cálculo del
+  material que se retira en las que se ven de lejos.
+- Las patas son cortas. Buscan su apoyo como antes y se estiran un poco cuando el suelo queda lejos.
+- Los muebles, la comida, los juguetes y los accesorios seguirán este mismo acabado.
