@@ -30,7 +30,7 @@ export type PetModel = {
   setDetail?(near: boolean): void;
   shape: { hipY: number; basePitch: number; headY: number; headZ: number; biped: boolean };
   /** Medidas para colocar accesorios (respecto a la cabeza o al cuerpo). */
-  fit: { headR: number; headTop: number; eyeX: number; eyeY: number; eyeZ: number; neckR: number; neckAt: [number, number, number]; neckTilt: number; /** Fondo de los gorros. */ headZ?: number; /** Tamaño de las gafas (1 si no se indica). */ lens?: number; /** Lo que sobresale el pecho: separa lo que cuelga del cuello. */ chest?: number };
+  fit: { headR: number; headTop: number; eyeX: number; eyeY: number; eyeZ: number; neckR: number; neckAt: [number, number, number]; neckTilt: number; /** Fondo de los gorros. */ headZ?: number; /** Tamaño de las gafas (1 si no se indica). */ lens?: number; /** Radio de lo que rodea la cabeza, si no es el de los gorros. */ strap?: number; /** Lo que sobresale el pecho: separa lo que cuelga del cuello. */ chest?: number };
   dispose(): void;
 };
 

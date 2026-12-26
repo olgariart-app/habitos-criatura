@@ -64,10 +64,13 @@ export function PetFace({ species, look, size = 34 }: Props) {
           <path d="M12 8.500C4.500 8 2 14 2.500 27c.2 2.500 4 2.500 5.500-1 1.500-4 1-11 4-17.500zM28 8.500c7.500-.5 10 5.500 9.500 18.500-.2 2.500-4 2.500-5.500-1-1.500-4-1-11-4-17.500z" fill={spots || tips ? m : c} stroke="#00000022" strokeWidth=".700" />
         </>
       )}
+      {[9, 31].map((x) => (
+        <circle key={x} cx={x} cy={eyeY + 4.8} r="2.300" fill="#f0a994" opacity=".7" />
+      ))}
       {[13, 27].map((x) => (
         <g key={x}>
-          <ellipse cx={x} cy={eyeY} rx="2.900" ry="3.200" fill="#2b1713" />
-          <circle cx={x - 0.8} cy={eyeY - 1.1} r=".950" fill="#fffaf2" />
+          <ellipse cx={x} cy={eyeY} rx="2.200" ry="2.900" fill="#2b1713" />
+          <circle cx={x - 0.6} cy={eyeY - 1.1} r=".750" fill="#fffaf2" />
         </g>
       ))}
       {species === 'tiko' ? (

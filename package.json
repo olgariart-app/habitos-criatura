@@ -1,6 +1,6 @@
 {
   "name": "habitos-criatura",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "description": "App personal de hábitos con una criatura virtual (PWA)",
   "scripts": {
     "dev": "vite --host",
