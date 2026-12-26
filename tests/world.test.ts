@@ -83,7 +83,7 @@ describe('mascotas', () => {
     const world = await readWorld(db);
     expect(world.pets[0]).toEqual(before);
     expect(world.pets.map((p) => p.species)).toEqual(['tiko', 'gato']);
-    const v = await validateBackup(JSON.parse(JSON.stringify(await createBackup(db, '0.11.0'))));
+    const v = await validateBackup(JSON.stringify(await createBackup(db, '0.11.0')));
     if (!v.ok) throw new Error('copia no válida');
     const other = createDB(`mundo-${n++}`);
     await importBackup(other, v.backup, '0.11.0');
