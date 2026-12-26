@@ -11,7 +11,8 @@ import { disposeObject } from '../engine/dispose';
 import { ball, paint, solid } from '../models/build';
 import { furniture } from '../models/furniture';
 import { animatePet, type Animator } from '../models/petAnimator';
-import { PET_MODELS, type PetModel } from '../models/petModels';
+import { petModel, type PetModel } from '../models/petModels';
+import { forgetFailures, isLoaded, isSculpted, load } from '../models/pets/sculpted';
 import { roomShell, type RoomShell } from '../models/roomShell';
 import { wear } from '../models/wearables';
 import { CameraRig } from './cameraRig';
@@ -29,6 +30,8 @@ export class WorldScene {
   focusId: string | null = null;
   held = false;
   air: (() => number) | null = null;
+  /** El dispositivo no llega: menos capas de textura. */
+  coarse = false;
   private root = new THREE.Group();
   private shell: RoomShell | null = null;
   private styleKey = '';
@@ -136,7 +139,17 @@ export class WorldScene {
     this.placeAccents();
   }
 
-  setPets(list: ViewPet[]): void {
+  /** Falta descargar el modelo de alguna mascota. */
+  loading = false;
+  private wanted: ViewPet[] = [];
+  private gone = false;
+
+  setPets(all: ViewPet[]): void {
+    this.wanted = all;
+    const missing = all.map((p) => p.species).filter((s) => !isLoaded(s));
+    this.loading = missing.length > 0;
+    for (const s of new Set(missing)) if (isSculpted(s)) void load(s).then(() => !this.gone && this.setPets(this.wanted));
+    const list = all.filter((p) => isLoaded(p.species));
     const seen = new Set(list.map((p) => p.id));
     for (const [id, n] of this.pets) {
       if (seen.has(id)) continue;
@@ -147,7 +160,7 @@ export class WorldScene {
     list.forEach((p, i) => {
       let n = this.pets.get(p.id);
       if (!n) {
-        const model = PET_MODELS[p.species](p.look);
+        const model = petModel(p.species, p.look);
         model.root.add(this.blob(0.95, 0.95, 0.5));
         n = { model, animator: animatePet(model, i * 1.7 + 0.6), worn: new Map(), blob: model.root.children.at(-1) as THREE.Mesh, puff: 0, fade: 1 };
         this.pets.set(p.id, n);
@@ -243,6 +256,7 @@ export class WorldScene {
       if (!n) continue;
       n.model.root.visible = !editing;
       if (editing) continue;
+      n.model.setDetail?.(!this.coarse && p.id === (this.focusId ?? sim.pets[0].id) && this.mode !== 'amplia');
       n.animator.update(p, dt, time, air);
       n.blob.position.y = 0.036 - p.y;
       n.blob.visible = p.y < 0.6;
@@ -419,6 +433,8 @@ export class WorldScene {
   }
 
   dispose(): void {
+    this.gone = true;
+    forgetFailures();
     this.shell?.dispose();
     this.particles.dispose();
     this.pets.forEach((n) => n.model.dispose());

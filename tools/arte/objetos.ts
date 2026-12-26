@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { surface, type V } from './malla';
-import { coatMaterial, coatUniforms, withLayers } from './pelo';
+import { coatMaterial, coatUniforms, layered, setCoat } from '../../src/game/models/pets/coat';
 
 const rnd = (seed: number) => { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
 type Draw = (x: CanvasRenderingContext2D, w: number, h: number, R: () => number) => void;
@@ -101,11 +101,15 @@ export function bed(): THREE.Group {
     const nx = g.attributes.normal;
     let ao = 0;
     for (const h of [0.02, 0.05]) ao += 0.5 * Math.min(1, Math.max(0, f([x + nx.getX(i) * h, y + nx.getY(i) * h, z + nx.getZ(i) * h]) / h));
-    fur.set([0.011, 1, 0, ao], i * 4);
+    fur.set([0.011 / 0.025, 0.5, ao], i * 4);
   }
   g.setAttribute('_comb', new THREE.BufferAttribute(comb, 3));
   g.setAttribute('_fur', new THREE.BufferAttribute(fur, 4));
-  const wool = mesh(withLayers(g, 12), coatMaterial(coatUniforms({ base: '#f0dcc0', cream: '#f6e6d0', dark: '#d8bd9a' })));
+  const u = coatUniforms();
+  setCoat(u, { color: '#f0dcc0', mark: 'liso', markColor: '#d8bd9a' });
+  const layers = layered(g);
+  layers.instanceCount = u.uLayers.value = 12;
+  const wool = mesh(layers, coatMaterial(u));
   wool.castShadow = false;
   wool.frustumCulled = false;
   const shade = mesh(g, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }));

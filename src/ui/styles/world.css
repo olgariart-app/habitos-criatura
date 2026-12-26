@@ -462,10 +462,16 @@
   font-size: 12px;
   color: var(--muted);
 }
+/* Nombre y botón, siempre a la vista aunque haya que desplazar las especies y los colores */
 .w-adopt {
+  position: sticky;
+  z-index: 1;
+  bottom: calc(-18px - env(safe-area-inset-bottom));
   display: flex;
   gap: 9px;
-  margin-top: 12px;
+  margin: 6px -20px calc(-18px - env(safe-area-inset-bottom));
+  padding: 8px 20px calc(18px + env(safe-area-inset-bottom));
+  background: var(--surface-solid);
 }
 .w-adopt input {
   flex: 1;

@@ -73,6 +73,22 @@ describe('mascotas', () => {
     await rescuePet(id, db, later(HOURS_AWAY));
     expect(moodOf(wellbeingAt((await readWorld(db)).pets[0].fed, later(HOURS_AWAY)))).toBe('activo');
   });
+  it('adoptar un animal nuevo no toca a los que ya vivían aquí, y la copia los guarda a todos', async () => {
+    const id = await adoptPet('tiko', 'Rayo', { color: '#a68fe0', mark: 'rayas', markColor: '#f3c46b' }, db, T0);
+    await earn(200);
+    await buyItem('gorra', db);
+    await wearItem(id, 'cabeza', 'gorra', db);
+    const [before] = (await readWorld(db)).pets;
+    await adoptPet('gato', 'Luna', undefined, db, later(1));
+    const world = await readWorld(db);
+    expect(world.pets[0]).toEqual(before);
+    expect(world.pets.map((p) => p.species)).toEqual(['tiko', 'gato']);
+    const v = await validateBackup(JSON.stringify(await createBackup(db, '0.11.0')));
+    if (!v.ok) throw new Error('copia no válida');
+    const other = createDB(`mundo-${n++}`);
+    await importBackup(other, v.backup, '0.11.0');
+    expect((await readWorld(other)).pets).toEqual(world.pets);
+  });
   it('dar de comer gasta una unidad, y sin comida no cambia nada', async () => {
     const id = await adoptPet('boro', 'Nube', undefined, db, T0);
     for (let i = 0; i < STARTER.racion; i++) await feedPet(id, 'racion', db, later(20));

@@ -119,10 +119,8 @@ El identificador del registro es `hábito:fecha`, así es imposible duplicar reg
 
 ## 15. Muestra artística de Mi mundo (26 de diciembre de 2026)
 
-- Vive en `tools/arte` y no entra en la app. Los modelos publicados no cambian hasta validar la muestra.
-- Las mascotas se esculpen con código (`mascota.ts` con las formas de `especies.ts` genera `modelos/*.glb`). El pelo
-  se dibuja por capas en una sola orden (`pelo.ts`) y los colores son ajustes, para conservar la personalización.
-- `npx vite --port 5199` y `/tools/arte/foto.html` para verla; `hacer-visor.ts` la junta en un solo HTML.
+- Las mascotas se esculpen con código: `tools/arte/mascota.ts`, con las formas de `especies.ts`, genera los `.glb`
+  de `src/game/models/pets`. `npx vite --port 5199` y `/tools/arte/foto.html` enseñan los objetos de muestra.
 - El material del pelo no escribe su cobertura en el alfa del lienzo: si lo hace, el pelo sale moteado de blanco.
 
 ## 16. Ajuste a la maqueta de Hábitos (26 de diciembre de 2026)
@@ -140,7 +138,17 @@ El identificador del registro es `hábito:fecha`, así es imposible duplicar reg
 
 - Olga aprueba proporciones, cuerpo y textura del zorro, pero no los ojos ni la expresión. Pide empezar por
   gato, perro y conejo, y dejar zorro, oso y dragón como animales exóticos que se adquieren más adelante.
-- Ojos, párpados y boca se dibujan en el material (`cara.ts`), sin piezas pegadas. Tres caras a elegir: Dulce,
-  Despierta y Serena. Cambiar de cara es cambiar números, no el modelo.
+- Ojos, párpados y boca se dibujan en el material (`pets/face.ts`), sin piezas pegadas. De tres caras, Olga elige
+  «Dulce»: ojos oscuros y sencillos con brillo.
 - Propuesta pendiente de validar: Boro pasa a ser el oso, Zuri el zorro y Tiko el dragón. Quien ya los tiene los
   conserva con su nombre, colores, vínculo y accesorios. Los identificadores guardados no cambian.
+
+## 18. Mascotas esculpidas en la app (26 de diciembre de 2026)
+
+- `pets/sculpted.ts` cumple el mismo contrato que los modelos sencillos (`PetModel`). El animador mueve partes
+  vacías y `drive` lleva ese movimiento al esqueleto. Las patas buscan su apoyo en el suelo, así no flotan ni patinan.
+- Las cinco marcas vienen calculadas en el archivo; color y marcas son ajustes del material (`pets/coat.ts`).
+- Cada archivo pesa unos 200 KB, se descarga al necesitarlo y queda guardado sin conexión. Si falla, se dibuja un
+  modelo sencillo y se vuelve a intentar en la siguiente visita. Nada de lo guardado depende del modelo.
+- Diez capas de textura para la mascota en primer plano y cinco para las demás; si el móvil no llega a 40 imágenes
+  por segundo, cinco para todas y menos resolución.

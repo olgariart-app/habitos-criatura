@@ -15,6 +15,9 @@ type Target = {
   roll: number;
   eyes: 'abiertos' | 'cerrados' | 'contentos';
 };
+/** Lo que necesita un modelo con esqueleto propio para colocar patas, cola y cara. */
+export type Motion = { pose: Pose; time: number; dt: number; pitch: number; front: number; back: number; stride: number; walk: number; speed: number; paw: number; hop: number; low: number; shut: boolean; joy: boolean };
+export type PoseTable = Partial<Record<Pose, Partial<Target>>>;
 const T = (t: Partial<Target>): Target => ({ y: 0, pitch: 0, head: 0, headDrop: 0, front: 0, back: 0, roll: 0, eyes: 'abiertos', ...t });
 
 const FOUR: Record<Pose, Target> = {
@@ -43,7 +46,7 @@ const TWO: Record<Pose, Target> = {
 export type Animator = { update(p: SimPet, dt: number, time: number, air: number): void };
 
 export function animatePet(m: PetModel, seed: number): Animator {
-  const table = m.shape.biped ? TWO : FOUR;
+  const table = m.poses ? (Object.fromEntries(Object.entries(FOUR).map(([k, t]) => [k, { ...t, ...m.poses![k as Pose] }])) as Record<Pose, Target>) : m.shape.biped ? TWO : FOUR;
   const now = { ...table.pie };
   let stride = seed * 3;
   let walk = 0; // 0 quieta → 1 caminando
@@ -118,6 +121,7 @@ export function animatePet(m: PetModel, seed: number): Animator {
         e.visible = shut || blinking;
         e.rotation.z = joy ? 0 : Math.PI;
       }
+      m.drive?.({ pose: p.pose, time, dt, pitch: m.hips.rotation.x, front: now.front, back: now.back, stride, walk, speed: p.speed, paw, hop, low, shut: shut || blinking, joy });
     },
   };
 }

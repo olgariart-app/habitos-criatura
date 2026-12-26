@@ -1,6 +1,6 @@
 // Elegir una mascota nueva: especie, color y nombre. Se ve en la habitación mientras se elige.
 import { useState } from 'react';
-import { PET_COLORS, SPECIES, type Look, type SpeciesId } from '../../core/game/catalog/species';
+import { defaultLook, PET_COLORS, SPECIES, type Look, type SpeciesId } from '../../core/game/catalog/species';
 import { MAX_NAME } from '../../core/game/pets';
 import { PetFace } from './PetFace';
 import { Panel } from './Panel';
@@ -17,7 +17,7 @@ export function AdoptPanel({ value, first, onChange, onAdopt, onClose }: { value
       <div className="w-species" role="radiogroup" aria-label="Especie">
         {SPECIES.map((s) => (
           <button key={s.id} type="button" role="radio" aria-checked={s.id === value.species} className={s.id === value.species ? 'on' : ''} onClick={() => onChange(s.id)}>
-            <PetFace species={s.id} look={s.id === value.species ? value.look : { color: s.defaultColor, mark: 'liso', markColor: s.defaultMarkColor }} size={44} />
+            <PetFace species={s.id} look={s.id === value.species ? value.look : defaultLook(s.id)} size={44} />
             <strong>{s.name}</strong>
             <small>{s.trait}</small>
           </button>

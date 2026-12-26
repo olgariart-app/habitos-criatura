@@ -1,7 +1,12 @@
-// Pelo por capas: la misma malla se dibuja N veces en una sola orden, cada una un poco más
-// afuera y siguiendo la dirección del pelo; en cada capa solo quedan las puntas que llegan.
+// Textura de terciopelo por capas: la misma malla se dibuja N veces en una sola orden, cada una un
+// poco más afuera y siguiendo la dirección del pelo; en cada capa solo quedan las puntas que llegan.
+// El color, las marcas y la cara se calculan aquí: cambiarlos no reconstruye el modelo.
+//
+// Atributos de cada vértice: `_comb` (hacia dónde cae el pelo), `_fur` (largo, tono claro o piel,
+// sombra de contacto) y `_mark` (cuánto le toca de manchas, rayas, antifaz y puntas).
 import * as THREE from 'three';
-import { FACE_GLSL, faceUniforms, type EyeAt, type MouthAt } from './cara';
+import type { Look, Mark } from '../../../core/game/catalog/species';
+import { FACE_GLSL, faceUniforms, type EyeAt, type MouthAt } from './face';
 
 let hairs: THREE.Data3DTexture | null = null;
 /** Volumen repetible con un pelo por celda: R = altura donde termina, G = tono de ese pelo. */
@@ -33,21 +38,29 @@ function hairVolume(): THREE.Data3DTexture {
   return hairs;
 }
 
-export type Coat = { base: string; cream: string; dark: string };
-export const LAYERS = 12;
+const MARK_CHANNEL: Record<Mark, [number, number, number, number]> = { liso: [0, 0, 0, 0], manchas: [1, 0, 0, 0], rayas: [0, 1, 0, 0], antifaz: [0, 0, 1, 0], puntas: [0, 0, 0, 1] };
 
-export function coatUniforms(c: Coat, eyes?: EyeAt[], mouth?: MouthAt) {
+export type CoatUniforms = ReturnType<typeof coatUniforms>;
+export function coatUniforms(eyes?: EyeAt[], mouth?: MouthAt) {
   return {
     ...faceUniforms(eyes, mouth),
     uHair: { value: hairVolume() },
-    uBase: { value: new THREE.Color(c.base) },
-    uCream: { value: new THREE.Color(c.cream) },
-    uDark: { value: new THREE.Color(c.dark) },
+    uBase: { value: new THREE.Color() },
+    uPale: { value: new THREE.Color() },
+    uMarkColor: { value: new THREE.Color() },
+    uMark: { value: new THREE.Vector4() },
+    uLayers: { value: 1 },
     uTime: { value: 0 },
   };
 }
+export function setCoat(u: CoatUniforms, l: Look): void {
+  u.uBase.value.set(l.color);
+  u.uPale.value.set(l.color).lerp(new THREE.Color('#fffaf2'), 0.86);
+  u.uMarkColor.value.set(l.markColor);
+  u.uMark.value.set(...(MARK_CHANNEL[l.mark] ?? MARK_CHANNEL.liso));
+}
 
-export function coatMaterial(u: ReturnType<typeof coatUniforms>): THREE.MeshStandardMaterial {
+export function coatMaterial(u: CoatUniforms): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ roughness: 0.92, metalness: 0, alphaToCoverage: true,
     // La cobertura no debe quedar escrita en el alfa del lienzo: aclararía el pelo al componer la página
     blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
@@ -56,28 +69,31 @@ export function coatMaterial(u: ReturnType<typeof coatUniforms>): THREE.MeshStan
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>
-attribute vec3 _comb; attribute vec4 _fur; attribute float layer;
-uniform float uTime;
-varying float vH; varying vec3 vRest; varying vec4 vFur;`)
-      .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal = normalize(objectNormal + _comb * 0.35 * layer);')
+attribute vec3 _comb; attribute vec3 _fur; attribute vec4 _mark;
+uniform float uTime, uLayers; uniform vec4 uMark;
+varying float vH, vMark; varying vec3 vRest, vFur;`)
+      .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nfloat layer = float(gl_InstanceID) / max(1.0, uLayers - 1.0);\nobjectNormal = normalize(objectNormal + _comb * 0.35 * layer);')
       .replace('#include <begin_vertex>', `
-vH = layer; vFur = _fur; vRest = position;
+vH = layer; vRest = position; vMark = dot(_mark, uMark);
+vFur = vec3(_fur.x * 0.025, _fur.y * 2.0, _fur.z);
 float tuft = 0.8 + 0.2 * sin(position.x * 190.0 + position.y * 130.0) * sin(position.z * 170.0 - position.y * 90.0);
-float len = _fur.x * mix(1.0, tuft, step(0.01, _fur.x));
+float len = vFur.x * mix(1.0, tuft, step(0.01, vFur.x));
 vec3 sway = vec3(sin(uTime * 1.3 + position.y * 14.0), 0.0, cos(uTime * 1.1 + position.x * 12.0)) * 0.05 * layer;
 vec3 grow = normalize(normal * (1.0 - 0.35 * layer) + _comb * (0.55 + 0.75 * layer) + sway + vec3(0.0, -0.18 * layer, 0.0));
 vec3 transformed = position + grow * len * layer;`);
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>
 precision highp sampler3D;
-uniform sampler3D uHair; uniform vec3 uBase, uCream, uDark;
-varying float vH; varying vec3 vRest; varying vec4 vFur;
+uniform sampler3D uHair; uniform vec3 uBase, uPale, uMarkColor;
+varying float vH, vMark; varying vec3 vRest, vFur;
 ${FACE_GLSL}`)
       .replace('#include <color_fragment>', `
 float wet, glint;
 vec4 eye = drawEye(vRest, wet, glint);
 if (vH > 0.0 && eye.a > 0.5) discard; // sobre el ojo no crece pelo
-float dens = mix(26.0, 17.0, smoothstep(0.007, 0.016, vFur.x));
+// Translúcida (cuando tapa a otra): puntos salteados, porque las capas no se pueden mezclar
+if (opacity < 0.99 && fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715)))) > opacity) discard;
+float dens = mix(17.0, 12.5, smoothstep(0.007, 0.016, vFur.x));
 vec2 hair = texture(uHair, vRest * dens, -1.0).rg;
 // Lejos, cada pelo mide menos de un píxel: se usa el tono medio para que no parpadee
 float far = smoothstep(0.45, 1.6, length(fwidth(vRest)) * dens * 16.0);
@@ -91,14 +107,14 @@ if (vH > 0.0) {
 }
 float patchy = (wide.g - 0.5) * 0.22;
 float skin = max(0.0, vFur.y - 1.0);
-vec3 c = mix(uBase, uCream, smoothstep(0.25, 0.75, min(vFur.y, 1.0) + patchy));
+vec3 c = mix(uBase, uPale, smoothstep(0.25, 0.75, min(vFur.y, 1.0) + patchy));
 c = mix(c, vec3(0.8, 0.42, 0.36), smoothstep(0.0, 1.0, skin) * 0.72);
-c = mix(c, uDark, clamp(vFur.z + patchy * 0.5 * step(0.05, vFur.z) * smoothstep(0.012, 0.03, vFur.x), 0.0, 1.0));
+c = mix(c, uMarkColor, smoothstep(0.1, 0.9, vMark));
 // Punta más clara, tono propio de cada pelo y raíz en sombra
-c *= mix(0.8, 1.12, mix(hair.g, 0.55, far));
-c = mix(c, c * 1.14 + 0.01, smoothstep(0.55, 1.0, vH) * (1.0 - vFur.z) * (1.0 - far * 0.8));
-float root = mix(1.0, mix(mix(0.7, 0.9, far), 1.0, pow(vH, 0.7)), smoothstep(0.002, 0.008, vFur.x));
-diffuseColor.rgb = mix(c * root, uInk, 0.88 * drawMouth(vRest)) * mix(0.5, 1.0, vFur.w);
+c *= mix(0.7, 1.16, mix(hair.g, 0.55, far * 0.8));
+c = mix(c, c * 1.14 + 0.01, smoothstep(0.55, 1.0, vH) * (1.0 - far * 0.8));
+float root = mix(1.0, mix(mix(0.56, 0.82, far), 1.0, pow(vH, 0.7)), smoothstep(0.002, 0.008, vFur.x));
+diffuseColor.rgb = mix(c * root, INK, 0.88 * drawMouth(vRest)) * mix(0.5, 1.0, vFur.z);
 if (vH == 0.0) diffuseColor.rgb = mix(diffuseColor.rgb, eye.rgb, eye.a);
 diffuseColor.a = cover;`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.28, wet);')
@@ -108,15 +124,14 @@ outgoingLight += diffuseColor.rgb * rim * 0.22 * vH;
 outgoingLight = mix(outgoingLight, vec3(1.0, 0.97, 0.92), glint);
 #include <opaque_fragment>`);
   };
+  m.customProgramCacheKey = () => 'pelaje';
   return m;
 }
 
-/** Añade las capas a una malla con esqueleto. */
-export function withLayers(g: THREE.BufferGeometry, layers: number): THREE.InstancedBufferGeometry {
+/** La misma geometría, lista para dibujarse por capas. El número se cambia con `instanceCount` y `uLayers`. */
+export function layered(g: THREE.BufferGeometry): THREE.InstancedBufferGeometry {
   const out = new THREE.InstancedBufferGeometry();
   out.index = g.index;
   for (const [k, a] of Object.entries(g.attributes)) out.setAttribute(k, a);
-  out.setAttribute('layer', new THREE.InstancedBufferAttribute(Float32Array.from({ length: layers }, (_, i) => i / (layers - 1)), 1));
-  out.instanceCount = layers;
   return out;
 }

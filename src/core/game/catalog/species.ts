@@ -1,6 +1,6 @@
 // Especies y aspecto de las mascotas. Solo datos: la parte 3D decide cómo dibujar cada especie,
 // así que los modelos se pueden sustituir sin tocar ni perder el progreso.
-export type SpeciesId = 'boro' | 'zuri' | 'tiko';
+export type SpeciesId = 'gato' | 'perro' | 'conejo' | 'boro' | 'zuri' | 'tiko';
 
 /** Cuánto le gusta cada tipo de actividad (1 = lo normal). */
 export type Personality = {
@@ -11,9 +11,38 @@ export type Personality = {
   speed: number; // metros por segundo
 };
 
-export type SpeciesDef = { id: SpeciesId; name: string; trait: string; about: string; personality: Personality; defaultColor: string; defaultMarkColor: string };
+export type SpeciesDef = { id: SpeciesId; name: string; trait: string; about: string; personality: Personality; defaultColor: string; defaultMarkColor: string; defaultMark?: Mark };
 
 export const SPECIES: SpeciesDef[] = [
+  {
+    id: 'gato',
+    name: 'Gato',
+    trait: 'Observador',
+    about: 'Va a su aire. Vigila la ventana y duerme donde da el sol.',
+    personality: { calma: 1.4, curiosidad: 1.5, juego: 0.8, cercania: 0.8, speed: 1.05 },
+    defaultColor: '#8f9bb3',
+    defaultMark: 'rayas',
+    defaultMarkColor: '#5d6880',
+  },
+  {
+    id: 'perro',
+    name: 'Perro',
+    trait: 'Leal',
+    about: 'Te sigue a todas partes y nunca dice que no a la pelota.',
+    personality: { calma: 0.8, curiosidad: 0.9, juego: 1.6, cercania: 1.7, speed: 1.2 },
+    defaultColor: '#e0ac68',
+    defaultMark: 'manchas',
+    defaultMarkColor: '#8d5638',
+  },
+  {
+    id: 'conejo',
+    name: 'Conejo',
+    trait: 'Sereno',
+    about: 'Se mueve a saltos y descansa mucho entre uno y otro.',
+    personality: { calma: 1.5, curiosidad: 1.2, juego: 0.8, cercania: 1.0, speed: 0.95 },
+    defaultColor: '#cdb49c',
+    defaultMarkColor: '#8b6f5c',
+  },
   {
     id: 'boro',
     name: 'Boro',
@@ -55,8 +84,8 @@ export const MARKS: { id: Mark; name: string }[] = [
 ];
 
 /** Colores vivos, un poco desaturados. */
-export const PET_COLORS = ['#7f9fe8', '#a68fe0', '#6fc3a8', '#ec9a86', '#eec06c', '#79bfd6', '#8f9bb3', '#e4d8c4', '#5c668c', '#b97f6b', '#9cc47a', '#d98fb0'];
-export const MARK_COLORS = ['#f2efe6', '#fbeee2', '#f3c46b', '#454c70', '#7195f5', '#a98ae8', '#70c9ae', '#f39486'];
+export const PET_COLORS = ['#7f9fe8', '#a68fe0', '#6fc3a8', '#ec9a86', '#eec06c', '#79bfd6', '#8f9bb3', '#e4d8c4', '#5c668c', '#b97f6b', '#9cc47a', '#d98fb0', '#e0ac68', '#cdb49c'];
+export const MARK_COLORS = ['#f2efe6', '#fbeee2', '#f3c46b', '#454c70', '#7195f5', '#a98ae8', '#70c9ae', '#f39486', '#5d6880', '#8d5638', '#8b6f5c'];
 
 export type Look = { color: string; mark: Mark; markColor: string };
-export const defaultLook = (id: SpeciesId): Look => ({ color: speciesOf(id).defaultColor, mark: 'liso', markColor: speciesOf(id).defaultMarkColor });
+export const defaultLook = (id: SpeciesId): Look => ({ color: speciesOf(id).defaultColor, mark: speciesOf(id).defaultMark ?? 'liso', markColor: speciesOf(id).defaultMarkColor });

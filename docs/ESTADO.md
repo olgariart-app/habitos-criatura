@@ -16,7 +16,9 @@ Estados: Pendiente · En desarrollo · Implementada · Probada (tests automátic
 | Economía nueva, con límite diario y resultado semanal y mensual | Probada | `ECONOMIA.md`. El saldo anterior se conserva |
 | Vista anual en Evolución | Probada | Compara con el año anterior si hay datos |
 | Anillo de categorías | Probada | En semana, mes y año |
-| Mascotas y objetos con el estilo nuevo | En desarrollo | Cuerpo y textura aprobados. Muestra en `tools/arte` con gato, perro y conejo y tres opciones de cara, fuera de la app. Pendiente de que Olga elija la cara y valide cómo se consiguen los exóticos |
+| Gato, perro y conejo (0.11.0) | Probada | Cuerpo de una pieza con textura, cara «Dulce», todas las posturas, marcas y accesorios. Adopción gratuita. Falta medir la fluidez en el iPhone de Olga |
+| Zorro, oso y dragón como animales exóticos | Pendiente | Propuesta por validar: Zuri, Boro y Tiko pasarían a serlo. Mientras tanto siguen con su modelo anterior |
+| Comida, juguetes, accesorios y muebles con el estilo nuevo | Pendiente | Muestra en `tools/arte/objetos.ts` |
 
 ## App independiente (22 de diciembre, versión 0.1.0)
 

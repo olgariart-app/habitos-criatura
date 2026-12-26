@@ -13,6 +13,8 @@ const lens = (color: string, opacity: number) => new THREE.MeshStandardMaterial(
 /** Dos lentes delante de los ojos con su puente. */
 function glasses(f: Fit, o: { r: number; frame: string; tube: number; tint: string; opacity: number; squash?: number; strap?: string }): THREE.Object3D {
   const g = new THREE.Group();
+  const k = f.lens ?? 1;
+  o = { ...o, r: o.r * k, tube: o.tube * k };
   const z = f.eyeZ + 0.035;
   const parts: Part[] = [{ geo: ring(f.eyeX - o.r * 0.82, o.tube * 0.8, Math.PI, 12), color: o.frame, at: [0, f.eyeY + 0.01, z + 0.012], scale: [1, 0.5, 1] }];
   for (const s of [-1, 1]) {
@@ -43,7 +45,7 @@ const flat: [number, number, number] = [Math.PI / 2, 0, 0];
 
 const onHead = (f: Fit, sink: number, tilt: number, parts: Part[]): THREE.Object3D => {
   const g = new THREE.Group();
-  g.position.set(0, f.headTop - sink * f.headR, -0.02);
+  g.position.set(0, f.headTop - sink * f.headR, f.headZ ?? -0.02);
   g.rotation.x = tilt;
   g.add(solid(parts));
   return g;
@@ -111,8 +113,8 @@ const MAKE: Record<string, Make> = {
   'gafas-piloto': (f) => glasses(f, { r: 0.094, frame: '#c08a4a', tube: 0.022, tint: '#9fd3e6', opacity: 0.4, strap: '#7a5638' }),
   visor: (f) => {
     const g = new THREE.Group();
-    const w = f.eyeX * 2 + 0.2;
-    const pane = new THREE.Mesh(new THREE.CylinderGeometry(f.eyeZ + 0.07, f.eyeZ + 0.07, 0.12, 36, 1, true, -1.02, 2.04), new THREE.MeshStandardMaterial({ color: '#a98ae8', emissive: '#6f7cf5', emissiveIntensity: 0.55, roughness: 0.15, transparent: true, opacity: 0.88, side: THREE.DoubleSide }));
+    const w = f.eyeX * 2 + 0.2 * (f.lens ?? 1);
+    const pane = new THREE.Mesh(new THREE.CylinderGeometry(f.eyeZ + 0.07, f.eyeZ + 0.07, 0.12 * (f.lens ?? 1), 36, 1, true, -1.02, 2.04), new THREE.MeshStandardMaterial({ color: '#a98ae8', emissive: '#6f7cf5', emissiveIntensity: 0.55, roughness: 0.15, transparent: true, opacity: 0.88, side: THREE.DoubleSide }));
     pane.position.set(0, f.eyeY, 0);
     pane.scale.x = w / (2 * (f.eyeZ + 0.07) * Math.sin(1.02));
     g.add(pane, solid([{ geo: ring(f.headR * 1.04, 0.017, Math.PI * 2, 40), color: '#f2f4fb', at: [0, f.eyeY, 0], rot: flat, scale: [1.09, 1, 1.4] }]));
@@ -122,20 +124,20 @@ const MAKE: Record<string, Make> = {
     const r = f.neckR;
     return neck(f, [
       { geo: ring(r, 0.034, Math.PI * 2, 36), color: '#f3c46b', rot: flat, scale: [1, 1, 0.9] },
-      { geo: cone(r * 0.8, r * 1.15, 3), color: '#eeb756', at: [0, -r * 0.42, r * 1.1], rot: [Math.PI - 0.1 + f.neckTilt * 0.5, 0, 0], scale: [1, 1, 0.14] },
+      { geo: cone(r * 0.8, r * 1.15, 3), color: '#eeb756', at: [0, -r * 0.42, r * 1.1 + (f.chest ?? 0)], rot: [Math.PI - 0.1 + f.neckTilt * 0.5, 0, 0], scale: [1, 1, 0.14] },
     ]);
   },
   collar: (f) =>
     neck(f, [
       { geo: ring(f.neckR, 0.024, Math.PI * 2, 36), color: '#7195f5', rot: flat, scale: [1, 1, 1.3] },
-      { geo: cyl(0.045, 0.045, 0.014, 24), color: '#f3c46b', at: [0, -0.055, f.neckR + 0.012], rot: [Math.PI / 2 - 0.2, 0, 0] },
+      { geo: cyl(0.045, 0.045, 0.014, 24), color: '#f3c46b', at: [0, -0.055, f.neckR + 0.012 + (f.chest ?? 0)], rot: [Math.PI / 2 - 0.2, 0, 0] },
     ]),
   bufanda: (f) => {
     const r = f.neckR;
     return neck(f, [
       { geo: ring(r, 0.055, Math.PI * 2, 36), color: '#70c9ae', rot: flat, scale: [1, 1, 0.95] },
-      { geo: box(0.1, 0.24, 0.035, 0.016), color: '#70c9ae', at: [r * 0.45, -0.14, r * 0.95], rot: [-0.2, 0.35, 0.1] },
-      { geo: box(0.102, 0.03, 0.037, 0.012), color: '#f2efe6', at: [r * 0.46, -0.2, r * 0.97], rot: [-0.2, 0.35, 0.1] },
+      { geo: box(0.1, 0.24, 0.035, 0.016), color: '#70c9ae', at: [r * 0.45, -0.14, r * 0.95 + (f.chest ?? 0)], rot: [-0.2, 0.35, 0.1] },
+      { geo: box(0.102, 0.03, 0.037, 0.012), color: '#f2efe6', at: [r * 0.46, -0.2, r * 0.97 + (f.chest ?? 0)], rot: [-0.2, 0.35, 0.1] },
     ]);
   },
   pajarita: (f) =>
