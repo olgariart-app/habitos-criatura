@@ -1,6 +1,7 @@
 /* Identidad visual: editorial, sobria y cálida. Todo color, sombra y radio de la app sale de aquí.
    El color solo señala algo concreto: coral = acción, menta = hecho, lavanda = secundario,
-   amarillo = créditos. Lo demás es marfil, carbón y sus tonos intermedios. */
+   amarillo = créditos. Lo demás es marfil, carbón azulado y sus tonos intermedios.
+   Referencia: la maqueta de Hábitos en claro y oscuro que envió Olga (26-12-2026). */
 @font-face {
   font-family: 'Jakarta';
   font-weight: 200 800;
@@ -18,57 +19,65 @@
   color-scheme: light;
 
   /* Acentos (los mismos en claro y oscuro) */
-  --coral: #dc7a63;
-  --mint: #7fbfa3;
-  --violet: #a99ccf;
-  --sun: #e3b75c;
-  --neutral: #b9b3a7;
+  --coral: #ee5f51;
+  --mint: #62cda5;
+  --violet: #b9abec;
+  --sun: #f3bf51;
+  --neutral: #b5b1b0;
 
   /* Fondo y superficies */
-  --bg: #f5f1e8;
-  --surface: #fcfaf5;
-  --surface-solid: #fffdf9;
-  --inset: #f0ebdf;
-  --edge: #e6dfd1;
-  --line: #e9e3d6;
+  --bg: #f7f2ec;
+  --surface: #fcf9f5;
+  --surface-solid: #fffdfa;
+  --inset: #e9e3dc;
+  --edge: #eee7df;
+  --line: #e8e1d9;
   --grain: 0.05;
 
   /* Texto */
-  --ink: #2a2826;
-  --muted: #6e685e;
+  --ink: #1d1e2c;
+  --muted: #696872;
 
   /* Acentos legibles como texto o icono */
-  --coral-ink: #ad4630;
-  --mint-ink: #2f7257;
-  --violet-ink: #685a96;
-  --sun-ink: #82600f;
+  --coral-ink: #c03a2e;
+  --mint-ink: #1f7556;
+  --violet-ink: #5a4bae;
+  --sun-ink: #83590a;
 
   /* Fondos teñidos, opacos y muy suaves */
-  --coral-soft: #f7e4dc;
-  --mint-soft: #e3efe6;
-  --violet-soft: #eae6f1;
-  --sun-soft: #f6ebcd;
+  --coral-soft: #fbe3de;
+  --mint-soft: #dcf2e8;
+  --violet-soft: #e8e2f9;
+  --sun-soft: #fbecc8;
 
   /* Botón principal y «hecho» */
-  --action: #bf5139;
-  --on-action: #fffaf5;
-  --done: #5fa586;
-  --on-done: #ffffff;
+  --action: #d24337;
+  --on-action: #ffffff;
+  --done: #5fcaa1;
+  --on-done: #17312a;
   /* Selección: carbón, sin color */
-  --select: #2a2826;
-  --select-soft: #efe8da;
+  --select: #1d1e2c;
+  --select-soft: #ece6e4;
+  /* Sección activa de la barra inferior */
+  --tab-on: #1d1e2c;
+  --on-tab: #ffffff;
+  /* Icono de categoría: cuánto color lleva el cuadro y tono del dibujo */
+  --tile: 48%;
+  --tile-base: var(--surface-solid);
+  --tile-ink: #1d1e2c;
 
   /* Elevación: 1 = fila, 2 = tarjeta, 3 = flotante */
   --e1: none;
-  --e2: 0 1px 2px rgba(64, 52, 32, 0.035), 0 6px 18px -12px rgba(64, 52, 32, 0.12);
-  --e3: 0 1px 3px rgba(64, 52, 32, 0.07), 0 14px 34px -16px rgba(64, 52, 32, 0.28);
+  --e2: 0 1px 2px rgba(60, 44, 36, 0.05), 0 8px 20px -10px rgba(60, 44, 36, 0.14);
+  --e3: 0 1px 3px rgba(60, 44, 36, 0.07), 0 14px 34px -16px rgba(60, 44, 36, 0.28);
   --scrim: rgba(38, 34, 28, 0.42);
 
-  --radius: 16px;
-  --radius-m: 12px;
+  --radius: 20px;
+  --radius-m: 14px;
   --radius-s: 10px;
-  --tabbar: 62px;
-  --bottom: calc(var(--tabbar) + env(safe-area-inset-bottom));
+  --tabbar: 68px;
+  --tab-gap: max(10px, calc(env(safe-area-inset-bottom) - 10px));
+  --bottom: calc(var(--tabbar) + var(--tab-gap));
   --spring: cubic-bezier(0.3, 1.2, 0.5, 1);
   --ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 
@@ -85,33 +94,37 @@
 /* App.tsx resuelve «automático» y pone siempre claro u oscuro. */
 [data-theme='oscuro'] {
   color-scheme: dark;
-  --bg: #1b1a19;
-  --surface: #242321;
-  --surface-solid: #2a2826;
-  --inset: #302e2b;
-  --edge: #353230;
-  --line: #373431;
+  --bg: #16171e;
+  --surface: #22232c;
+  --surface-solid: #282934;
+  --inset: #383945;
+  --edge: #2f303b;
+  --line: #343541;
   --grain: 0.045;
 
-  --ink: #f0ebe1;
-  --muted: #aba498;
+  --ink: #f7f5f1;
+  --muted: #a7a7b3;
 
-  --coral-ink: #eb9c86;
-  --mint-ink: #97cfb5;
-  --violet-ink: #c3b7e2;
-  --sun-ink: #e8c579;
+  --coral-ink: #ff9384;
+  --mint-ink: #86e0bd;
+  --violet-ink: #c4b8f6;
+  --sun-ink: #f5cb6e;
 
-  --coral-soft: #41302a;
-  --mint-soft: #2a3a32;
-  --violet-soft: #35313f;
-  --sun-soft: #3d3524;
+  --coral-soft: #472a2b;
+  --mint-soft: #21403a;
+  --violet-soft: #37325a;
+  --sun-soft: #463a22;
 
-  --action: #cf6a50;
-  --on-action: #1b1210;
-  --done: #7fbfa3;
-  --on-done: #17241d;
-  --select: #f0ebe1;
-  --select-soft: #38352f;
+  --action: #ee6557;
+  --on-action: #1b1013;
+  --done: #74dbb4;
+  --on-done: #122a23;
+  --select: #f7f5f1;
+  --select-soft: #3a3b48;
+  --tab-on: #7a6bd2;
+  --tile: 68%;
+  --tile-base: #ffffff;
+  --tile-ink: #14151c;
 
   --e2: 0 1px 2px rgba(0, 0, 0, 0.18), 0 8px 20px -14px rgba(0, 0, 0, 0.5);
   --e3: 0 2px 6px rgba(0, 0, 0, 0.28), 0 16px 36px -16px rgba(0, 0, 0, 0.7);

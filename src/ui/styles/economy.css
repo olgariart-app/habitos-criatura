@@ -3,22 +3,23 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  color: var(--sun-ink);
-  background: var(--sun-soft);
+  color: #8a5608;
+  background: var(--sun);
 }
 .wallet-pill {
   flex: none;
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  min-height: 42px;
-  padding: 5px 6px 5px 7px;
+  min-height: 44px;
+  padding: 6px 11px 6px 9px;
   border: 1px solid var(--edge);
   border-radius: 999px;
-  background: var(--surface);
+  background: var(--surface-solid);
+  box-shadow: var(--e2);
   color: var(--ink);
   text-decoration: none;
-  font-size: 15px;
+  font-size: 17px;
   font-variant-numeric: tabular-nums;
 }
 .wallet-pill .coin {
@@ -66,7 +67,7 @@
   color: var(--violet-ink);
   font-family: var(--serif);
   font-size: 25px;
-  font-weight: 500;
+  font-weight: 600;
 }
 .grade-main {
   flex: 1;
@@ -78,7 +79,7 @@
   font-family: var(--serif);
   font-size: 21px;
   line-height: 1.1;
-  font-weight: 500;
+  font-weight: 600;
 }
 .grade-main small {
   font-size: 12.5px;
@@ -145,7 +146,7 @@
 .level-table strong {
   font-family: var(--serif);
   font-size: 17px;
-  font-weight: 500;
+  font-weight: 600;
 }
 .level-table small {
   font-size: 12px;

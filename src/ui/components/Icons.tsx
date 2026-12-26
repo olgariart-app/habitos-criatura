@@ -76,6 +76,33 @@ const bust = (
 export const IconProfile = icon(bust, bust);
 export const IconUser = IconProfile;
 
+// Versiones macizas para la barra de secciones
+const solid = (d: ReactNode) =>
+  function Icon({ size = 24, className = '' }: Props) {
+    return (
+      <svg className={`icon ${className}`} width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        {d}
+      </svg>
+    );
+  };
+export const TabHabits = solid(
+  <>
+    <mask id="tab-check">
+      <rect width="24" height="24" fill="#fff" />
+      <path d="M7.8 12.4l2.9 2.8 5.5-6" fill="none" stroke="#000" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    </mask>
+    <circle cx="12" cy="12" r="9.6" mask="url(#tab-check)" />
+  </>,
+);
+export const TabWorld = solid(
+  <g stroke="currentColor" strokeWidth="1.2">
+    {paw}
+    {toes}
+  </g>,
+);
+export const TabStats = solid(columns);
+export const TabProfile = solid(bust);
+
 // --- Perfil ----------------------------------------------------------------------
 const tag = <path d="M4 12.4V6a2 2 0 0 1 2-2h6.4a2 2 0 0 1 1.4.6l5.6 5.6a2 2 0 0 1 0 2.8l-6.4 6.4a2 2 0 0 1-2.8 0l-5.6-5.6a2 2 0 0 1-.6-1.4z" />;
 export const IconTags = icon(

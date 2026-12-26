@@ -1,5 +1,4 @@
 // Calendario mensual minimalista: un círculo por día, coloreado según los hábitos diarios hechos.
-import type { ReactNode } from 'react';
 import type { Habit, HabitLog, ISODate } from '../../core/types';
 import { addDays, compareDays, endOfMonth, isoWeekday, startOfMonth, type WeekStart } from '../../core/habits/dates';
 import { WEEKDAY_SHORT } from '../../core/habits/describe';
@@ -15,7 +14,6 @@ export function MonthDots({
   logs,
   onMonth,
   onSelect,
-  children,
 }: {
   month: ISODate; // cualquier día del mes que se muestra
   day: ISODate; // día seleccionado
@@ -25,7 +23,6 @@ export function MonthDots({
   logs: HabitLog[];
   onMonth: (m: ISODate) => void;
   onSelect: (d: ISODate) => void;
-  children?: ReactNode; // contenido al pie de la tarjeta (progreso del día)
 }) {
   const first = startOfMonth(month);
   const last = endOfMonth(month);
@@ -69,12 +66,11 @@ export function MonthDots({
               aria-label={label}
               onClick={() => onSelect(d)}
             >
-              <i className={`lv-${lvl}`} />
+              <i className={`lv-${lvl}`}>{d === today && Number(d.slice(8))}</i>
             </button>
           );
         })}
       </div>
-      {children}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect } from 'react';
 import { HashRouter, NavLink, Navigate, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router';
-import { IconData, IconHabits, IconProfile, IconStats, IconWorld } from './components/Icons';
+import { IconData, TabHabits, TabProfile, TabStats, TabWorld } from './components/Icons';
 import { Snackbar } from './components/Snackbar';
 import { useAppStatus } from './appStatus';
 import { HabitsScreen } from './screens/HabitsScreen';
@@ -29,10 +29,10 @@ function BackupBanner() {
 }
 
 const TABS = [
-  { to: '/habitos', label: 'Hábitos', Icon: IconHabits },
-  { to: '/mundo', label: 'Mi mundo', Icon: IconWorld },
-  { to: '/evolucion', label: 'Evolución', Icon: IconStats },
-  { to: '/perfil', label: 'Perfil', Icon: IconProfile },
+  { to: '/habitos', label: 'Hábitos', Icon: TabHabits },
+  { to: '/mundo', label: 'Mi mundo', Icon: TabWorld },
+  { to: '/evolucion', label: 'Evolución', Icon: TabStats },
+  { to: '/perfil', label: 'Perfil', Icon: TabProfile },
 ];
 
 function Shell() {
@@ -49,7 +49,7 @@ function Shell() {
     const apply = () => {
       const dark = settings.theme === 'oscuro' || (settings.theme === 'auto' && system.matches);
       document.documentElement.dataset.theme = dark ? 'oscuro' : 'claro';
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#1b1a19' : '#f5f1e8');
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#16171e' : '#f7f2ec');
     };
     apply();
     system.addEventListener('change', apply);

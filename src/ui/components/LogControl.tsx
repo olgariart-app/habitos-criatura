@@ -19,7 +19,9 @@ export function LogControl({ habit, day, amount }: { habit: Habit; day: ISODate;
         aria-pressed={done}
         onClick={() => void logAmount(habit, day, done ? 0 : 1)}
       >
-        <IconCheck size={24} />
+        <i>
+          <IconCheck size={18} />
+        </i>
       </button>
     );
   }

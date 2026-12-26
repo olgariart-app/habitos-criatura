@@ -124,3 +124,12 @@ El identificador del registro es `hábito:fecha`, así es imposible duplicar reg
   se dibuja por capas en una sola orden (`pelo.ts`) y los colores son ajustes, para conservar la personalización.
 - `npx vite --port 5199` y `/tools/arte/foto.html` para verla; `hacer-visor.ts` la junta en un solo HTML.
 - El material del pelo no escribe su cobertura en el alfa del lienzo: si lo hace, el pelo sale moteado de blanco.
+
+## 16. Ajuste a la maqueta de Hábitos (26 de diciembre de 2026)
+
+- Olga envió la maqueta de Hábitos en claro y oscuro. Manda sobre el punto 14 en colores y formas: marfil
+  y carbón azulado, menta, coral y lavanda más vivos, serifa con más peso, barra inferior redondeada.
+- Hoy se marca con un círculo coral y su número. El progreso del día es una tarjeta propia.
+- Los títulos de sección van fuera de las tarjetas. La barra de avance solo sale si el objetivo es mayor que 1.
+- La píldora de créditos muestra saldo y flecha; el grado sigue en Perfil y en Créditos y grados.
+- Olga pide mascotas claramente virtuales: formas orgánicas y un poco de textura, sin realismo.

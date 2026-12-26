@@ -2,7 +2,7 @@
 import { Link } from 'react-router';
 import { gradeFor } from '../../core/game/wallet';
 import { useWallet } from '../../data/game/walletRepo';
-import { IconCoin } from './Icons';
+import { IconCoin, IconRight } from './Icons';
 
 export const num = (n: number) => n.toLocaleString('es-ES');
 
@@ -16,7 +16,7 @@ export function WalletPill() {
         <IconCoin size={17} />
       </span>
       <strong>{num(w.credits)}</strong>
-      <span className="grade-chip">{g.current.roman}</span>
+      <IconRight size={16} />
     </Link>
   );
 }

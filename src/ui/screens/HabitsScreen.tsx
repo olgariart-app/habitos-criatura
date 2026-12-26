@@ -9,7 +9,7 @@ import { describeFrequency, describeProgress } from '../../core/habits/describe'
 import { useCategories, useHabits, useLogs } from '../../data/habitsRepo';
 import { LogControl } from '../components/LogControl';
 import { DissolveCategory, tint } from '../components/Categories';
-import { CategoryIcon, IconDown, IconPlus } from '../components/Icons';
+import { CategoryIcon, IconCheck, IconDown, IconPlus } from '../components/Icons';
 import { MonthDots } from '../components/MonthDots';
 import { dailyCompletion } from '../../core/habits/stats';
 import { WalletPill } from '../components/WalletPill';
@@ -49,16 +49,18 @@ function HabitRow({ habit, log, progress, day, category }: { habit: Habit; log?:
       <Link to={`/habitos/${habit.id}`} className="habit-main">
         <span className="habit-top">
           <span className="glyph" style={tint(category?.color)}>
-            <CategoryIcon id={categoryIcon(category)} />
+            <CategoryIcon id={categoryIcon(category)} size={26} />
           </span>
           <span className="habit-title">
             <span className="habit-name">{habit.name}</span>
             <span className="habit-sub">{describeFrequency(habit)}</span>
           </span>
         </span>
-        <span className="bar">
-          <span style={{ width: `${pct}%` }} />
-        </span>
+        {progress.goal > 1 && (
+          <span className="bar">
+            <span style={{ width: `${pct}%` }} />
+          </span>
+        )}
         <span className="habit-progress">
           {progress.state === 'cumplido' ? 'Cumplido · ' : ''}
           {describeProgress(habit, progress)}
@@ -154,22 +156,27 @@ export function HabitsScreen() {
       <ScreenHeader title="Hábitos" action={<WalletPill />} />
       <DateHero day={day} />
 
-      <MonthDots month={month} day={day} today={today} weekStartsOn={settings.weekStartsOn} habits={habits} logs={logs} onMonth={setMonth} onSelect={setDay}>
-        <div className="day-progress" aria-label="Progreso del día">
+      <MonthDots month={month} day={day} today={today} weekStartsOn={settings.weekStartsOn} habits={habits} logs={logs} onMonth={setMonth} onSelect={setDay} />
+
+      <section className="card day-progress" aria-label="Progreso del día">
+        <span className={`day-disc ${dayProgress.rate === 100 ? 'on' : ''}`}>
+          <IconCheck size={26} />
+        </span>
+        <div>
           <div className="day-progress-head">
-            <strong>{dayTitle(day, today)}</strong>
+            <span>{dayTitle(day, today)}</span>
             {dayProgress.rate !== null && <span className="day-progress-pct">{dayProgress.rate}%</span>}
           </div>
-          <span className="thin-bar">
-            <span style={{ width: `${dayProgress.rate ?? 0}%` }} />
-          </span>
           <small className="muted">
             {dayProgress.total === 0
               ? 'Sin hábitos diarios programados'
               : `${dayProgress.done} de ${dayProgress.total} ${dayProgress.total === 1 ? 'hábito completado' : 'hábitos completados'}`}
           </small>
+          <span className="thin-bar">
+            <span style={{ width: `${dayProgress.rate ?? 0}%` }} />
+          </span>
         </div>
-      </MonthDots>
+      </section>
 
       <RetiredCategory habits={habits} categories={categories ?? []} />
 
