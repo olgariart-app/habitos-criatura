@@ -15,7 +15,7 @@ Estados: Pendiente · En desarrollo · Implementada · Probada (tests automátic
 | Economía nueva, con límite diario y resultado semanal y mensual | Probada | `ECONOMIA.md`. El saldo anterior se conserva |
 | Vista anual en Evolución | Probada | Compara con el año anterior si hay datos |
 | Anillo de categorías | Probada | En semana, mes y año |
-| Mascotas y objetos con el estilo nuevo | En desarrollo | Primero propuesta y muestra |
+| Mascotas y objetos con el estilo nuevo | En desarrollo | Muestra en `tools/arte` (zorro, seis objetos y habitación), fuera de la app. Pendiente de que Olga valide la dirección |
 
 ## App independiente (22 de diciembre, versión 0.1.0)
 

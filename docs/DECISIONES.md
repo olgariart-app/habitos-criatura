@@ -116,3 +116,11 @@ El identificador del registro es `hábito:fecha`, así es imposible duplicar reg
 - «Bienestar» desaparece sola si está vacía; con hábitos se queda hasta que se decide a dónde va cada uno.
 - Economía nueva: ver `ECONOMIA.md`.
 - La vista anual y el anillo se calculan de los registros cada vez; no se guarda nada.
+
+## 15. Muestra artística de Mi mundo (26 de diciembre de 2026)
+
+- Vive en `tools/arte` y no entra en la app. Los modelos publicados no cambian hasta validar la muestra.
+- El zorro se esculpe con código (`zorro.ts` genera `zorro.glb`, con esqueleto y ojos como nodos). El pelo
+  se dibuja por capas en una sola orden (`pelo.ts`) y los colores son ajustes, para conservar la personalización.
+- `npx vite --port 5199` y `/tools/arte/foto.html` para verla; `hacer-visor.ts` la junta en un solo HTML.
+- El material del pelo no escribe su cobertura en el alfa del lienzo: si lo hace, el pelo sale moteado de blanco.
