@@ -9,8 +9,9 @@
 .period-nav > span {
   flex: 1;
   text-align: center;
-  font-size: 15px;
-  font-weight: 700;
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 500;
 }
 .small-nav {
   margin-bottom: 8px;
@@ -22,16 +23,13 @@
   gap: 4px;
 }
 .big-stat .pct {
-  font-size: 58px;
-  font-weight: 800;
-  letter-spacing: -0.05em;
-  line-height: 1;
+  font-family: var(--serif);
+  font-size: 72px;
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+  font-variant-numeric: lining-nums;
   justify-self: start;
-  padding-right: 0.06em;
-  background: linear-gradient(120deg, var(--blue-ink), var(--violet));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
 }
 .big-stat p {
   margin: 6px 0 0;
@@ -43,7 +41,7 @@
   margin: 10px 0 4px;
 }
 .evo-phrase {
-  font-weight: 700;
+  font-weight: 500;
 }
 .evo-groups {
   margin: 12px 0 0;
@@ -73,9 +71,12 @@
   gap: 2px;
 }
 .stat-pair strong {
-  font-size: 24px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-family: var(--serif);
+  font-size: 30px;
+  line-height: 1.1;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  font-variant-numeric: lining-nums;
 }
 .stat-pair span {
   font-size: 13px;
@@ -90,7 +91,7 @@
   background: var(--inset);
 }
 .stat-pair.inner strong {
-  font-size: 20px;
+  font-size: 24px;
 }
 .stat-pair + p.muted {
   margin: 0 6px 14px;
@@ -106,7 +107,7 @@
 .cal-h {
   text-align: center;
   font-size: 11px;
-  font-weight: 650;
+  font-weight: 600;
   color: var(--muted);
   padding-bottom: 2px;
 }
@@ -114,7 +115,7 @@
   aspect-ratio: 1;
   padding: 0;
   border: 1.5px solid transparent;
-  border-radius: 13px;
+  border-radius: 10px;
   background: var(--inset);
   color: var(--ink);
   font-size: 14px;
@@ -134,9 +135,9 @@
 }
 .cal-d.done,
 .cal-d.lvl-4 {
-  background: linear-gradient(140deg, #3ba68c, #2a8a73);
-  color: #fff;
-  font-weight: 750;
+  background: var(--done);
+  color: var(--on-done);
+  font-weight: 600;
 }
 .cal-d.off:not(.done):not(.partial) {
   background: transparent;
@@ -148,7 +149,7 @@
   border: 2px solid var(--coral);
 }
 .cal-d.sel {
-  outline: 2px solid var(--blue);
+  outline: 2px solid var(--select);
   outline-offset: 1.5px;
 }
 .cal-d.lvl-n {
@@ -164,14 +165,14 @@
   background: color-mix(in srgb, var(--mint) 55%, transparent);
 }
 .lvl-3 {
-  background: var(--mint);
+  background: color-mix(in srgb, var(--mint) 78%, transparent);
 }
 .cal-d.lvl-3 {
-  color: #10382e;
-  font-weight: 700;
+  color: var(--ink);
+  font-weight: 600;
 }
 .heat-legend i.lvl-4 {
-  background: #2f9079;
+  background: var(--done);
 }
 .week-cal .cal-d {
   font-size: 16px;
@@ -196,8 +197,9 @@
 }
 .day-detail h3 {
   margin: 0 0 6px;
-  font-size: 16px;
-  font-weight: 700;
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 500;
 }
 .day-detail .btn {
   width: 100%;
@@ -207,7 +209,7 @@
   width: auto;
 }
 .day-detail .check {
-  width: 50px;
+  width: 46px;
 }
 .detail-row {
   display: flex;
@@ -263,15 +265,15 @@
 .evo-track {
   display: flex;
   align-items: flex-end;
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--inset);
   overflow: hidden;
 }
 .evo-track span {
   display: block;
   width: 100%;
-  border-radius: 8px;
-  background: linear-gradient(180deg, var(--violet), var(--blue));
+  border-radius: 4px;
+  background: var(--violet);
   transform-origin: bottom;
   animation: grow 0.6s var(--ease) backwards;
 }
@@ -288,6 +290,146 @@
   font-size: 14px;
 }
 .runs li strong {
-  font-weight: 650;
+  font-weight: 600;
   white-space: nowrap;
+}
+
+/* ---------- Vista anual ---------- */
+.year-legend {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 4px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.year-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.year-legend i {
+  width: 16px;
+  height: 2px;
+  background: var(--ink);
+}
+.year-legend i.prev {
+  background: var(--neutral);
+}
+.year-plot {
+  position: relative;
+}
+.year-plot svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.year-plot text {
+  font-size: 11px;
+  fill: var(--muted);
+}
+.year-plot text.on {
+  fill: var(--ink);
+  font-weight: 600;
+}
+.year-plot .grid {
+  stroke: var(--line);
+}
+.year-plot .cursor {
+  stroke: var(--neutral);
+  stroke-dasharray: 2 3;
+}
+.year-plot path {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.year-plot path.line {
+  stroke: var(--ink);
+}
+.year-plot path.prev {
+  stroke: var(--neutral);
+  stroke-width: 1.5;
+}
+.year-plot circle {
+  stroke: var(--surface);
+  stroke-width: 2;
+  fill: var(--ink);
+}
+.year-plot circle.open {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 1.8;
+}
+.year-hits {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+}
+.year-hits button {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.year-detail {
+  display: grid;
+  gap: 2px;
+  margin: 12px 0 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.year-detail strong {
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 500;
+}
+
+/* ---------- Categorías ---------- */
+.donut {
+  display: grid;
+  grid-template-columns: 128px 1fr;
+  align-items: center;
+  gap: 20px;
+}
+.donut-total {
+  font-family: var(--serif);
+  font-size: 25px;
+  fill: var(--ink);
+}
+.donut-unit {
+  font-size: 9.5px;
+  fill: var(--muted);
+}
+.donut ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.donut li {
+  display: grid;
+  grid-template-columns: auto 1fr auto 3.1em;
+  align-items: baseline;
+  gap: 6px;
+  padding: 5px 0;
+  font-size: 14px;
+}
+.donut li .dot {
+  margin: 0;
+}
+.donut li span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.donut li small {
+  color: var(--muted);
+}
+.donut li strong {
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.donut-empty {
+  margin: 0;
 }

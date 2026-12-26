@@ -2,7 +2,20 @@
 
 Estados: Pendiente · En desarrollo · Implementada · Probada (tests automáticos y simulador) · Validada (confirmada por Olga en su iPhone)
 
-Última actualización: 22 de diciembre de 2026
+Última actualización: 26 de diciembre de 2026
+
+## Dirección editorial y mejoras (26 de diciembre, versión 0.9.0)
+
+| Funcionalidad | Estado | Notas |
+| --- | --- | --- |
+| Diseño editorial en toda la app, claro y oscuro | Probada | Marfil y carbón, tipografía con serifa en los títulos |
+| Aviso al completar, con «Deshacer» | Probada | Devuelve el registro y los créditos a como estaban |
+| Categorías en tarjetas, con icono y color propios | Probada | También al crear o editar un hábito |
+| Borrar una categoría repartiendo antes sus hábitos | Probada | «Bienestar» usa el mismo camino |
+| Economía nueva, con límite diario y resultado semanal y mensual | Probada | `ECONOMIA.md`. El saldo anterior se conserva |
+| Vista anual en Evolución | Probada | Compara con el año anterior si hay datos |
+| Anillo de categorías | Probada | En semana, mes y año |
+| Mascotas y objetos con el estilo nuevo | En desarrollo | Primero propuesta y muestra |
 
 ## App independiente (22 de diciembre, versión 0.1.0)
 

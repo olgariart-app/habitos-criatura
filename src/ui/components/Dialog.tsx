@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 export type DialogAction = {
   label: string;
   kind?: 'primary' | 'danger' | 'secondary';
+  disabled?: boolean;
   onClick: () => void;
 };
 
@@ -15,7 +16,7 @@ export function Dialog({ title, children, actions }: { title: string; children: 
         <div className="dialog-body">{children}</div>
         <div className="dialog-actions">
           {actions.map((a) => (
-            <button key={a.label} className={`btn ${a.kind ?? 'secondary'}`} onClick={a.onClick}>
+            <button key={a.label} className={`btn ${a.kind ?? 'secondary'}`} disabled={a.disabled} onClick={a.onClick}>
               {a.label}
             </button>
           ))}

@@ -1,7 +1,7 @@
 // Hábitos, categorías y registros en la base de datos.
 import { useLiveQuery } from 'dexie-react-hooks';
 import type { Category, Frequency, Habit, HabitLog, ISODate, Target } from '../core/types';
-import { CATEGORY_COLORS } from '../core/habits/categories';
+import { CATEGORY_COLORS, categoryIcon } from '../core/habits/categories';
 import { addDays, compareDays, localDay } from '../core/habits/dates';
 import { openPause, periodOf, segmentsOf } from '../core/habits/progress';
 import { getDB, type AppDB } from './db';
@@ -133,27 +133,46 @@ export async function deleteHabitForever(id: string, appVersion: string, db = ge
 
 // --- Registros -----------------------------------------------------------------
 
-/** Fija la cantidad de un día. 0 borra el registro. Nunca crea duplicados. */
-export async function setLog(habitId: string, date: ISODate, amount: number, db = getDB()): Promise<void> {
+/** Fija la cantidad de un día. 0 borra el registro. Nunca crea duplicados. Devuelve lo que había antes. */
+export async function setLog(habitId: string, date: ISODate, amount: number, db = getDB()): Promise<HabitLog | undefined> {
   const id = `${habitId}:${date}`;
   const value = Math.max(0, Math.round(amount * 100) / 100);
-  if (value === 0) await db.logs.delete(id);
-  else await db.logs.put({ id, habitId, date, amount: value, updatedAt: nowIso() });
+  const before = await db.transaction('rw', db.logs, async () => {
+    const old = await db.logs.get(id);
+    if (value === 0) await db.logs.delete(id);
+    else await db.logs.put({ id, habitId, date, amount: value, updatedAt: nowIso() });
+    return old;
+  });
   await markFirstData(db);
+  return before;
+}
+
+/** Deshacer: deja el registro de ese día exactamente como estaba. */
+export async function restoreLog(habitId: string, date: ISODate, before: HabitLog | undefined, db = getDB()): Promise<void> {
+  if (before) await db.logs.put(before);
+  else await db.logs.delete(`${habitId}:${date}`);
 }
 
 // --- Categorías ----------------------------------------------------------------
 
-export async function createCategory(name: string, db = getDB(), color?: string): Promise<string> {
+export type CategoryInput = { name: string; color: string; icon: string };
+
+async function checkName(db: AppDB, name: string, ownId?: string): Promise<{ clean: string; all: Category[] }> {
   const clean = name.trim();
   if (!clean) throw new Error('Escribe un nombre para la categoría.');
   const all = await db.categories.toArray();
-  if (all.some((c) => c.name.toLowerCase() === clean.toLowerCase())) throw new Error('Ya existe esa categoría.');
+  if (all.some((c) => c.id !== ownId && c.name.toLowerCase() === clean.toLowerCase())) throw new Error('Ya existe esa categoría.');
+  return { clean, all };
+}
+
+export async function createCategory(input: Partial<CategoryInput> & { name: string }, db = getDB()): Promise<string> {
+  const { clean, all } = await checkName(db, input.name);
   const c: Category = {
     id: newId(),
     name: clean,
-    color: color ?? CATEGORY_COLORS[all.length % CATEGORY_COLORS.length],
-    order: all.length,
+    color: input.color ?? CATEGORY_COLORS[all.length % CATEGORY_COLORS.length],
+    icon: input.icon ?? categoryIcon({ name: clean }),
+    order: all.reduce((m, x) => Math.max(m, x.order + 1), 0),
     createdAt: nowIso(),
   };
   await db.categories.add(c);
@@ -161,16 +180,9 @@ export async function createCategory(name: string, db = getDB(), color?: string)
   return c.id;
 }
 
-export async function renameCategory(id: string, name: string, db = getDB()): Promise<void> {
-  const clean = name.trim();
-  if (!clean) throw new Error('Escribe un nombre para la categoría.');
-  const all = await db.categories.toArray();
-  if (all.some((c) => c.id !== id && c.name.toLowerCase() === clean.toLowerCase())) throw new Error('Ya existe esa categoría.');
-  await db.categories.update(id, { name: clean });
-}
-
-export async function recolorCategory(id: string, color: string, db = getDB()): Promise<void> {
-  await db.categories.update(id, { color });
+export async function updateCategory(id: string, input: CategoryInput, db = getDB()): Promise<void> {
+  const { clean } = await checkName(db, input.name, id);
+  await db.categories.update(id, { name: clean, color: input.color, icon: input.icon });
 }
 
 /**
@@ -182,6 +194,23 @@ export async function deleteCategory(id: string, db = getDB(), moveTo: string | 
   await db.transaction('rw', db.categories, db.habits, async () => {
     if (moveTo && !(await db.categories.get(moveTo))) throw new Error('Esa categoría ya no existe.');
     await db.habits.where('categoryId').equals(id).modify({ categoryId: moveTo, updatedAt: nowIso() });
+    await db.categories.delete(id);
+  });
+}
+
+/**
+ * Reparte los hábitos de una categoría, cada uno a la que se elija (null = sin categoría), y
+ * después la borra. Si falta alguno por decidir no cambia nada.
+ */
+export async function dissolveCategory(id: string, moves: Record<string, string | null>, db = getDB()): Promise<void> {
+  await db.transaction('rw', db.categories, db.habits, async () => {
+    const habits = await db.habits.where('categoryId').equals(id).toArray();
+    const known = new Set((await db.categories.toCollection().primaryKeys()) as string[]);
+    for (const h of habits) {
+      const to = moves[h.id];
+      if (to === undefined || to === id || (to !== null && !known.has(to))) throw new Error(`Elige una categoría para «${h.name}».`);
+    }
+    for (const h of habits) await db.habits.update(h.id, { categoryId: moves[h.id], updatedAt: nowIso() });
     await db.categories.delete(id);
   });
 }

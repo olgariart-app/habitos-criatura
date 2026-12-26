@@ -1,8 +1,7 @@
 // Control para registrar un día: casilla (hábitos de «1 vez») o − cantidad + (el resto).
 import { useState } from 'react';
 import type { Habit, ISODate } from '../../core/types';
-import { setLog } from '../../data/habitsRepo';
-import { burstFrom } from './Burst';
+import { logAmount } from '../habitLog';
 import { IconCheck, IconMinus, IconPlus } from './Icons';
 
 export function LogControl({ habit, day, amount }: { habit: Habit; day: ISODate; amount: number }) {
@@ -18,10 +17,7 @@ export function LogControl({ habit, day, amount }: { habit: Habit; day: ISODate;
         className={`check ${done ? 'on' : ''}`}
         aria-label={done ? `Desmarcar ${habit.name}` : `Marcar ${habit.name}`}
         aria-pressed={done}
-        onClick={(e) => {
-          if (!done) burstFrom(e.currentTarget);
-          void setLog(habit.id, day, done ? 0 : 1);
-        }}
+        onClick={() => void logAmount(habit, day, done ? 0 : 1)}
       >
         <IconCheck size={24} />
       </button>
@@ -35,7 +31,7 @@ export function LogControl({ habit, day, amount }: { habit: Habit; day: ISODate;
         onSubmit={(e) => {
           e.preventDefault();
           const v = Number(draft.replace(',', '.'));
-          if (Number.isFinite(v) && v >= 0) void setLog(habit.id, day, v);
+          if (Number.isFinite(v) && v >= 0) void logAmount(habit, day, v);
           setEditing(false);
         }}
       >
@@ -47,7 +43,7 @@ export function LogControl({ habit, day, amount }: { habit: Habit; day: ISODate;
 
   return (
     <div className={`stepper ${done ? 'on' : ''}`}>
-      <button aria-label="Restar" disabled={amount <= 0} onClick={() => void setLog(habit.id, day, Math.max(0, amount - step))}>
+      <button aria-label="Restar" disabled={amount <= 0} onClick={() => void logAmount(habit, day, Math.max(0, amount - step))}>
         <IconMinus size={18} />
       </button>
       <button
@@ -61,12 +57,7 @@ export function LogControl({ habit, day, amount }: { habit: Habit; day: ISODate;
         {amount.toLocaleString('es-ES', { maximumFractionDigits: 2 })}
         {habit.target.unit !== 'veces' && <small>{habit.target.unit.slice(0, 3)}</small>}
       </button>
-      <button aria-label="Sumar" 
-        onClick={(e) => {
-          if (!done && amount + step >= habit.target.amount) burstFrom(e.currentTarget);
-          void setLog(habit.id, day, amount + step);
-        }}
-      >
+      <button aria-label="Sumar" onClick={() => void logAmount(habit, day, amount + step)}>
         <IconPlus size={18} />
       </button>
     </div>

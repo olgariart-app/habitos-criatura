@@ -1,7 +1,7 @@
 // Créditos, experiencia y grados. Lógica pura: recibe los movimientos guardados y calcula.
-import { GRADES, STREAK_BONUS, type Grade } from './config/economy';
+import { DAILY_LIMIT, FREQUENCY, GRADES, LEVELS, STREAK_BONUS, type Grade, type Level, type StreakUnit } from './config/economy';
 
-/** Recompensa por un cumplimiento. Se crea una sola vez y su importe no cambia nunca. */
+/** Recompensa por un cumplimiento. Se crea una sola vez; al desmarcar solo se desactiva. */
 export type RewardEntry = {
   habitId: string;
   date: string; // día del cumplimiento
@@ -9,6 +9,20 @@ export type RewardEntry = {
   xp: number;
   bonus: number; // % de racha aplicado
   active: boolean; // false = se desmarcó el hábito; al volver a marcarlo se recupera la misma
+  at: string;
+  /** Valor antes del límite del día. Falta en las recompensas anteriores a la versión 0.9. */
+  base?: number;
+};
+
+/** Extra por el resultado de una semana o un mes terminados. Uno por periodo. */
+export type PeriodBonus = {
+  kind: 'week' | 'month';
+  start: string;
+  end: string;
+  level: Level | null;
+  rate: number;
+  from: number; // créditos ganados con hábitos en el periodo, sobre los que se calcula
+  credits: number;
   at: string;
 };
 
@@ -25,7 +39,7 @@ export type Wallet = {
   xp: number;
 };
 
-export function walletFrom(welcome: number, rewards: RewardEntry[], spends: SpendEntry[]): Wallet {
+export function walletFrom(welcome: number, rewards: RewardEntry[], spends: SpendEntry[], bonuses: PeriodBonus[] = []): Wallet {
   let earned = welcome;
   let xp = 0;
   for (const r of rewards) {
@@ -33,14 +47,29 @@ export function walletFrom(welcome: number, rewards: RewardEntry[], spends: Spen
     earned += r.credits;
     xp += r.xp;
   }
+  for (const b of bonuses) earned += b.credits;
   const spent = spends.reduce((s, x) => s + x.credits, 0);
   return { earned, spent, credits: Math.max(0, earned - spent), owed: Math.max(0, spent - earned), xp };
 }
 
 /** Bonificación (en %) de una racha: solo el tramo más alto alcanzado. */
-export function bonusFor(streak: number): number {
-  return STREAK_BONUS.reduce((best, b) => (streak >= b.from && b.percent > best ? b.percent : best), 0);
+export function bonusFor(streak: number, unit: StreakUnit = 'dias'): number {
+  return STREAK_BONUS[unit].reduce((best, b) => (streak >= b.from && b.percent > best ? b.percent : best), 0);
 }
+
+/** Cuánto pesa cada vez según las veces por semana que toca. */
+export const frequencyFactor = (perWeek: number) => (FREQUENCY.find((f) => perWeek >= f.from) ?? FREQUENCY[FREQUENCY.length - 1]).factor;
+
+/** Lo que se abona de `value` cuando ese día ya se han abonado `used` créditos. */
+export function withinDay(value: number, used: number): number {
+  const { full, max } = DAILY_LIMIT;
+  const whole = Math.min(value, Math.max(0, full - used));
+  const half = Math.round((value - whole) / 2);
+  return Math.min(whole + half, Math.max(0, max - used));
+}
+
+/** Nivel de un cumplimiento (0–100), o null si no llega al primero. */
+export const levelFor = (rate: number | null) => (rate === null ? null : ([...LEVELS].reverse().find((l) => rate >= l.rate) ?? null));
 
 export const withBonus = (credits: number, percent: number) => Math.round((credits * (100 + percent)) / 100);
 

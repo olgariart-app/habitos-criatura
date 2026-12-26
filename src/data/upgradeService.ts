@@ -1,5 +1,5 @@
 // Puesta al día de los datos guardados en el iPhone al abrir una versión nueva de la app.
-import { DEFAULT_CATEGORIES } from '../core/habits/categories';
+import { DEFAULT_CATEGORIES, isRetired } from '../core/habits/categories';
 import { needsUpgrade, upgradeHabit } from '../core/habits/upgrade';
 import type { Category } from '../core/types';
 import { takeSnapshot } from './backupService';
@@ -33,6 +33,7 @@ export async function ensureDefaultCategories(db: AppDB): Promise<void> {
       .replace(/[^a-z]/g, '')}`,
     name: c.name,
     color: c.color,
+    icon: c.icon,
     order: order++,
     createdAt: now,
   }));
@@ -41,4 +42,16 @@ export async function ensureDefaultCategories(db: AppDB): Promise<void> {
   for (const c of add) if (!(await db.categories.get(c.id))) free.push(c);
   if (free.length) await db.categories.bulkAdd(free);
   await setMeta(db, 'defaultCategoriesV1', true);
+}
+
+/**
+ * Retira la antigua categoría «Bienestar» solo si está vacía. Si tiene hábitos (también
+ * archivados) no se toca nada: la pantalla de Hábitos ofrece elegir a dónde pasa cada uno.
+ */
+export async function retireOldCategories(db: AppDB): Promise<void> {
+  await db.transaction('rw', db.categories, db.habits, async () => {
+    for (const c of (await db.categories.toArray()).filter(isRetired)) {
+      if ((await db.habits.where('categoryId').equals(c.id).count()) === 0) await db.categories.delete(c.id);
+    }
+  });
 }

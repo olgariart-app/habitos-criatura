@@ -1,75 +1,80 @@
-/* Identidad visual. Todo color, sombra y radio de la app sale de aquí. */
+/* Identidad visual: editorial, sobria y cálida. Todo color, sombra y radio de la app sale de aquí.
+   El color solo señala algo concreto: coral = acción, menta = hecho, lavanda = secundario,
+   amarillo = créditos. Lo demás es marfil, carbón y sus tonos intermedios. */
 @font-face {
   font-family: 'Jakarta';
   font-weight: 200 800;
   font-display: swap;
   src: url('@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2') format('woff2');
 }
+@font-face {
+  font-family: 'Newsreader';
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2') format('woff2');
+}
 
 :root {
   color-scheme: light;
 
-  /* Colores de marca (los mismos en claro y oscuro) */
-  --blue: #7195f5;
-  --violet: #a98ae8;
-  --coral: #f39486;
-  --mint: #70c9ae;
-  --sun: #f3c46b;
+  /* Acentos (los mismos en claro y oscuro) */
+  --coral: #dc7a63;
+  --mint: #7fbfa3;
+  --violet: #a99ccf;
+  --sun: #e3b75c;
+  --neutral: #b9b3a7;
 
   /* Fondo y superficies */
-  --bg: #f3f4fa;
-  --surface: rgba(255, 255, 255, 0.82);
-  --surface-solid: #ffffff;
-  --inset: rgba(86, 98, 150, 0.075);
-  --edge: rgba(255, 255, 255, 0.95);
-  --line: rgba(76, 86, 130, 0.13);
-  --glass: rgba(255, 255, 255, 0.86);
+  --bg: #f5f1e8;
+  --surface: #fcfaf5;
+  --surface-solid: #fffdf9;
+  --inset: #f0ebdf;
+  --edge: #e6dfd1;
+  --line: #e9e3d6;
+  --grain: 0.05;
 
   /* Texto */
-  --ink: #232743;
-  --muted: #656b88;
+  --ink: #2a2826;
+  --muted: #6e685e;
 
-  /* Colores legibles como texto o icono sobre la superficie */
-  --blue-ink: #4166d6;
-  --violet-ink: #7552c4;
-  --coral-ink: #bf4c3c;
-  --mint-ink: #1f7d63;
-  --sun-ink: #8f6410;
+  /* Acentos legibles como texto o icono */
+  --coral-ink: #ad4630;
+  --mint-ink: #2f7257;
+  --violet-ink: #685a96;
+  --sun-ink: #82600f;
 
-  /* Fondos teñidos suaves */
-  --blue-soft: rgba(113, 149, 245, 0.16);
-  --violet-soft: rgba(169, 138, 232, 0.17);
-  --coral-soft: rgba(243, 148, 134, 0.19);
-  --mint-soft: rgba(112, 201, 174, 0.2);
-  --sun-soft: rgba(243, 196, 107, 0.26);
+  /* Fondos teñidos, opacos y muy suaves */
+  --coral-soft: #f7e4dc;
+  --mint-soft: #e3efe6;
+  --violet-soft: #eae6f1;
+  --sun-soft: #f6ebcd;
 
-  /* Degradados de acción */
-  --grad-action: linear-gradient(135deg, #5b81ee 0%, #8a6fdc 100%);
-  --grad-done: linear-gradient(135deg, #5cc3a4 0%, #45ab96 100%);
-  --grad-reward: linear-gradient(135deg, #f7d183 0%, #eeb04f 100%);
-  --grad-progress: linear-gradient(90deg, #7195f5 0%, #a98ae8 100%);
+  /* Botón principal y «hecho» */
+  --action: #bf5139;
+  --on-action: #fffaf5;
+  --done: #5fa586;
+  --on-done: #ffffff;
+  /* Selección: carbón, sin color */
+  --select: #2a2826;
+  --select-soft: #efe8da;
 
   /* Elevación: 1 = fila, 2 = tarjeta, 3 = flotante */
-  --e1: 0 1px 2px rgba(46, 54, 104, 0.06);
-  --e2: 0 1px 2px rgba(46, 54, 104, 0.05), 0 10px 28px -10px rgba(46, 54, 104, 0.18);
-  --e3: 0 2px 6px rgba(46, 54, 104, 0.1), 0 18px 40px -12px rgba(46, 54, 104, 0.34);
-  --scrim: rgba(35, 39, 67, 0.42);
+  --e1: none;
+  --e2: 0 1px 2px rgba(64, 52, 32, 0.035), 0 6px 18px -12px rgba(64, 52, 32, 0.12);
+  --e3: 0 1px 3px rgba(64, 52, 32, 0.07), 0 14px 34px -16px rgba(64, 52, 32, 0.28);
+  --scrim: rgba(38, 34, 28, 0.42);
 
-  --aura-1: rgba(113, 149, 245, 0.3);
-  --aura-2: rgba(169, 138, 232, 0.24);
-  --aura-3: rgba(112, 201, 174, 0.22);
-  --aura-4: rgba(243, 148, 134, 0.17);
-
-  --radius: 22px;
-  --radius-m: 16px;
-  --radius-s: 12px;
-  --tabbar: 64px;
-  --tab-gap: 10px;
-  --bottom: calc(var(--tabbar) + var(--tab-gap) + max(env(safe-area-inset-bottom) - 12px, 0px));
-  --spring: cubic-bezier(0.34, 1.5, 0.5, 1);
+  --radius: 16px;
+  --radius-m: 12px;
+  --radius-s: 10px;
+  --tabbar: 62px;
+  --bottom: calc(var(--tabbar) + env(safe-area-inset-bottom));
+  --spring: cubic-bezier(0.3, 1.2, 0.5, 1);
   --ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 
+  --serif: 'Newsreader', 'New York', Georgia, serif;
   font-family: 'Jakarta', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-optical-sizing: auto;
   color: var(--ink);
   background: var(--bg);
   -webkit-tap-highlight-color: transparent;
@@ -80,36 +85,35 @@
 /* App.tsx resuelve «automático» y pone siempre claro u oscuro. */
 [data-theme='oscuro'] {
   color-scheme: dark;
-  --bg: #14172a;
-  --surface: rgba(38, 43, 72, 0.78);
-  --surface-solid: #242946;
-  --inset: rgba(160, 175, 240, 0.09);
-  --edge: rgba(190, 202, 255, 0.11);
-  --line: rgba(180, 192, 245, 0.14);
-  --glass: rgba(34, 39, 66, 0.88);
+  --bg: #1b1a19;
+  --surface: #242321;
+  --surface-solid: #2a2826;
+  --inset: #302e2b;
+  --edge: #353230;
+  --line: #373431;
+  --grain: 0.045;
 
-  --ink: #eef0fb;
-  --muted: #a4abc9;
+  --ink: #f0ebe1;
+  --muted: #aba498;
 
-  --blue-ink: #9db6ff;
-  --violet-ink: #c5aefa;
-  --coral-ink: #ffab9e;
-  --mint-ink: #86dcc2;
-  --sun-ink: #f7d28a;
+  --coral-ink: #eb9c86;
+  --mint-ink: #97cfb5;
+  --violet-ink: #c3b7e2;
+  --sun-ink: #e8c579;
 
-  --blue-soft: rgba(113, 149, 245, 0.2);
-  --violet-soft: rgba(169, 138, 232, 0.2);
-  --coral-soft: rgba(243, 148, 134, 0.18);
-  --mint-soft: rgba(112, 201, 174, 0.17);
-  --sun-soft: rgba(243, 196, 107, 0.17);
+  --coral-soft: #41302a;
+  --mint-soft: #2a3a32;
+  --violet-soft: #35313f;
+  --sun-soft: #3d3524;
 
-  --e1: 0 1px 2px rgba(0, 0, 0, 0.2);
-  --e2: 0 1px 2px rgba(0, 0, 0, 0.2), 0 12px 30px -12px rgba(0, 0, 0, 0.6);
-  --e3: 0 2px 6px rgba(0, 0, 0, 0.3), 0 20px 44px -12px rgba(0, 0, 0, 0.75);
-  --scrim: rgba(8, 10, 22, 0.62);
+  --action: #cf6a50;
+  --on-action: #1b1210;
+  --done: #7fbfa3;
+  --on-done: #17241d;
+  --select: #f0ebe1;
+  --select-soft: #38352f;
 
-  --aura-1: rgba(93, 125, 230, 0.28);
-  --aura-2: rgba(146, 110, 220, 0.22);
-  --aura-3: rgba(80, 170, 145, 0.14);
-  --aura-4: rgba(220, 120, 105, 0.12);
+  --e2: 0 1px 2px rgba(0, 0, 0, 0.18), 0 8px 20px -14px rgba(0, 0, 0, 0.5);
+  --e3: 0 2px 6px rgba(0, 0, 0, 0.28), 0 16px 36px -16px rgba(0, 0, 0, 0.7);
+  --scrim: rgba(10, 9, 8, 0.62);
 }

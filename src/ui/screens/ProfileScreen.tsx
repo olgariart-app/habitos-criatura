@@ -3,13 +3,12 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { DEFAULT_REMINDER_DAYS } from '../../core/backup/reminder';
-import { CATEGORY_PALETTE, categoryColor } from '../../core/habits/categories';
 import type { Category } from '../../core/types';
 import { getDB } from '../../data/db';
-import { createCategory, deleteCategory, recolorCategory, renameCategory, useCategories, useHabits } from '../../data/habitsRepo';
+import { useCategories, useHabits } from '../../data/habitsRepo';
+import { CategoryCard, CategoryEditor, DissolveCategory, NewCategoryCard } from '../components/Categories';
 import { setSetting, type Theme } from '../../data/settingsRepo';
 import { APP_VERSION, BUILD_TIME, useAppStatus } from '../appStatus';
-import { Dialog } from '../components/Dialog';
 import { IconBell, IconData, IconPalette, IconRight, IconTags, IconUser } from '../components/Icons';
 import { SubHeader } from '../components/SubHeader';
 import { ScreenHeader } from './Placeholders';
@@ -48,7 +47,7 @@ export function ProfileScreen() {
         <MenuRow
           to="/perfil/habitos"
           icon={<IconTags />}
-          title="Configuración de hábitos"
+          title="Categorías"
           desc={`Categorías y colores${categories ? ` · ${categories.length}` : ''}`}
         />
         <MenuRow to="/perfil/notificaciones" icon={<IconBell />} title="Notificaciones" desc="Aviso de copia de seguridad" />
@@ -111,166 +110,41 @@ export function ProfileAccountScreen() {
 
 // --- B. Configuración de hábitos --------------------------------------------------
 
-function ColorPicker({ value, onPick }: { value: string; onPick: (c: string) => void }) {
-  return (
-    <div className="swatches" role="radiogroup" aria-label="Color">
-      {CATEGORY_PALETTE.map((c) => (
-        <button
-          key={c}
-          role="radio"
-          aria-checked={c === value}
-          aria-label={`Color ${c}`}
-          className={`swatch ${c === value ? 'on' : ''}`}
-          style={{ background: c }}
-          onClick={() => onPick(c)}
-        />
-      ))}
-    </div>
-  );
-}
-
-function CategoryRow({ c, count, onDelete }: { c: Category; count: number; onDelete: () => void }) {
-  const [name, setName] = useState(c.name);
-  const [open, setOpen] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  useEffect(() => setName(c.name), [c.name]);
-  return (
-    <li className="cat-item">
-      <div className="cat-row">
-        <button className="dot-btn" aria-label={`Cambiar color de ${c.name}`} aria-expanded={open} onClick={() => setOpen(!open)}>
-          <i className="dot big-dot" style={{ background: categoryColor(c.color) }} />
-        </button>
-        <input
-          value={name}
-          aria-label={`Nombre de la categoría ${c.name}`}
-          onChange={(e) => setName(e.target.value)}
-          onBlur={async () => {
-            if (name.trim() === c.name) return;
-            try {
-              await renameCategory(c.id, name);
-              setError(null);
-            } catch (e) {
-              setError((e as Error).message);
-              setName(c.name);
-            }
-          }}
-        />
-        <small className="muted cat-count">
-          {count} {count === 1 ? 'hábito' : 'hábitos'}
-        </small>
-        <button className="btn link" onClick={onDelete} aria-label={`Borrar ${c.name}`}>
-          Borrar
-        </button>
-      </div>
-      {open && (
-        <ColorPicker
-          value={categoryColor(c.color)}
-          onPick={(color) => {
-            void recolorCategory(c.id, color);
-            setOpen(false);
-          }}
-        />
-      )}
-      {error && <p className="form-error">{error}</p>}
-    </li>
-  );
-}
-
 export function ProfileHabitsScreen() {
   const categories = useCategories();
   const habits = useHabits();
-  const [newName, setNewName] = useState('');
-  const [newColor, setNewColor] = useState(CATEGORY_PALETTE[0]);
-  const [error, setError] = useState<string | null>(null);
+  const [editing, setEditing] = useState<Category | 'new' | null>(null);
   const [toDelete, setToDelete] = useState<Category | null>(null);
-  const [moveTo, setMoveTo] = useState<string>('');
   if (!categories || !habits) return null;
   // Se cuentan todos los hábitos de la categoría (también archivados o en pausa), porque se reasignan todos.
   const countOf = (id: string) => habits.filter((h) => h.categoryId === id).length;
-  const deleting = toDelete ? countOf(toDelete.id) : 0;
 
   return (
     <>
-      <SubHeader title="Configuración de hábitos" />
-      <section className="card">
-        <h2>Categorías</h2>
-        <p className="muted small">Toca el círculo para cambiar el color y el nombre para editarlo.</p>
-        <ul className="plain-list cats">
-          {categories.map((c) => (
-            <CategoryRow
-              key={c.id}
-              c={c}
-              count={countOf(c.id)}
-              onDelete={() => {
-                setMoveTo('');
-                setToDelete(c);
-              }}
-            />
-          ))}
-        </ul>
-      </section>
-
-      <section className="card">
-        <h2>Nueva categoría</h2>
-        <form
-          className="inline-new"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            try {
-              await createCategory(newName, undefined, newColor);
-              setNewName('');
-              setError(null);
-            } catch (err) {
-              setError((err as Error).message);
-            }
-          }}
-        >
-          <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Nombre" aria-label="Nombre de la nueva categoría" />
-          <button className="btn primary small-btn">Añadir</button>
-        </form>
-        <ColorPicker value={newColor} onPick={setNewColor} />
-        {error && <p className="form-error">{error}</p>}
-      </section>
-
-      {toDelete && (
-        <Dialog
-          title={`¿Borrar «${toDelete.name}»?`}
-          actions={[
-            { label: 'Cancelar', onClick: () => setToDelete(null) },
-            {
-              label: 'Borrar',
-              kind: 'danger',
-              onClick: () => {
-                void deleteCategory(toDelete.id, undefined, moveTo || null);
-                setToDelete(null);
-              },
-            },
-          ]}
-        >
-          {deleting === 0 ? (
-            <p>No tiene hábitos. Se borrará solo la categoría.</p>
-          ) : (
-            <>
-              <p className="warn">
-                Tiene {deleting} {deleting === 1 ? 'hábito' : 'hábitos'}. No se borrarán: elige a dónde pasan.
-              </p>
-              <label className="field">
-                <span>Pasar sus hábitos a</span>
-                <select value={moveTo} onChange={(e) => setMoveTo(e.target.value)} aria-label="Pasar sus hábitos a">
-                  <option value="">Sin categoría</option>
-                  {categories
-                    .filter((c) => c.id !== toDelete.id)
-                    .map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
-                    ))}
-                </select>
-              </label>
-            </>
-          )}
-        </Dialog>
+      <SubHeader title="Categorías" />
+      <p className="muted">Toca una para cambiar su nombre, icono o color, o para borrarla.</p>
+      <div className="cat-grid">
+        {categories.map((c) => {
+          const n = countOf(c.id);
+          return <CategoryCard key={c.id} category={c} detail={`${n} ${n === 1 ? 'hábito' : 'hábitos'}`} onClick={() => setEditing(c)} />;
+        })}
+        <NewCategoryCard onClick={() => setEditing('new')} />
+      </div>
+      {editing && (
+        <CategoryEditor
+          category={editing === 'new' ? undefined : editing}
+          onClose={() => setEditing(null)}
+          onDelete={
+            editing === 'new'
+              ? undefined
+              : () => {
+                  setToDelete(editing);
+                  setEditing(null);
+                }
+          }
+        />
       )}
+      {toDelete && <DissolveCategory category={toDelete} habits={habits} categories={categories} onClose={() => setToDelete(null)} />}
     </>
   );
 }

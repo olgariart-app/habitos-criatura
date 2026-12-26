@@ -9,8 +9,8 @@ import { categoryColor } from '../../core/habits/categories';
 import { describeFrequency, describeProgress } from '../../core/habits/describe';
 import { evolution, monthRange, rangeStats, weekRange } from '../../core/habits/stats';
 import { archiveHabit, deleteHabitForever, pauseHabit, restoreHabit, resumeHabit, useCategories, useHabits, useLogs } from '../../data/habitsRepo';
-import { DIFFICULTY } from '../../core/game/config/economy';
-import { bonusFor } from '../../core/game/wallet';
+import { DEFAULT_DIFFICULTY, DIFFICULTY } from '../../core/game/config/economy';
+import { creditsFor } from '../../core/rewards/completions';
 import { useDifficulty } from '../../data/game/walletRepo';
 import { APP_VERSION, useAppStatus } from '../appStatus';
 import { Dialog } from '../components/Dialog';
@@ -64,6 +64,7 @@ export function HabitDetailScreen() {
   const pastRuns = streaks.runs.filter((_r, i) => !(i === 0 && streaks.current > 0));
   const evoKind = habit.frequency.kind === 'timesPerMonth' ? 'month' : 'week';
   const evo = evolution([habit], hl, evoKind, evoKind === 'month' ? 6 : 12, today, ws);
+  const reward = creditsFor(difficulty ?? DEFAULT_DIFFICULTY, habit.frequency, streaks.current);
   const paused = openPause(habit);
   const fmtDay = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
 
@@ -165,17 +166,17 @@ export function HabitDetailScreen() {
 
       {difficulty && (
         <section className="card">
-          <h2>Recompensa</h2>
+          <h2>Créditos por cada vez</h2>
           <div className="credit-table">
             <div>
               <span>Dificultad {DIFFICULTY[difficulty].name.toLowerCase()}</span>
               <strong>
-                <IconCoin size={16} /> {DIFFICULTY[difficulty].credits}
+                {reward.base} <IconCoin size={15} />
               </strong>
             </div>
             <div>
-              <span>Bonificación por racha</span>
-              <strong>+{bonusFor(streaks.current)} %</strong>
+              <span>Extra por constancia{reward.bonus > 0 && ' (ya incluido)'}</span>
+              <strong>+{reward.bonus} %</strong>
             </div>
           </div>
         </section>

@@ -102,3 +102,17 @@ El identificador del registro es `hábito:fecha`, así es imposible duplicar reg
 - Las actividades y los paseos no dan créditos: la única fuente son los hábitos.
 - Los paseos guardan solo tiempo. Los pasos quedan vacíos hasta que haya una fuente real; no se
   estiman.
+
+## 14. Dirección editorial, categorías, recompensas y evolución (26 de diciembre de 2026)
+
+- Fondo liso marfil o carbón con un grano de papel (`ui/assets/papel.png`) al 5 %. Sin degradados,
+  transparencias ni formas decorativas. Coral = acción, menta = hecho, lavanda = secundario, amarillo =
+  créditos; la selección se marca con carbón. Títulos y cifras grandes en Newsreader; lo demás en Jakarta.
+  Las dos tipografías van dentro de la app.
+- Un solo hueco para avisos breves (`ui/snackbar.ts`). Solo «Deshacer» recibe toques. Deshacer restaura
+  la fila anterior completa, no solo la cantidad.
+- Categorías con icono (`icon`, opcional). No hace falta subir la versión de la base de datos: sin él, se
+  deduce del nombre. Los colores antiguos se muestran con su equivalente sin reescribir lo guardado.
+- «Bienestar» desaparece sola si está vacía; con hábitos se queda hasta que se decide a dónde va cada uno.
+- Economía nueva: ver `ECONOMIA.md`.
+- La vista anual y el anillo se calculan de los registros cada vez; no se guarda nada.

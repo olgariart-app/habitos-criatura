@@ -6,11 +6,11 @@
 // - Hábitos de cada día o de días concretos: cada día que tocaba y se alcanzó el objetivo.
 // - Semanales, mensuales o cada X días: cada sesión completa, hasta el objetivo del periodo.
 //   Hacer más sesiones de las previstas cuenta en las estadísticas, pero no da más créditos.
-import { DIFFICULTY, type Difficulty } from '../game/config/economy';
-import { bonusFor, withBonus, type RewardEntry } from '../game/wallet';
+import { DIFFICULTY, type Difficulty, type StreakUnit } from '../game/config/economy';
+import { bonusFor, frequencyFactor, withBonus, withinDay, type RewardEntry } from '../game/wallet';
 import { compareDays, localDay, type WeekStart } from '../habits/dates';
 import { allPeriods, isDayBased, isDayDone, isDueOn, progressOn, segmentOn } from '../habits/progress';
-import type { Habit, HabitLog, ISODate } from '../types';
+import type { Frequency, Habit, HabitLog, ISODate } from '../types';
 
 export type Completion = { key: string; habitId: string; date: ISODate };
 
@@ -86,6 +86,35 @@ export function streakCounter(h: Habit, logs: HabitLog[], today: ISODate, weekSt
   };
 }
 
+/** Veces por semana, de media, que pide una frecuencia. */
+export function timesPerWeek(f: Frequency): number {
+  switch (f.kind) {
+    case 'daily':
+      return 7;
+    case 'weekdays':
+      return f.days.length;
+    case 'daysPerWeek':
+      return f.days;
+    case 'timesPerWeek':
+      return f.times;
+    case 'timesPerMonth':
+      return (f.times * 12) / 52;
+    case 'everyNDays':
+      return 7 / f.n;
+  }
+}
+
+export function streakUnitOf(f: Frequency): StreakUnit {
+  if (f.kind === 'timesPerMonth') return 'meses';
+  return isDayBased(f) ? 'dias' : 'semanas';
+}
+
+/** Créditos de una vez: dificultad × frecuencia, más la constancia. Sin el límite del día. */
+export function creditsFor(d: Difficulty, f: Frequency, streak: number): { base: number; bonus: number } {
+  const bonus = bonusFor(streak, streakUnitOf(f));
+  return { base: withBonus(DIFFICULTY[d].credits * frequencyFactor(timesPerWeek(f)), bonus), bonus };
+}
+
 /** El registro de ese día sigue llegando al objetivo (`n`: número de vez dentro del día). */
 function stillDone(h: Habit, logs: HabitLog[], date: ISODate, n: number): boolean {
   const log = logs.find((l) => l.date === date);
@@ -131,40 +160,62 @@ export function reconcileRewards(i: ReconcileInput): ReconcileResult {
   }
   const habitById = new Map(i.habits.map((h) => [h.id, h]));
   const valid = new Set<string>();
+  // Créditos ya abonados por cada día, para el límite diario. Las recompensas de versiones
+  // anteriores (sin `base`) no gastan límite.
+  const usedOn = new Map<ISODate, number>();
+  const use = (r: RewardEntry, sign: 1 | -1) => {
+    if (r.base !== undefined) usedOn.set(r.date, (usedOn.get(r.date) ?? 0) + sign * r.credits);
+  };
+  for (const r of i.saved.values()) if (r.active) use(r, 1);
+
+  // Primero lo que se desmarca, para que deje sitio en el límite del día. Solo eso: pausar,
+  // archivar o cambiar la frecuencia después de haber cumplido no quita nada, y si el hábito se
+  // borró para siempre lo ganado se queda.
+  const validOf = new Map(i.habits.map((h) => [h.id, validCompletions(h, byHabit.get(h.id) ?? [], i.today, i.weekStartsOn, (k) => i.saved.get(k)?.active === true)]));
+  for (const list of validOf.values()) for (const c of list) valid.add(c.key);
+  for (const [key, r] of i.saved) {
+    if (!r.active || valid.has(key)) continue;
+    const h = habitById.get(r.habitId);
+    if (!h || stillDone(h, byHabit.get(h.id) ?? [], r.date, Number(key.slice(key.lastIndexOf(':') + 1)))) continue;
+    changes.set(key, { ...r, active: false });
+    use(r, -1);
+    credits -= r.credits;
+    xp -= r.xp;
+  }
 
   for (const h of i.habits) {
     const logs = byHabit.get(h.id) ?? [];
     let streakOn: ((d: ISODate) => number) | null = null;
-    for (const c of validCompletions(h, logs, i.today, i.weekStartsOn, (k) => i.saved.get(k)?.active === true)) {
-      valid.add(c.key);
+    for (const c of validOf.get(h.id)!) {
       const old = i.saved.get(c.key);
       if (old?.active) continue;
       let entry: RewardEntry;
       if (old) {
-        entry = { ...old, active: true }; // se vuelve a marcar: la misma recompensa de antes
+        // Se vuelve a marcar: la misma recompensa de antes, dentro de lo que quede del límite del día.
+        entry = { ...old, active: true, ...(old.base !== undefined && { credits: withinDay(old.base, usedOn.get(c.date) ?? 0) }) };
       } else {
-        const d = DIFFICULTY[i.difficultyOf(h.id)];
+        const d = i.difficultyOf(h.id);
         // Sin créditos por días anteriores a la economía ni a la creación del hábito.
         const paid = compareDays(c.date, i.since) >= 0 && compareDays(c.date, localDay(new Date(h.createdAt))) >= 0;
         streakOn ??= streakCounter(h, logs, i.today, i.weekStartsOn);
-        const bonus = paid ? bonusFor(streakOn(c.date)) : 0;
-        entry = { habitId: h.id, date: c.date, credits: paid ? withBonus(d.credits, bonus) : 0, xp: d.xp, bonus, active: true, at: i.now };
+        const value = paid ? creditsFor(d, segmentOn(h, c.date).frequency, streakOn(c.date)) : { base: 0, bonus: 0 };
+        entry = {
+          habitId: h.id,
+          date: c.date,
+          credits: withinDay(value.base, usedOn.get(c.date) ?? 0),
+          xp: DIFFICULTY[d].xp,
+          bonus: value.bonus,
+          active: true,
+          at: i.now,
+          base: value.base,
+        };
       }
+      use(entry, 1);
       changes.set(c.key, entry);
       credits += entry.credits;
       xp += entry.xp;
     }
   }
 
-  // Lo que se desmarca se corrige. Solo eso: pausar, archivar o cambiar la frecuencia después de
-  // haber cumplido no quita nada, y si el hábito se borró para siempre lo ganado se queda.
-  for (const [key, r] of i.saved) {
-    if (!r.active || valid.has(key)) continue;
-    const h = habitById.get(r.habitId);
-    if (!h || stillDone(h, byHabit.get(h.id) ?? [], r.date, Number(key.slice(key.lastIndexOf(':') + 1)))) continue;
-    changes.set(key, { ...r, active: false });
-    credits -= r.credits;
-    xp -= r.xp;
-  }
   return { changes, credits, xp };
 }

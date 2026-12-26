@@ -8,6 +8,8 @@ export type Category = {
   id: string;
   name: string;
   color: string;
+  /** Falta en las categorías anteriores a la 0.9: se deduce del nombre. */
+  icon?: string;
   order: number;
   createdAt: ISODateTime;
 };
