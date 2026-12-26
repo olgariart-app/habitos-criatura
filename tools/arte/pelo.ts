@@ -1,6 +1,7 @@
 // Pelo por capas: la misma malla se dibuja N veces en una sola orden, cada una un poco más
 // afuera y siguiendo la dirección del pelo; en cada capa solo quedan las puntas que llegan.
 import * as THREE from 'three';
+import { FACE_GLSL, faceUniforms, type EyeAt, type MouthAt } from './cara';
 
 let hairs: THREE.Data3DTexture | null = null;
 /** Volumen repetible con un pelo por celda: R = altura donde termina, G = tono de ese pelo. */
@@ -35,8 +36,9 @@ function hairVolume(): THREE.Data3DTexture {
 export type Coat = { base: string; cream: string; dark: string };
 export const LAYERS = 12;
 
-export function coatUniforms(c: Coat) {
+export function coatUniforms(c: Coat, eyes?: EyeAt[], mouth?: MouthAt) {
   return {
+    ...faceUniforms(eyes, mouth),
     uHair: { value: hairVolume() },
     uBase: { value: new THREE.Color(c.base) },
     uCream: { value: new THREE.Color(c.cream) },
@@ -69,8 +71,12 @@ vec3 transformed = position + grow * len * layer;`);
       .replace('#include <common>', `#include <common>
 precision highp sampler3D;
 uniform sampler3D uHair; uniform vec3 uBase, uCream, uDark;
-varying float vH; varying vec3 vRest; varying vec4 vFur;`)
+varying float vH; varying vec3 vRest; varying vec4 vFur;
+${FACE_GLSL}`)
       .replace('#include <color_fragment>', `
+float wet, glint;
+vec4 eye = drawEye(vRest, wet, glint);
+if (vH > 0.0 && eye.a > 0.5) discard; // sobre el ojo no crece pelo
 float dens = mix(26.0, 17.0, smoothstep(0.007, 0.016, vFur.x));
 vec2 hair = texture(uHair, vRest * dens, -1.0).rg;
 // Lejos, cada pelo mide menos de un píxel: se usa el tono medio para que no parpadee
@@ -86,17 +92,20 @@ if (vH > 0.0) {
 float patchy = (wide.g - 0.5) * 0.22;
 float skin = max(0.0, vFur.y - 1.0);
 vec3 c = mix(uBase, uCream, smoothstep(0.25, 0.75, min(vFur.y, 1.0) + patchy));
-c = mix(c, vec3(0.62, 0.36, 0.28), smoothstep(0.0, 1.0, skin) * 0.72);
+c = mix(c, vec3(0.8, 0.42, 0.36), smoothstep(0.0, 1.0, skin) * 0.72);
 c = mix(c, uDark, clamp(vFur.z + patchy * 0.5 * step(0.05, vFur.z) * smoothstep(0.012, 0.03, vFur.x), 0.0, 1.0));
 // Punta más clara, tono propio de cada pelo y raíz en sombra
 c *= mix(0.8, 1.12, mix(hair.g, 0.55, far));
 c = mix(c, c * 1.14 + 0.01, smoothstep(0.55, 1.0, vH) * (1.0 - vFur.z) * (1.0 - far * 0.8));
 float root = mix(1.0, mix(mix(0.7, 0.9, far), 1.0, pow(vH, 0.7)), smoothstep(0.002, 0.008, vFur.x));
-diffuseColor.rgb = c * root * mix(0.5, 1.0, vFur.w);
+diffuseColor.rgb = mix(c * root, uInk, 0.88 * drawMouth(vRest)) * mix(0.5, 1.0, vFur.w);
+if (vH == 0.0) diffuseColor.rgb = mix(diffuseColor.rgb, eye.rgb, eye.a);
 diffuseColor.a = cover;`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.28, wet);')
       // Luz que se cuela por el borde del pelo
       .replace('#include <opaque_fragment>', `float rim = pow(1.0 - saturate(dot(normalize(vViewPosition), normal)), 3.0);
 outgoingLight += diffuseColor.rgb * rim * 0.22 * vH;
+outgoingLight = mix(outgoingLight, vec3(1.0, 0.97, 0.92), glint);
 #include <opaque_fragment>`);
   };
   return m;

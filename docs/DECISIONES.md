@@ -120,7 +120,7 @@ El identificador del registro es `hábito:fecha`, así es imposible duplicar reg
 ## 15. Muestra artística de Mi mundo (26 de diciembre de 2026)
 
 - Vive en `tools/arte` y no entra en la app. Los modelos publicados no cambian hasta validar la muestra.
-- El zorro se esculpe con código (`mascota.ts` genera `mascota.glb`, con esqueleto y ojos como nodos). El pelo
+- Las mascotas se esculpen con código (`mascota.ts` con las formas de `especies.ts` genera `modelos/*.glb`). El pelo
   se dibuja por capas en una sola orden (`pelo.ts`) y los colores son ajustes, para conservar la personalización.
 - `npx vite --port 5199` y `/tools/arte/foto.html` para verla; `hacer-visor.ts` la junta en un solo HTML.
 - El material del pelo no escribe su cobertura en el alfa del lienzo: si lo hace, el pelo sale moteado de blanco.
@@ -135,3 +135,12 @@ El identificador del registro es `hábito:fecha`, así es imposible duplicar reg
 - Olga pide mascotas claramente virtuales: formas orgánicas y un poco de textura, sin realismo.
 - Segunda muestra: cabeza y ojos algo mayores, patas cortas y llenas, manchas limpias, 12 capas de textura en vez
   de 22 y colores vivos de la app. Los objetos pierden veta y grano reales y ganan formas más gruesas.
+
+## 17. Animales básicos y cara nueva (26 de diciembre de 2026)
+
+- Olga aprueba proporciones, cuerpo y textura del zorro, pero no los ojos ni la expresión. Pide empezar por
+  gato, perro y conejo, y dejar zorro, oso y dragón como animales exóticos que se adquieren más adelante.
+- Ojos, párpados y boca se dibujan en el material (`cara.ts`), sin piezas pegadas. Tres caras a elegir: Dulce,
+  Despierta y Serena. Cambiar de cara es cambiar números, no el modelo.
+- Propuesta pendiente de validar: Boro pasa a ser el oso, Zuri el zorro y Tiko el dragón. Quien ya los tiene los
+  conserva con su nombre, colores, vínculo y accesorios. Los identificadores guardados no cambian.

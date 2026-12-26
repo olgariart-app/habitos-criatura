@@ -1,0 +1,156 @@
+// Lo que cambia de una especie a otra. El cuerpo, las patas y la textura son comunes (`mascota.ts`).
+// Las medidas de la cabeza van en su propio espacio; `hd` las lleva al mundo.
+import type { V } from './malla';
+
+export const S = 1.5; // cabeza estilizada, sin llegar a dominar el cuerpo
+export const H: V = [0, 0.415, 0.165];
+export const hd = (x: number, y: number, z: number): V => [H[0] + x * S, H[1] + (y - 0.49) * S, H[2] + (z - 0.22) * S];
+
+export type Cap = (bone: string, a: V, b: V, ra: number, rb: number, k?: number, flat?: number) => void;
+export type EarDef = {
+  at: V; // raíz en el espacio de la cabeza (lado derecho)
+  up: V; // hacia dónde crece
+  front: V; // hacia dónde se abre
+  h: number;
+  half: (t: number) => number; // media anchura a lo largo de la oreja
+  cup: number; // hondura; negativa, la oreja se curva hacia la cabeza
+  k: number;
+  inner: boolean; // interior claro y rosado
+};
+/** Manchas: devuelve cuánto hay de tono claro y de tono oscuro en un punto. */
+export type Marks = { cream?: number; dark?: number };
+export type SpeciesArt = {
+  head(cap: Cap): void;
+  ear: EarDef;
+  /** Puntos y grosores de la cola, de la raíz a la punta. */
+  tail: [V, number][];
+  tailTip?: (cap: Cap) => void;
+  tailFur: [number, number];
+  haunch: number; // volumen del muslo
+  foot: number; // hasta dónde llega el pie de atrás
+  eye: { at: V; r: number };
+  noseY: number;
+  sock: { y: number; tone: 'cream' | 'dark' } | null;
+  /** Altura (espacio de la cabeza) por debajo de la que la cara es clara. */
+  mask: (ax: number, z: number) => number;
+  marks(where: 'cuerpo' | 'cola' | 'oreja' | 'cara', p: V, head: V, t: number): Marks;
+};
+
+export const near = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const both = (f: (s: number, n: 'I' | 'D') => void) => { f(-1, 'I'); f(1, 'D'); };
+const band = (x: number, at: number, w: number) => near(w, w * 0.45, Math.abs(x - at));
+
+const TAIL_FOX: [V, number][] = Array.from({ length: 13 }, (_, i) => {
+  const t = i / 12;
+  return [[0, 0.27 - 0.075 * Math.sin(Math.PI * Math.min(1, t * 1.25)) + 0.27 * t ** 2.1, -0.175 - 0.33 * t + 0.1 * t ** 3], 0.024 + 0.058 * Math.sin(Math.PI * Math.min(1, t * 1.02) ** 1.25) ** 0.9];
+});
+
+export const SPECIES_ART: Record<'gato' | 'perro' | 'conejo' | 'zorro', SpeciesArt> = {
+  gato: {
+    head(cap) {
+      cap('cabeza', hd(0, 0.522, 0.226), hd(0, 0.516, 0.25), 0.067 * S, 0.063 * S, 0.03, 1.17);
+      cap('cabeza', hd(0, 0.505, 0.27), hd(0, 0.5, 0.298), 0.034 * S, 0.02 * S, 0.05);
+      cap('cabeza', hd(0, 0.482, 0.27), hd(0, 0.48, 0.294), 0.024 * S, 0.0145 * S, 0.03);
+      both((s) => {
+        cap('cabeza', hd(s * 0.04, 0.499, 0.244), hd(s * 0.062, 0.489, 0.234), 0.036 * S, 0.024 * S, 0.04);
+        cap('cabeza', hd(s * 0.0125, 0.4915, 0.298), hd(s * 0.0155, 0.491, 0.3), 0.0175 * S, 0.0165 * S, 0.016);
+      });
+    },
+    ear: { at: [0.0405, 0.558, 0.232], up: [0.3, 0.95, -0.03], front: [0.36, 0, 0.93], h: 0.118, half: (t) => (0.032 + 0.018 * near(0, 0.3, t)) * (1 - t) ** 0.72 + 0.004, cup: 0.62, k: 0.022, inner: true },
+    tail: Array.from({ length: 13 }, (_, i) => {
+      const t = i / 12;
+      return [[0, 0.285 + 0.03 * Math.sin(t * Math.PI) * -1 + 0.3 * t ** 1.7, -0.175 - 0.2 * Math.sin(Math.min(1, t * 1.25) * Math.PI * 0.5) + 0.075 * near(0.72, 1, t)], 0.027 - 0.004 * t];
+    }),
+    tailFur: [0.006, 0.008],
+    haunch: 1, foot: -0.09,
+    eye: { at: [0.0345, 0.5175, 0.3], r: 0.0215 },
+    noseY: 0.5035,
+    sock: { y: 0.062, tone: 'cream' },
+    mask: (ax) => 0.5 - 0.35 * Math.max(0, ax - 0.022) + 0.5 * Math.max(0, 0.012 - ax),
+    marks(where, p, l, t) {
+      if (where === 'cola') return { dark: Math.max(band((t * 5.2) % 1, 0.5, 0.3) * near(0.12, 0.2, t), near(0.9, 0.93, t)) };
+      if (where === 'cuerpo') return { dark: band(((p[2] + 0.19 + 0.02 * Math.sin(p[1] * 20)) * 14.5) % 1, 0.5, 0.26) * near(0.245, 0.285, p[1]) * near(0.03, -0.01, p[2]) };
+      if (where === 'cara') {
+        const ax = Math.abs(l[0]);
+        const w = 0.0042 * near(0.545, 0.562, l[1]) + 0.0012;
+        const up = near(0.538, 0.545, l[1]) * near(0.2, 0.225, l[2]);
+        return { dark: Math.max(near(w, w * 0.4, ax), near(w, w * 0.4, Math.abs(ax - 0.0165 - 0.1 * (l[1] - 0.55)))) * up };
+      }
+      return {};
+    },
+  },
+  perro: {
+    head(cap) {
+      cap('cabeza', hd(0, 0.524, 0.224), hd(0, 0.517, 0.25), 0.066 * S, 0.061 * S, 0.03, 1.1);
+      cap('cabeza', hd(0, 0.5, 0.275), hd(0, 0.4965, 0.324), 0.0365 * S, 0.0265 * S, 0.045, 1.08);
+      cap('cabeza', hd(0, 0.478, 0.275), hd(0, 0.4765, 0.316), 0.024 * S, 0.0165 * S, 0.03);
+      both((s, n) => {
+        cap('cabeza', hd(s * 0.038, 0.499, 0.244), hd(s * 0.05, 0.49, 0.236), 0.036 * S, 0.028 * S, 0.04);
+        cap('cabeza', hd(s * 0.0125, 0.488, 0.318), hd(s * 0.015, 0.485, 0.323), 0.0195 * S, 0.0185 * S, 0.018);
+        cap(`oreja${n}`, hd(s * 0.042, 0.568, 0.23), hd(s * 0.062, 0.567, 0.234), 0.018 * S, 0.014 * S, 0.03);
+      });
+    },
+    ear: { at: [0.056, 0.575, 0.233], up: [0.4, -0.91, 0.1], front: [0.88, 0.4, 0.26], h: 0.152, half: (t) => 0.026 * (1 - t) ** 0.5 + 0.036 * Math.sin(Math.PI * t ** 0.85) ** 0.8, cup: -0.35, k: 0.014, inner: false },
+    tail: Array.from({ length: 11 }, (_, i) => {
+      const t = i / 10;
+      return [[0, 0.285 + 0.2 * t ** 1.25, -0.175 - 0.125 * Math.sin(t * Math.PI * 0.62)], 0.031 - 0.012 * t + 0.008 * Math.sin(t * Math.PI)];
+    }),
+    tailFur: [0.007, 0.012],
+    haunch: 1, foot: -0.09,
+    eye: { at: [0.0335, 0.5215, 0.3], r: 0.0195 },
+    noseY: 0.508,
+    sock: { y: 0.085, tone: 'cream' },
+    mask: (ax, z) => 0.5 + 0.09 * near(0.0125, 0.004, ax) * near(0.23, 0.27, z) - 0.3 * Math.max(0, ax - 0.03),
+    marks(where, p, l, t) {
+      if (where === 'oreja') return { dark: near(0.02, 0.12, t) };
+      if (where === 'cola') return { cream: near(0.72, 0.78, t) };
+      if (where === 'cuerpo') return { dark: near(0.085, 0.072, Math.hypot(p[0] * 0.8 - 0.02, p[1] - 0.36, p[2] + 0.09)) };
+      if (where === 'cara') return { dark: near(0.036, 0.031, Math.hypot(l[0] - 0.042, (l[1] - 0.528) * 0.9, (l[2] - 0.285) * 0.7)) };
+      return {};
+    },
+  },
+  conejo: {
+    head(cap) {
+      cap('cabeza', hd(0, 0.523, 0.224), hd(0, 0.512, 0.258), 0.063 * S, 0.057 * S, 0.03, 1.06);
+      cap('cabeza', hd(0, 0.503, 0.275), hd(0, 0.498, 0.303), 0.038 * S, 0.0235 * S, 0.05);
+      cap('cabeza', hd(0, 0.48, 0.27), hd(0, 0.479, 0.298), 0.024 * S, 0.015 * S, 0.03);
+      both((s) => {
+        cap('cabeza', hd(s * 0.034, 0.493, 0.25), hd(s * 0.047, 0.486, 0.244), 0.038 * S, 0.031 * S, 0.04);
+        cap('cabeza', hd(s * 0.0115, 0.4905, 0.304), hd(s * 0.014, 0.489, 0.306), 0.0175 * S, 0.0165 * S, 0.016);
+      });
+    },
+    ear: { at: [0.025, 0.572, 0.222], up: [0.2, 0.97, -0.13], front: [0.4, 0.05, 0.91], h: 0.255, half: (t) => 0.017 * (1 - t) ** 0.5 + 0.024 * Math.sin(Math.PI * t ** 0.8) ** 0.75, cup: 0.8, k: 0.02, inner: true },
+    tail: [[[0, 0.275, -0.19], 0.04], [[0, 0.287, -0.206], 0.047], [[0, 0.297, -0.219], 0.046], [[0, 0.306, -0.226], 0.04]],
+    tailFur: [0.016, 0.019],
+    haunch: 1.14, foot: -0.058,
+    eye: { at: [0.0365, 0.5195, 0.29], r: 0.021 },
+    noseY: 0.504,
+    sock: { y: 0.05, tone: 'cream' },
+    mask: (ax) => 0.4985 - 0.35 * Math.max(0, ax - 0.02) + 0.3 * Math.max(0, 0.01 - ax),
+    marks: (where) => (where === 'cola' ? { cream: 1 } : {}),
+  },
+  // Para más adelante, como animal exótico
+  zorro: {
+    head(cap) {
+      cap('cabeza', hd(0, 0.522, 0.228), hd(0, 0.514, 0.252), 0.066 * S, 0.062 * S, 0.03, 1.14);
+      cap('cabeza', hd(0, 0.5, 0.28), hd(0, 0.4925, 0.335), 0.036 * S, 0.0185 * S, 0.05, 1.05);
+      both((s) => {
+        cap('cabeza', hd(s * 0.044, 0.5, 0.252), hd(s * 0.08, 0.481, 0.23), 0.032 * S, 0.012 * S, 0.03);
+        cap('cabeza', hd(s * 0.01, 0.4865, 0.322), hd(s * 0.011, 0.4865, 0.332), 0.0155 * S, 0.0145 * S, 0.014);
+      });
+    },
+    ear: { at: [0.043, 0.552, 0.232], up: [0.41, 0.91, 0.02], front: [0.4, -0.1, 0.91], h: 0.172, half: (t) => 0.03 * (1 - t) ** 0.5 + 0.045 * Math.sin(Math.PI * t ** 0.72) ** 0.8, cup: 0.86, k: 0.018, inner: true },
+    tail: TAIL_FOX,
+    tailTip(cap) {
+      const [tx, ty, tz] = TAIL_FOX[10][0];
+      for (const [dx, dy, dz] of [[0, 0.115, -0.005], [0.03, 0.088, -0.022], [-0.03, 0.088, -0.022], [0, 0.085, 0.03]]) cap('cola3', [tx + dx * 0.4, ty + 0.01, tz + dz * 0.5], [tx + dx, ty + dy, tz + dz], 0.04, 0.004, 0.018);
+    },
+    tailFur: [0.008, 0.017],
+    haunch: 1, foot: -0.09,
+    eye: { at: [0.0355, 0.5165, 0.3], r: 0.02 },
+    noseY: 0.5005,
+    sock: { y: 0.098, tone: 'dark' },
+    mask: (ax) => 0.499 + 0.22 * Math.max(0, ax - 0.03),
+    marks: (where, _p, _l, t) => (where === 'cola' ? { cream: near(0.62, 0.68, t) } : where === 'oreja' ? { dark: near(0.8, 0.86, t) } : {}),
+  },
+};

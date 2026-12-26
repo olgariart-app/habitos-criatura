@@ -16,7 +16,7 @@ Estados: Pendiente · En desarrollo · Implementada · Probada (tests automátic
 | Economía nueva, con límite diario y resultado semanal y mensual | Probada | `ECONOMIA.md`. El saldo anterior se conserva |
 | Vista anual en Evolución | Probada | Compara con el año anterior si hay datos |
 | Anillo de categorías | Probada | En semana, mes y año |
-| Mascotas y objetos con el estilo nuevo | En desarrollo | Segunda muestra en `tools/arte`: zorro virtual de formas suaves con textura corta, objetos y habitación, fuera de la app. Pendiente de que Olga la valide |
+| Mascotas y objetos con el estilo nuevo | En desarrollo | Cuerpo y textura aprobados. Muestra en `tools/arte` con gato, perro y conejo y tres opciones de cara, fuera de la app. Pendiente de que Olga elija la cara y valide cómo se consiguen los exóticos |
 
 ## App independiente (22 de diciembre, versión 0.1.0)
 
