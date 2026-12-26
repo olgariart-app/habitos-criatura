@@ -1,35 +1,27 @@
-// El fénec montado: malla con pelo, ojos, nariz y bigotes, y un reposo con vida.
+// La mascota montada: malla con textura de terciopelo, ojos, nariz y collar, y un reposo con vida.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { surface, type V } from './malla';
 import { collar } from './objetos';
 import { LAYERS, coatMaterial, coatUniforms, withLayers, type Coat } from './pelo';
 
-export const NATURAL: Coat = { base: '#c0946a', cream: '#ddcdb4', dark: '#33241b' };
-const S = 1.16;
-const hd = (x: number, y: number, z: number): V => [x * S, 0.49 + (y - 0.49) * S, 0.22 + (z - 0.22) * S];
+export const NATURAL: Coat = { base: '#e08a66', cream: '#f6e6d2', dark: '#4a3140' };
 
+/** Iris dibujado, no fotográfico: tono cálido que se aclara abajo, pupila amplia y dos brillos. */
 function irisTexture(): THREE.CanvasTexture {
   const c = document.createElement('canvas');
   c.width = c.height = 512;
   const x = c.getContext('2d')!;
-  const [cx, cy, R] = [256, 256, 205];
-  x.fillStyle = '#20140d';
+  const disc = (cx: number, cy: number, r: number, fill: string | CanvasGradient) => { x.fillStyle = fill; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); };
+  x.fillStyle = '#2a1a22';
   x.fillRect(0, 0, 512, 512);
-  let g = x.createRadialGradient(cx, cy, 60, cx, cy, R);
-  g.addColorStop(0, '#4a2a10'); g.addColorStop(0.45, '#74451b'); g.addColorStop(0.82, '#4f2d12'); g.addColorStop(1, '#1d110a');
-  x.fillStyle = g;
-  x.beginPath(); x.arc(cx, cy, R, 0, 7); x.fill();
-  let s = 5; const Q = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 420; i++) {
-    const a = Q() * 7, r0 = 92 + Q() * 25, r1 = 130 + Q() * 65;
-    x.strokeStyle = Q() > 0.5 ? `rgba(196,132,66,${0.08 + Q() * 0.2})` : `rgba(40,20,8,${0.08 + Q() * 0.22})`;
-    x.lineWidth = 0.8 + Q() * 2;
-    x.beginPath(); x.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); x.lineTo(cx + Math.cos(a + 0.05) * r1, cy + Math.sin(a + 0.05) * r1); x.stroke();
-  }
-  g = x.createRadialGradient(cx, cy, 92, cx, cy, 118);
-  g.addColorStop(0, '#080504'); g.addColorStop(0.7, 'rgba(8,5,4,.9)'); g.addColorStop(1, 'rgba(8,5,4,0)');
-  x.fillStyle = g; x.beginPath(); x.arc(cx, cy, 120, 0, 7); x.fill();
+  const g = x.createLinearGradient(0, 80, 0, 450);
+  g.addColorStop(0, '#3c2028'); g.addColorStop(0.55, '#7d4630'); g.addColorStop(1, '#d9925a');
+  disc(256, 256, 196, g);
+  disc(256, 250, 118, '#1a1016');
+  disc(206, 192, 38, '#fffaf2');
+  x.globalAlpha = 0.55;
+  disc(312, 322, 17, '#fffaf2');
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;
@@ -82,8 +74,8 @@ export async function fox(glb: ArrayBuffer, layers = LAYERS): Promise<Fox> {
   // Ojos: globo con iris pintado y una córnea brillante; párpados que cierran sobre él
   const iris = irisTexture();
   const lids: THREE.Object3D[] = [];
-  const lidColor = new THREE.MeshStandardMaterial({ color: '#2e1f17', roughness: 0.6, side: THREE.DoubleSide });
-  const lidSkin = new THREE.MeshStandardMaterial({ color: '#7a583c', roughness: 0.85, side: THREE.DoubleSide });
+  const lidColor = new THREE.MeshStandardMaterial({ color: '#4a3140', roughness: 0.6, side: THREE.DoubleSide });
+  const lidSkin = new THREE.MeshStandardMaterial({ color: '#d58260', roughness: 0.85, side: THREE.DoubleSide });
   const eyes: THREE.Object3D[] = [];
   for (const s of [-1, 1]) {
     const node = bone(s < 0 ? 'ojoI' : 'ojoD');
@@ -92,55 +84,42 @@ export async function fox(glb: ArrayBuffer, layers = LAYERS): Promise<Fox> {
     const g = new THREE.SphereGeometry(r, 40, 28);
     const p = g.attributes.position, uv = g.attributes.uv;
     for (let i = 0; i < p.count; i++) uv.setXY(i, 0.5 + (p.getX(i) / r) * 0.52, 0.5 + (p.getY(i) / r) * 0.52);
-    const ball = new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({ map: iris, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 0.9 }));
+    const ball = new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({ map: iris, roughness: 0.4, clearcoat: 0.6, clearcoatRoughness: 0.12, envMapIntensity: 0.5 }));
     eye.add(ball);
-    eye.rotation.y = -s * 0.38; // la mirada, algo más al frente que la cuenca
+    eye.rotation.y = -s * 0.34; // la mirada, algo más al frente que la cuenca
     const socket = new THREE.Group();
     socket.add(eye);
-    for (const up of [1, -1]) {
-      // Media esfera que en reposo queda recogida arriba (o abajo) y gira para cerrar
-      const lid = new THREE.Mesh(new THREE.SphereGeometry(r * 1.05, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), up > 0 ? lidSkin : lidColor);
+    {
+      // Media esfera que en reposo queda recogida arriba y gira para cerrar
+      const lid = new THREE.Mesh(new THREE.SphereGeometry(r * 1.13, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), lidSkin);
       const hinge = new THREE.Group();
-      hinge.rotation.z = s * 0.2;
-      if (up < 0) lid.rotation.x = Math.PI;
+      hinge.rotation.z = -s * 0.14; // algo más alto por dentro: gesto amable
       const pivot = new THREE.Group();
-      pivot.userData = { up };
       pivot.add(lid);
       hinge.add(pivot);
       socket.add(hinge);
       lids.push(pivot);
     }
     // Borde del párpado: remata el pelo alrededor del ojo
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(r * 0.9, r * 0.11, 12, 48), lidColor);
-    rim.position.z = r * 0.5;
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(r * 0.86, r * 0.075, 12, 48), lidColor);
+    rim.position.z = r * 0.56;
     rim.rotation.z = s * 0.25;
     rim.scale.set(1.04, 0.92, 1);
     socket.add(rim);
     node.add(socket);
     eyes.push(ball);
   }
-  const nose = new THREE.Mesh(noseGeometry(), new THREE.MeshPhysicalMaterial({ color: '#1d1614', roughness: 0.42, clearcoat: 0.55, clearcoatRoughness: 0.35 }));
-  nose.scale.setScalar(1.12);
+  const nose = new THREE.Mesh(noseGeometry(), new THREE.MeshPhysicalMaterial({ color: '#3a2530', roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.35 }));
+  nose.scale.setScalar(1.35);
   nose.rotation.x = -0.12;
   nose.castShadow = true;
-  attach('cabeza', nose, hd(0, 0.4985, 0.3875));
+  bone('nariz').add(nose);
 
   // Collar
   const strap = collar();
-  strap.rotation.x = 0.62;
-  strap.scale.set(0.855, 1, 0.98);
-  attach('cuello', strap, [0, 0.418, 0.174]);
-
-  // Bigotes
-  const hair = new THREE.MeshStandardMaterial({ color: '#4a3a30', roughness: 0.6 });
-  for (const s of [-1, 1]) for (let i = 0; i < 7; i++) {
-    const a = hd(s * (0.0135 + 0.001 * (i % 3)), 0.4925 - 0.004 * (i % 3), 0.362 - 0.0055 * Math.floor(i / 2));
-    const len = 0.055 + 0.012 * ((i * 37) % 5) / 4;
-    const up = 0.2 - 0.12 * (i % 3);
-    const pts = [0, 0.35, 0.7, 1].map((t) => new THREE.Vector3(s * len * t, len * (up * t - 0.35 * t * t), -len * 0.45 * t * t));
-    const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 12, 0.0002, 4);
-    attach('cabeza', new THREE.Mesh(g, hair), a);
-  }
+  strap.rotation.x = 0.52;
+  strap.scale.set(1.19, 1.3, 1.16);
+  attach('cuello', strap, [0, 0.33, 0.107]);
 
   const update = (t: number) => {
     u.uTime.value = t;
@@ -164,13 +143,13 @@ export async function fox(glb: ArrayBuffer, layers = LAYERS): Promise<Fox> {
     bone('cola2').rotation.x = Math.sin(t * 0.8) * 0.04;
     const bl = (t + 0.6) % 4.3;
     const shut = bl < 0.16 ? Math.sin((bl / 0.16) * Math.PI) : 0;
-    for (const l of lids) l.rotation.x = l.userData.up > 0 ? -0.32 + shut * 0.64 : 0.66 - shut * 0.4;
+    for (const l of lids) l.rotation.x = -0.74 + shut * 1.5;
   };
   update(0);
   return {
     root,
     update,
-    setCoat(c) { u.uBase.value.set(c.base); u.uCream.value.set(c.cream); u.uDark.value.set(c.dark); },
+    setCoat(c) { u.uBase.value.set(c.base); u.uCream.value.set(c.cream); u.uDark.value.set(c.dark); lidSkin.color.set(c.base).multiplyScalar(0.92); },
     setLayers(n) { body.geometry = withLayers(source, n); },
     triangles: source.index!.count / 3,
   };

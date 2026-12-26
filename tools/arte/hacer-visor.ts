@@ -2,7 +2,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { build } from 'vite';
 
-const glb = readFileSync('tools/arte/zorro.glb').toString('base64');
+const glb = readFileSync('tools/arte/mascota.glb').toString('base64');
 const out = await build({
   configFile: false,
   logLevel: 'warn',

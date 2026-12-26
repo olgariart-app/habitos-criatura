@@ -120,7 +120,7 @@ El identificador del registro es `hábito:fecha`, así es imposible duplicar reg
 ## 15. Muestra artística de Mi mundo (26 de diciembre de 2026)
 
 - Vive en `tools/arte` y no entra en la app. Los modelos publicados no cambian hasta validar la muestra.
-- El zorro se esculpe con código (`zorro.ts` genera `zorro.glb`, con esqueleto y ojos como nodos). El pelo
+- El zorro se esculpe con código (`mascota.ts` genera `mascota.glb`, con esqueleto y ojos como nodos). El pelo
   se dibuja por capas en una sola orden (`pelo.ts`) y los colores son ajustes, para conservar la personalización.
 - `npx vite --port 5199` y `/tools/arte/foto.html` para verla; `hacer-visor.ts` la junta en un solo HTML.
 - El material del pelo no escribe su cobertura en el alfa del lienzo: si lo hace, el pelo sale moteado de blanco.
@@ -133,3 +133,5 @@ El identificador del registro es `hábito:fecha`, así es imposible duplicar reg
 - Los títulos de sección van fuera de las tarjetas. La barra de avance solo sale si el objetivo es mayor que 1.
 - La píldora de créditos muestra saldo y flecha; el grado sigue en Perfil y en Créditos y grados.
 - Olga pide mascotas claramente virtuales: formas orgánicas y un poco de textura, sin realismo.
+- Segunda muestra: cabeza y ojos algo mayores, patas cortas y llenas, manchas limpias, 12 capas de textura en vez
+  de 22 y colores vivos de la app. Los objetos pierden veta y grano reales y ganan formas más gruesas.

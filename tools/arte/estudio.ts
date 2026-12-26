@@ -10,7 +10,7 @@ export function stage(canvas: HTMLCanvasElement, keep = true) {
   gl.toneMapping = THREE.ACESFilmicToneMapping;
   gl.toneMappingExposure = 0.82;
   const scene = new THREE.Scene();
-  const bg = new THREE.Color('#e6ddcf');
+  const bg = new THREE.Color('#eadccb');
   scene.background = bg;
   scene.fog = new THREE.Fog(bg, 2.6, 6);
   scene.environment = new THREE.PMREMGenerator(gl).fromScene(new RoomEnvironment(), 0.03).texture;
@@ -32,7 +32,7 @@ export function stage(canvas: HTMLCanvasElement, keep = true) {
   for (const [o, x, z, turn] of things) { o.position.x = x; o.position.z = z; o.rotation.y = turn; scene.add(o); }
   things[2][0].position.y = 0.0555;
   const pot = plant();
-  pot.position.set(0.62, 0.3265, -0.62);
+  pot.position.set(0.62, 0.341, -0.62);
   scene.add(pot);
   const camera = new THREE.PerspectiveCamera(26, 1, 0.05, 20);
   return { gl, scene, camera, key };

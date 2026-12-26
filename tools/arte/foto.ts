@@ -1,7 +1,7 @@
 import { stage } from './estudio';
-import { fox } from './zorroVivo';
+import { fox } from './mascotaViva';
 const s = stage(document.getElementById('c') as HTMLCanvasElement);
-const f = await fox(await (await fetch('/tools/arte/zorro.glb')).arrayBuffer());
+const f = await fox(await (await fetch('/tools/arte/mascota.glb')).arrayBuffer());
 s.scene.add(f.root);
 const arte = {
   fox: f, ...s,

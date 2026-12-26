@@ -33,7 +33,7 @@ function hairVolume(): THREE.Data3DTexture {
 }
 
 export type Coat = { base: string; cream: string; dark: string };
-export const LAYERS = 22;
+export const LAYERS = 12;
 
 export function coatUniforms(c: Coat) {
   return {
@@ -71,7 +71,7 @@ precision highp sampler3D;
 uniform sampler3D uHair; uniform vec3 uBase, uCream, uDark;
 varying float vH; varying vec3 vRest; varying vec4 vFur;`)
       .replace('#include <color_fragment>', `
-float dens = mix(34.0, 25.0, smoothstep(0.01, 0.03, vFur.x));
+float dens = mix(26.0, 17.0, smoothstep(0.007, 0.016, vFur.x));
 vec2 hair = texture(uHair, vRest * dens, -1.0).rg;
 // Lejos, cada pelo mide menos de un píxel: se usa el tono medio para que no parpadee
 float far = smoothstep(0.45, 1.6, length(fwidth(vRest)) * dens * 16.0);
@@ -91,8 +91,8 @@ c = mix(c, uDark, clamp(vFur.z + patchy * 0.5 * step(0.05, vFur.z) * smoothstep(
 // Punta más clara, tono propio de cada pelo y raíz en sombra
 c *= mix(0.8, 1.12, mix(hair.g, 0.55, far));
 c = mix(c, c * 1.14 + 0.01, smoothstep(0.55, 1.0, vH) * (1.0 - vFur.z) * (1.0 - far * 0.8));
-float root = mix(1.0, mix(mix(0.5, 0.86, far), 1.0, pow(vH, 0.7)), smoothstep(0.002, 0.008, vFur.x));
-diffuseColor.rgb = c * root * mix(0.32, 1.0, vFur.w);
+float root = mix(1.0, mix(mix(0.7, 0.9, far), 1.0, pow(vH, 0.7)), smoothstep(0.002, 0.008, vFur.x));
+diffuseColor.rgb = c * root * mix(0.5, 1.0, vFur.w);
 diffuseColor.a = cover;`)
       // Luz que se cuela por el borde del pelo
       .replace('#include <opaque_fragment>', `float rim = pow(1.0 - saturate(dot(normalize(vViewPosition), normal)), 3.0);
