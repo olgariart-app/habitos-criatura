@@ -3,7 +3,7 @@
 // El color, las marcas y la cara se calculan aquí: cambiarlos no reconstruye el modelo.
 //
 // Atributos de cada vértice: `_comb` (hacia dónde cae el pelo), `_fur` (largo, tono claro o piel,
-// sombra de contacto) y `_mark` (cuánto le toca de manchas, rayas, antifaz y puntas).
+// sombra de contacto, cuernos y alas) y `_mark` (cuánto le toca de manchas, rayas, antifaz y puntas).
 import * as THREE from 'three';
 import type { Look, Mark } from '../../../core/game/catalog/species';
 import { FACE_GLSL, faceUniforms, type EyeAt, type MouthAt } from './face';
@@ -48,6 +48,8 @@ export function coatUniforms(eyes?: EyeAt[], mouth?: MouthAt) {
     uBase: { value: new THREE.Color() },
     uPale: { value: new THREE.Color() },
     uMarkColor: { value: new THREE.Color() },
+    /** Cuernos, cresta y membrana de las alas. */
+    uTrim: { value: new THREE.Color('#ecb263') },
     uMark: { value: new THREE.Vector4() },
     uLayers: { value: 1 },
     uTime: { value: 0 },
@@ -69,12 +71,12 @@ export function coatMaterial(u: CoatUniforms): THREE.MeshStandardMaterial {
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>
-attribute vec3 _comb; attribute vec3 _fur; attribute vec4 _mark;
+attribute vec3 _comb; attribute vec4 _fur; attribute vec4 _mark;
 uniform float uTime, uLayers; uniform vec4 uMark;
-varying float vH, vMark; varying vec3 vRest, vFur;`)
+varying float vH, vMark, vTrim; varying vec3 vRest, vFur;`)
       .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nfloat layer = float(gl_InstanceID) / max(1.0, uLayers - 1.0);\nobjectNormal = normalize(objectNormal + _comb * 0.35 * layer);')
       .replace('#include <begin_vertex>', `
-vH = layer; vRest = position; vMark = dot(_mark, uMark);
+vH = layer; vRest = position; vMark = dot(_mark, uMark); vTrim = _fur.w;
 vFur = vec3(_fur.x * 0.025, _fur.y * 2.0, _fur.z);
 float tuft = 0.8 + 0.2 * sin(position.x * 190.0 + position.y * 130.0) * sin(position.z * 170.0 - position.y * 90.0);
 float len = vFur.x * mix(1.0, tuft, step(0.01, vFur.x));
@@ -84,8 +86,8 @@ vec3 transformed = position + grow * len * layer;`);
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>
 precision highp sampler3D;
-uniform sampler3D uHair; uniform vec3 uBase, uPale, uMarkColor;
-varying float vH, vMark; varying vec3 vRest, vFur;
+uniform sampler3D uHair; uniform vec3 uBase, uPale, uMarkColor, uTrim;
+varying float vH, vMark, vTrim; varying vec3 vRest, vFur;
 ${FACE_GLSL}`)
       .replace('#include <color_fragment>', `
 float wet, glint;
@@ -110,6 +112,7 @@ float skin = max(0.0, vFur.y - 1.0);
 vec3 c = mix(uBase, uPale, smoothstep(0.25, 0.75, min(vFur.y, 1.0) + patchy));
 c = mix(c, vec3(0.8, 0.42, 0.36), smoothstep(0.0, 1.0, skin) * 0.72);
 c = mix(c, uMarkColor, smoothstep(0.1, 0.9, vMark));
+c = mix(c, uTrim, smoothstep(0.3, 0.7, vTrim));
 // Punta más clara, tono propio de cada pelo y raíz en sombra
 c *= mix(0.7, 1.16, mix(hair.g, 0.55, far * 0.8));
 c = mix(c, c * 1.14 + 0.01, smoothstep(0.55, 1.0, vH) * (1.0 - far * 0.8));

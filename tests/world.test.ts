@@ -1,7 +1,7 @@
 // Mascotas, bienestar, inventario, compras, habitación, actividades y paseos.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { itemOf, ITEMS, STARTER } from '../src/core/game/catalog/items';
-import { GRADES } from '../src/core/game/config/economy';
+import { EXOTIC, GRADES } from '../src/core/game/config/economy';
 import { WELLBEING } from '../src/core/game/config/wellbeing';
 import { clampToRoom, DEFAULT_ROOM, findFreeSpot, placementError, roomGrid, sanitizeRoom, unplaced, type Placed } from '../src/core/game/room';
 import { findPath, isWalkable } from '../src/core/game/navigation';
@@ -56,17 +56,17 @@ describe('bienestar', () => {
 
 describe('mascotas', () => {
   it('se adoptan hasta el límite del grado, y cada una guarda su nombre', async () => {
-    const a = await adoptPet('boro', '  Nube  ', undefined, db, T0);
-    await adoptPet('tiko', 'Rayo', undefined, db, later(1));
-    await expect(adoptPet('zuri', 'Luna', undefined, db)).rejects.toThrow(/plazas/);
+    const a = await adoptPet('perro', '  Nube  ', undefined, db, T0);
+    await adoptPet('gato', 'Rayo', undefined, db, later(1));
+    await expect(adoptPet('conejo', 'Luna', undefined, db)).rejects.toThrow(/plazas/);
     await earn(0, GRADES[1].xp);
-    await adoptPet('zuri', 'Luna', undefined, db, later(2));
+    await adoptPet('conejo', 'Luna', undefined, db, later(2));
     await renamePet(a, 'Bruma', db);
     expect((await readWorld(db)).pets.map((p) => p.name)).toEqual(['Bruma', 'Rayo', 'Luna']);
     await expect(renamePet(a, '   ', db)).rejects.toThrow();
   });
   it('tras meses sin abrir la app sigue ahí, con todo lo suyo', async () => {
-    const id = await adoptPet('boro', 'Nube', undefined, db, T0);
+    const id = await adoptPet('perro', 'Nube', undefined, db, T0);
     const w = await readWorld(db);
     expect(w.pets).toHaveLength(1);
     expect(moodOf(wellbeingAt(w.pets[0].fed, later(HOURS_AWAY)))).toBe('apatico');
@@ -74,7 +74,9 @@ describe('mascotas', () => {
     expect(moodOf(wellbeingAt((await readWorld(db)).pets[0].fed, later(HOURS_AWAY)))).toBe('activo');
   });
   it('adoptar un animal nuevo no toca a los que ya vivían aquí, y la copia los guarda a todos', async () => {
-    const id = await adoptPet('tiko', 'Rayo', { color: '#a68fe0', mark: 'rayas', markColor: '#f3c46b' }, db, T0);
+    // Adoptada cuando era gratis: sigue siendo la misma, sin pagar ni pedir grado
+    const id = await adoptPet('gato', 'Rayo', { color: '#a68fe0', mark: 'rayas', markColor: '#f3c46b' }, db, T0);
+    await setGameValue(db, `pet:${id}`, { ...(await readWorld(db)).pets[0], species: 'tiko' });
     await earn(200);
     await buyItem('gorra', db);
     await wearItem(id, 'cabeza', 'gorra', db);
@@ -89,8 +91,23 @@ describe('mascotas', () => {
     await importBackup(other, v.backup, '0.11.0');
     expect((await readWorld(other)).pets).toEqual(world.pets);
   });
+  it('las exóticas piden grado y créditos, y se pagan una vez', async () => {
+    await earn(450);
+    await expect(adoptPet('zuri', 'Luna', undefined, db)).rejects.toThrow(/grado/);
+    await earn(0, GRADES[1].xp);
+    const before = await readWallet(db);
+    await adoptPet('zuri', 'Luna', undefined, db);
+    expect((await readWallet(db)).credits).toBe(before.credits - EXOTIC.zuri.price);
+    // Sin saldo no se cobra ni se adopta nada; las básicas siguen siendo gratis
+    const after = await readWallet(db);
+    await expect(adoptPet('zuri', 'Sol', undefined, db)).rejects.toThrow(/créditos/);
+    expect(await readWallet(db)).toEqual(after);
+    await adoptPet('conejo', 'Nube', undefined, db);
+    expect(await readWallet(db)).toEqual(after);
+    expect((await readWorld(db)).pets).toHaveLength(2);
+  });
   it('dar de comer gasta una unidad, y sin comida no cambia nada', async () => {
-    const id = await adoptPet('boro', 'Nube', undefined, db, T0);
+    const id = await adoptPet('perro', 'Nube', undefined, db, T0);
     for (let i = 0; i < STARTER.racion; i++) await feedPet(id, 'racion', db, later(20));
     const before = await readWorld(db);
     expect(quantity(before.owned, 'racion')).toBe(0);
@@ -143,7 +160,7 @@ describe('tienda e inventario', () => {
     await expect(buyItem('ambiente-costa', db)).rejects.toThrow(/Ya lo tienes/);
   });
   it('solo se ponen accesorios que se tienen y al quitarlos siguen guardados', async () => {
-    const id = await adoptPet('zuri', 'Luna', undefined, db);
+    const id = await adoptPet('conejo', 'Luna', undefined, db);
     await expect(wearItem(id, 'cabeza', 'gorra', db)).rejects.toThrow();
     await earn(100);
     await buyItem('gorra', db);
@@ -222,7 +239,7 @@ describe('actividades y paseos', () => {
 
 describe('copia de seguridad', () => {
   it('guarda y restaura mascotas, inventario, habitación, actividades y paseos', async () => {
-    const id = await adoptPet('tiko', 'Rayo', undefined, db, T0);
+    const id = await adoptPet('gato', 'Rayo', undefined, db, T0);
     await earn(500);
     await buyItem('gorra', db, T0);
     await wearItem(id, 'cabeza', 'gorra', db);

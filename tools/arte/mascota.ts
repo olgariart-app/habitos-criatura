@@ -1,6 +1,6 @@
 // MUESTRA ARTÍSTICA (no forma parte de la app). Esculpe una mascota virtual: formas suaves y orgánicas
 // que se funden entre sí, en una malla continua con esqueleto. Las especies están en `especies.ts`.
-// Uso: npx vite-node tools/arte/mascota.ts <gato|perro|conejo|zorro> <salida.glb>
+// Uso: npx vite-node tools/arte/mascota.ts <gato|perro|conejo|zorro|oso|dragon> <salida.glb>
 import { writeFileSync } from 'node:fs';
 import { Document, NodeIO } from '@gltf-transform/core';
 import { EXTMeshoptCompression, KHRMeshQuantization } from '@gltf-transform/extensions';
@@ -37,36 +37,39 @@ for (const [s, n] of [[-1, 'I'], [1, 'D']] as const) {
     { name: `pie${n}`, parent: `cana${n}`, at: [s * 0.06, 0.032, -0.115] },
   );
 }
+if (art.wing) for (const [s, n] of [[-1, 'I'], [1, 'D']] as const) BONES.push({ name: `ala${n}`, parent: 'pecho', at: [s * art.wing.at[0], art.wing.at[1], art.wing.at[2]] });
 const boneId = (n: string) => BONES.findIndex((b) => b.name === n);
 
 // --- Volúmenes ------------------------------------------------------------------------
 /** Cápsula de `a` a `b` con radios distintos; `flat` estrecha a lo ancho. `k`: cuánto se funde. */
-type Vol = { a: V; b: V; ra: number; rb: number; k: number; bone: number; flat: number };
+type Vol = { a: V; b: V; ra: number; rb: number; k: number; bone: number; flat: number; gold: boolean };
 const vols: Vol[] = [];
-const cap = (bone: string, a: V, b: V, ra: number, rb: number, k = 0.03, flat = 1) => vols.push({ a, b, ra, rb, k, bone: boneId(bone), flat });
+const cap = (bone: string, a: V, b: V, ra: number, rb: number, k = 0.03, flat = 1, gold = false) => vols.push({ a, b, ra, rb, k, bone: boneId(bone), flat, gold });
+const B = art.bulk ?? 1, G = art.leg ?? 1;
 
-cap('pecho', [0, 0.268, 0.066], [0, 0.262, -0.02], 0.092, 0.088, 0.03, 0.95);
-cap('cadera', [0, 0.262, -0.02], [0, 0.262, -0.112], 0.088, 0.093, 0.07, 0.96);
+cap('pecho', [0, 0.268, 0.066], [0, 0.262, -0.02], 0.092 * B, 0.088 * B, 0.03, 0.95);
+cap('cadera', [0, 0.262, -0.02], [0, 0.262, -0.112], 0.088 * B, 0.093 * B, 0.07, 0.96);
 cap('pecho', [0, 0.3, 0.115], [0, 0.238, 0.142], 0.056, 0.026, 0.05); // pechera
-cap('cuello', [0, 0.31, 0.09], [0, 0.385, 0.135], 0.07, 0.064, 0.05);
+cap('cuello', [0, 0.31, 0.09], [0, 0.385, 0.135], 0.07 * B, 0.064 * B, 0.05);
 art.head(cap);
 for (const s of [-1, 1]) {
   const n = s < 0 ? 'I' : 'D';
   // Patas cortas y llenas, con manos de una sola forma y dedos insinuados
-  cap(`brazo${n}`, [s * 0.05, 0.235, 0.072], [s * 0.054, 0.15, 0.072], 0.05, 0.036, 0.04);
-  cap(`antebrazo${n}`, [s * 0.054, 0.15, 0.072], [s * 0.055, 0.05, 0.078], 0.036, 0.0275, 0.03);
-  cap(`mano${n}`, [s * 0.055, 0.029, 0.076], [s * 0.056, 0.027, 0.098], 0.031, 0.029, 0.02);
+  cap(`brazo${n}`, [s * 0.05, 0.235, 0.072], [s * 0.054, 0.15, 0.072], 0.05 * G, 0.036 * G, 0.04);
+  cap(`antebrazo${n}`, [s * 0.054, 0.15, 0.072], [s * 0.055, 0.05, 0.078], 0.036 * G, 0.0275 * G, 0.03);
+  cap(`mano${n}`, [s * 0.055, 0.029, 0.076], [s * 0.056, 0.027, 0.098], 0.031 * G, 0.029 * G, 0.02);
   cap(`muslo${n}`, [s * 0.05, 0.235, -0.112], [s * 0.064, 0.155, -0.086], 0.072 * art.haunch, 0.05 * art.haunch, 0.05);
-  cap(`pierna${n}`, [s * 0.064, 0.15, -0.086], [s * 0.06, 0.075, -0.126], 0.046, 0.029, 0.03);
-  cap(`cana${n}`, [s * 0.06, 0.075, -0.126], [s * 0.06, 0.036, -0.115], 0.029, 0.027, 0.02);
-  cap(`pie${n}`, [s * 0.06, 0.029, -0.116], [s * 0.061, 0.027, art.foot], 0.031, 0.029, 0.02);
-  for (const [x, z, bone] of [[0.056, 0.116, `mano${n}`], [0.061, art.foot + 0.018, `pie${n}`]] as const) for (const dx of [-0.017, 0, 0.017]) cap(bone, [s * x + dx, 0.021, z - (dx ? 0.004 : 0)], [s * x + dx, 0.019, z + 0.004 - (dx ? 0.004 : 0)], 0.0145, 0.0135, 0.005);
+  cap(`pierna${n}`, [s * 0.064, 0.15, -0.086], [s * 0.06, 0.075, -0.126], 0.046 * G, 0.029 * G, 0.03);
+  cap(`cana${n}`, [s * 0.06, 0.075, -0.126], [s * 0.06, 0.036, -0.115], 0.029 * G, 0.027 * G, 0.02);
+  cap(`pie${n}`, [s * 0.06, 0.029, -0.116], [s * 0.061, 0.027, art.foot], 0.031 * G, 0.029 * G, 0.02);
+  for (const [x, z, bone] of [[0.056, 0.116, `mano${n}`], [0.061, art.foot + 0.018, `pie${n}`]] as const) for (const dx of [-0.017 * G, 0, 0.017 * G]) cap(bone, [s * x + dx, 0.021, z + (G - 1) * 0.03 - (dx ? 0.004 : 0)], [s * x + dx, 0.019, z + (G - 1) * 0.03 + 0.004 - (dx ? 0.004 : 0)], 0.0145 * G, 0.0135 * G, 0.005);
 }
 TAIL.slice(0, -1).forEach(([at, r], i) => {
   const t = (i + 0.5) / (TAIL.length - 1);
   cap(`cola${t < 0.33 ? 1 : t < 0.66 ? 2 : 3}`, at, TAIL[i + 1][0], r, TAIL[i + 1][1], 0.02);
 });
 art.tailTip?.(cap);
+art.extra?.(cap);
 
 function capsule(p: V, v: Vol): number {
   const ax = v.a[0], w = v.flat;
@@ -102,15 +105,45 @@ function ear(p: V, s: number): number {
   const u = x / w;
   const zc = cup * (Math.min(u * u, 2) - 1) + 0.012 - 0.02 * t * t;
   const thick = 0.0085 + 0.006 * (1 - t) ** 3;
-  const out = Math.hypot(Math.max(0, Math.abs(x) - w), Math.max(0, y - E.h), Math.max(0, -y));
+  const out = E.round ? Math.max(0, Math.hypot(x, Math.max(0, y - E.h + E.round)) - E.round, -y) : Math.hypot(Math.max(0, Math.abs(x) - w), Math.max(0, y - E.h), Math.max(0, -y));
   return Math.hypot((z - zc) * 0.72, out) - thick;
 }
+
+/** Ala: lámina con el contorno dado, un poco curvada y con las varillas marcadas. */
+const W = art.wing;
+const WS = 1.4; // tamaño respecto al contorno
+const OUT = (W?.outline ?? []).map(([x, y]) => [x * WS, y * WS]);
+const RIBS = (W?.ribs ?? []).map(([x, y]) => [x * WS, y * WS]);
+const wUp = unit(W?.up ?? [0, 1, 0]);
+const wX = unit(cross(wUp, W?.front ?? [0, 0, 1]));
+const wZ = cross(wX, wUp);
+const segment = (x: number, y: number, [ax, ay]: number[], [bx, by]: number[]) => {
+  const h = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2)));
+  return [Math.hypot(x - ax - (bx - ax) * h, y - ay - (by - ay) * h), h];
+};
+function wing(p: V, s: number): [number, number] {
+  const q: V = [p[0] * s - W!.at[0], p[1] - W!.at[1], p[2] - W!.at[2]];
+  const x = dot3(q, wX), y = dot3(q, wUp), z = dot3(q, wZ);
+  let d = 1e9, inside = false;
+  OUT.forEach((a, i) => {
+    const b = OUT[(i + 1) % OUT.length];
+    d = Math.min(d, segment(x, y, a, b)[0]);
+    if (a[1] > y !== b[1] > y && x < ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]) + a[0]) inside = !inside;
+  });
+  const arm = segment(x, y, [0.02, -0.01], [0.012, 0.18].map((v) => v * WS))[0] - 0.017;
+  const rib = Math.min(arm, ...RIBS.map((r) => { const [e, h] = segment(x, y, [0, 0], r); return e - 0.016 * (1 - 0.55 * h); }));
+  const bend = z + 0.03 * (y / 0.2) ** 2;
+  const plate = Math.hypot(bend * 0.8, inside ? 0 : d) - 0.0078;
+  return [smin(plate, Math.hypot(bend, Math.max(0, rib + 0.0105)) - 0.0105, 0.008), arm];
+}
+const wingZone = (p: V) => !!W && p[1] > 0.28 && Math.abs(p[0]) > 0.02 && p[2] < 0.1 && p[2] > -0.36;
 const earZone = (p: V) => p[1] > 0.34 && Math.abs(p[0]) > 0.01;
 
 function solid(p: V): number {
   let d = 1e9;
   for (const v of vols) d = smin(d, capsule(p, v), v.k);
   if (earZone(p)) d = smin(d, ear(p, p[0] < 0 ? -1 : 1), E.k);
+  if (wingZone(p)) d = smin(d, wing(p, p[0] < 0 ? -1 : 1)[0], 0.02);
   return d;
 }
 
@@ -136,7 +169,7 @@ function field(p: V): number {
 
 // --- Malla ----------------------------------------------------------------------------
 const step = 0.0036;
-let { positions, indices } = surface(field, [-0.22, -0.004, -0.6], [0.22, 0.86, 0.42], step);
+let { positions, indices } = surface(field, [W ? -0.36 : -0.22, -0.004, -0.6], [W ? 0.36 : 0.22, 0.86, 0.42], step);
 await MeshoptSimplifier.ready;
 const [simple] = MeshoptSimplifier.simplify(new Uint32Array(indices), new Float32Array(positions), 3, 13500 * 3, 0.004, ['LockBorder']);
 const remap = new Map<number, number>();
@@ -161,7 +194,7 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 const normal = new Float32Array(count * 3);
 const comb = new Float32Array(count * 3); // hacia dónde cae el pelo
-const fur = new Uint8Array(count * 4); // largo (hasta 0,025) · claro (hasta 1; de ahí a 2, piel) · oclusión
+const fur = new Uint8Array(count * 4); // largo (hasta 0,025) · claro (hasta 1; de ahí a 2, piel) · oclusión · cuernos y alas
 const mark = new Uint8Array(count * 4); // manchas · rayas · antifaz · puntas
 const joints = new Uint8Array(count * 4);
 const weights = new Uint8Array(count * 4);
@@ -181,6 +214,10 @@ for (let i = 0; i < count; i++) {
   best = Math.min(best, dEar);
   vols.forEach((v, k) => (w[v.bone] = Math.max(w[v.bone], Math.exp(-(ds[k] - best) / 0.011))));
   if (earZone(p)) w[boneId(s < 0 ? 'orejaI' : 'orejaD')] = Math.exp(-(dEar - best) / 0.011);
+  const [dWing, arm] = wingZone(p) ? wing(p, s) : [1, 1];
+  const isWing = dWing < best - 0.001;
+  if (dWing < 1) w[boneId(s < 0 ? 'alaI' : 'alaD')] = Math.exp(-(dWing - Math.min(best, dWing)) / 0.011);
+  if (isWing) w.forEach((v, k) => { if (!BONES[k].name.startsWith('ala')) w[k] = v * Math.exp((dWing - best) / 0.011); });
   const top = [...w.keys()].sort((a, b) => w[b] - w[a]).slice(0, 4);
   const sum = top.reduce((t, k) => t + w[k], 0);
   top.forEach((k, j) => { joints[i * 4 + j] = k; weights[i * 4 + j] = Math.round((w[k] / sum) * 255); });
@@ -205,13 +242,13 @@ for (let i = 0; i < count; i++) {
     skin = inner * near(0.05, 0.3, t) * 0.8;
     marks = marksAt(art, 'oreja', p, L, t, s).map((m) => m * (1 - inner));
   } else if (/pecho|cadera/.test(lead)) {
-    cream = Math.max(near(0.196, 0.182, y), near(0.105, 0.13, z) * near(0.07, 0.045, ax));
+    cream = art.plain ? 0 : Math.max(near(0.196, 0.182, y), near(0.105, 0.13, z) * near(0.07, 0.045, ax));
     len = mix(0.007, 0.016, near(0.1, 0.14, z) * near(0.06, 0.03, ax));
     dir = [s * 0.12, -0.55, -0.8];
     marks = marksAt(art, 'cuerpo', p, L, 0, s).map((m) => m * (1 - cream));
   } else if (lead === 'cuello') {
     dir = [s * 0.25, -0.9, -0.4];
-    cream = near(0.2, 0.6, n[2] - n[1] * 0.4 + (0.035 - ax) * 5);
+    cream = art.plain ? 0 : near(0.2, 0.6, n[2] - n[1] * 0.4 + (0.035 - ax) * 5);
     len = 0.009;
   } else if (/brazo|mano|muslo|pierna|cana|pie/.test(lead)) {
     dir = [0, -1, -0.2];
@@ -244,8 +281,14 @@ for (let i = 0; i < count; i++) {
     len *= mix(1, 0.45, near(0.275, 0.295, L[2]) * near(0.028, 0.016, Math.abs(L[0]))); // corto junto a la boca
     for (const e of EYES) len *= mix(0.3, 1, near(e.r * 0.95, e.r * 1.7, Math.hypot(x - e.p[0], y - e.p[1], z - e.p[2])));
   }
+  // Cuernos, cresta y membrana de las alas: color propio, en el cuarto canal
+  let gold = Math.max(near(-0.002, 0.004, Math.min(...ds.filter((_, k) => !vols[k].gold)) - Math.min(1, ...ds.filter((_, k) => vols[k].gold))), isWing ? near(0.002, 0.007, arm) : 0);
+  if (isWing) { cream = 0; len = 0.004; dir = [s * 0.7, 0.7, -0.3]; marks = [0, 0, 0, 0]; }
+  if (art.wing && skin > 0) { gold = skin / 0.8; cream = skin = 0; }
+  if (gold > 0) { cream *= 1 - gold; len = mix(len, 0.0035, gold); marks = marks.map((m) => m * (1 - gold)); }
   const byte = (v: number) => Math.round(Math.max(0, Math.min(1, v)) * 255);
   fur.set([byte(len / 0.025), byte((Math.max(0, Math.min(1, cream)) + (skin > 0.01 ? 1 + skin : 0)) / 2)], i * 4);
+  fur[i * 4 + 3] = byte(gold);
   mark.set(marks.map(byte), i * 4);
   // Oclusión: cuánto sube el campo al separarse de la superficie
   let ao = 0;

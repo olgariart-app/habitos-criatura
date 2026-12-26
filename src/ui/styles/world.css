@@ -437,6 +437,16 @@
 .w-note {
   margin: 12px 0 0 !important;
 }
+.w-group {
+  margin: 0 0 5px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+section + section > .w-group {
+  margin-top: 9px;
+}
 .w-species {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -445,8 +455,8 @@
 .w-species button {
   display: grid;
   justify-items: center;
-  gap: 1px;
-  padding: 10px 4px;
+  gap: 0;
+  padding: 6px 4px 7px;
   border: 1px solid transparent;
   border-radius: 12px;
   background: var(--inset);

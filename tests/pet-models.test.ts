@@ -23,14 +23,14 @@ describe('especies', () => {
     }
   });
 
-  for (const id of ['gato', 'perro', 'conejo'])
+  for (const id of ['gato', 'perro', 'conejo', 'zorro', 'oso', 'dragon'])
     it(`${id}: esqueleto, ojos, marcas y tamaño`, async () => {
       await MeshoptDecoder.ready;
       const file = readFileSync(`src/game/models/pets/${id}.glb`);
       expect(file.length).toBeLessThan(400 * 1024);
       const doc = await new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder }).readBinary(file);
       const nodes = doc.getRoot().listNodes();
-      expect(nodes.map((n) => n.getName())).toEqual(expect.arrayContaining(BONES));
+      expect(nodes.map((n) => n.getName())).toEqual(expect.arrayContaining(id === 'dragon' ? [...BONES, 'alaI', 'alaD'] : BONES));
       expect(nodes.find((n) => n.getName() === 'cabeza')!.getExtras().eyes).toHaveLength(2);
       const prim = doc.getRoot().listMeshes()[0].listPrimitives()[0];
       expect(prim.listSemantics()).toEqual(expect.arrayContaining(['POSITION', 'NORMAL', 'JOINTS_0', 'WEIGHTS_0', '_COMB', '_FUR', '_MARK']));

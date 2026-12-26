@@ -45,27 +45,28 @@ export const SPECIES: SpeciesDef[] = [
   },
   {
     id: 'boro',
-    name: 'Boro',
+    name: 'Oso',
     trait: 'Tranquilo',
-    about: 'Redondo y pausado. Le gustan las siestas largas y las alfombras.',
+    about: 'Grande y pausado. Le gustan las siestas largas y las alfombras.',
     personality: { calma: 1.7, curiosidad: 0.8, juego: 0.6, cercania: 1.2, speed: 0.75 },
-    defaultColor: '#7f9fe8',
-    defaultMarkColor: '#f2efe6',
+    defaultColor: '#a87b5a',
+    defaultMarkColor: '#5a3d33',
   },
   {
     id: 'zuri',
-    name: 'Zuri',
+    name: 'Zorro',
     trait: 'Curioso',
-    about: 'Orejas enormes y cola espesa. Lo explora todo y vigila la ventana.',
+    about: 'Orejas atentas y cola espesa. Lo explora todo y vigila la ventana.',
     personality: { calma: 0.8, curiosidad: 1.8, juego: 0.9, cercania: 0.8, speed: 1.15 },
-    defaultColor: '#ec9a86',
-    defaultMarkColor: '#fbeee2',
+    defaultColor: '#e08a4f',
+    defaultMark: 'puntas',
+    defaultMarkColor: '#5a3d33',
   },
   {
     id: 'tiko',
-    name: 'Tiko',
+    name: 'Dragón',
     trait: 'Juguetón',
-    about: 'Cresta, cola gruesa y mucha energía. Vive pendiente de la pelota.',
+    about: 'Alas pequeñas, cresta y mucha energía. Vive pendiente de la pelota.',
     personality: { calma: 0.6, curiosidad: 0.9, juego: 1.9, cercania: 1.1, speed: 1.35 },
     defaultColor: '#6fc3a8',
     defaultMarkColor: '#f3c46b',
@@ -84,8 +85,8 @@ export const MARKS: { id: Mark; name: string }[] = [
 ];
 
 /** Colores vivos, un poco desaturados. */
-export const PET_COLORS = ['#7f9fe8', '#a68fe0', '#6fc3a8', '#ec9a86', '#eec06c', '#79bfd6', '#8f9bb3', '#e4d8c4', '#5c668c', '#b97f6b', '#9cc47a', '#d98fb0', '#e0ac68', '#cdb49c'];
-export const MARK_COLORS = ['#f2efe6', '#fbeee2', '#f3c46b', '#454c70', '#7195f5', '#a98ae8', '#70c9ae', '#f39486', '#5d6880', '#8d5638', '#8b6f5c'];
+export const PET_COLORS = ['#7f9fe8', '#a68fe0', '#6fc3a8', '#ec9a86', '#eec06c', '#79bfd6', '#8f9bb3', '#e4d8c4', '#5c668c', '#b97f6b', '#9cc47a', '#d98fb0', '#e0ac68', '#cdb49c', '#a87b5a', '#e08a4f'];
+export const MARK_COLORS = ['#f2efe6', '#fbeee2', '#f3c46b', '#454c70', '#7195f5', '#a98ae8', '#70c9ae', '#f39486', '#5d6880', '#8d5638', '#8b6f5c', '#5a3d33'];
 
 export type Look = { color: string; mark: Mark; markColor: string };
 export const defaultLook = (id: SpeciesId): Look => ({ color: speciesOf(id).defaultColor, mark: speciesOf(id).defaultMark ?? 'liso', markColor: speciesOf(id).defaultMarkColor });

@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router';
 import type { FoodItem, Item, ShopCategory } from '../../core/game/catalog/items';
 import { defaultLook, SPECIES } from '../../core/game/catalog/species';
 import { GRADES, MAX_PETS } from '../../core/game/config/economy';
-import { canAdopt, nextSlotGrade } from '../../core/game/pets';
+import { canAdopt, exoticOf, nextSlotGrade } from '../../core/game/pets';
 import { itemOf } from '../../core/game/catalog/items';
 import { findFreeSpot, type Room } from '../../core/game/room';
 import { breathAt } from '../../core/game/sessions';
@@ -256,7 +256,7 @@ export function WorldScreen() {
                   aria-label="Añadir otra mascota"
                   onClick={() => {
                     if (!canAdopt(world.pets.length, grade)) return say(`Tu grado permite ${slots} mascotas. La siguiente plaza llega en el grado ${next?.roman}, ${next?.name}.`);
-                    const free = SPECIES.find((s) => !world.pets.some((p) => p.species === s.id)) ?? SPECIES[0];
+                    const free = SPECIES.find((s) => !exoticOf(s.id) && !world.pets.some((p) => p.species === s.id)) ?? SPECIES[0];
                     setCandidate({ species: free.id, look: defaultLook(free.id) });
                     setPanel('adoptar');
                   }}
@@ -341,6 +341,8 @@ export function WorldScreen() {
         <AdoptPanel
           value={candidate}
           first={first}
+          credits={wallet?.credits ?? 0}
+          grade={grade}
           onChange={(species, color) => setCandidate((c) => ({ species, look: color ? { ...c.look, color } : species === c.species ? c.look : defaultLook(species) }))}
           onAdopt={(name) =>
             adoptPet(candidate.species, name, candidate.look).then(

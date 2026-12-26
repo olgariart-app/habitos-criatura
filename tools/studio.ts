@@ -10,7 +10,7 @@ import { ball, solid } from '../src/game/models/build';
 import { furniture } from '../src/game/models/furniture';
 import { animatePet } from '../src/game/models/petAnimator';
 import { petModel } from '../src/game/models/petModels';
-import { isSculpted, load } from '../src/game/models/pets/sculpted';
+import { load } from '../src/game/models/pets/sculpted';
 import { EXTERIORS } from '../src/game/models/textures';
 import { wear } from '../src/game/models/wearables';
 import { WorldScene } from '../src/game/scene/worldScene';
@@ -106,7 +106,7 @@ const studio = {
   items: ITEMS,
   /** Mascota suelta en una postura. */
   async pet(species: SpeciesId, o: { pose?: string; look?: object; worn?: Record<string, string>; view?: [number, number, number]; size?: number; bg?: string | null; mood?: string } = {}) {
-    if (isSculpted(species)) await load(species);
+    await load(species);
     const m = petModel(species, { ...defaultLook(species), ...o.look });
     for (const [slot, id] of Object.entries(o.worn ?? {})) wear(m, slot as 'cabeza', id);
     const a = animatePet(m, 0.6);

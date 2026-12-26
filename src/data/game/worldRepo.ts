@@ -6,7 +6,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { itemOf, type WearSlot } from '../../core/game/catalog/items';
 import { defaultLook, SPECIES, type Look, type SpeciesId } from '../../core/game/catalog/species';
 import { WELLBEING } from '../../core/game/config/wellbeing';
-import { canAdopt, cleanName, type Pet } from '../../core/game/pets';
+import { adoptState, canAdopt, cleanName, exoticOf, type Pet } from '../../core/game/pets';
 import { sanitizeRoom, type Room } from '../../core/game/room';
 import { sessionInfo, type Session, type SessionRecord } from '../../core/game/sessions';
 import { contentsOf, quantity, REFUSALS, shopState } from '../../core/game/shop';
@@ -63,10 +63,14 @@ const patchPet = (db: AppDB, id: string, change: (p: Pet) => Pet) => write(db, a
 
 // --- Mascotas ----------------------------------------------------------------------------
 
+/** Adopta y, si es exótica, descuenta sus créditos: las dos cosas o ninguna. */
 export function adoptPet(species: SpeciesId, name: string, look: Look = defaultLook(species), db = getDB(), now = new Date()): Promise<string> {
   return write(db, async () => {
     const [{ pets }, wallet] = await Promise.all([readWorld(db), readWallet(db)]);
-    if (!canAdopt(pets.length, gradeFor(wallet.xp).current.grade)) throw new Error('No quedan plazas libres en tu grado actual.');
+    const grade = gradeFor(wallet.xp).current.grade;
+    if (!canAdopt(pets.length, grade)) throw new Error('No quedan plazas libres en tu grado actual.');
+    const state = adoptState(species, wallet.credits, grade);
+    if (state !== 'disponible') throw new Error(REFUSALS[state]);
     const pet: Pet = {
       id: newId(),
       name: cleanName(name),
@@ -76,6 +80,8 @@ export function adoptPet(species: SpeciesId, name: string, look: Look = defaultL
       fed: { level: WELLBEING.initial, at: now.toISOString() },
       createdAt: now.toISOString(),
     };
+    const exotic = exoticOf(species);
+    if (exotic) await setGameValue(db, SPEND + newId(), { itemId: `mascota:${species}`, credits: exotic.price, at: now.toISOString() });
     await setGameValue(db, PET + pet.id, pet);
     await setGameValue(db, 'selected', pet.id);
     return pet.id;
