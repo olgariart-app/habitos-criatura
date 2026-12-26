@@ -1,31 +1,40 @@
-// La mascota montada: malla con textura de terciopelo, ojos, nariz y collar, y un reposo con vida.
+// La mascota montada: malla con textura de terciopelo, cara, nariz, bigotes y collar, y un reposo con vida.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { FACES, setFace, type EyeAt, type Face, type MouthAt } from './cara';
 import { surface, type V } from './malla';
+import { hd } from './especies';
 import { collar } from './objetos';
 import { LAYERS, coatMaterial, coatUniforms, withLayers, type Coat } from './pelo';
 
-export const NATURAL: Coat = { base: '#e08a66', cream: '#f6e6d2', dark: '#4a3140' };
+export type PetKind = 'gato' | 'perro' | 'conejo' | 'zorro';
+type Dress = { coat: Coat; iris: [string, string]; nose: { color: string; size: V }; mouth: MouthAt; whiskers: V | null };
+const DRESS: Record<PetKind, Dress> = {
+  gato: { coat: { base: '#8f9bb3', cream: '#f3ece2', dark: '#5d6880' }, iris: ['#4d7f5c', '#b5cf7a'], nose: { color: '#c9777a', size: [0.92, 0.78, 0.8] }, mouth: { y: 0.4925, top: 0.501, z: 0.29, w: 0.0165 }, whiskers: [0.02, 0.4905, 0.312] },
+  perro: { coat: { base: '#e0ac68', cream: '#f8ecd8', dark: '#8d5638' }, iris: ['#5b3320', '#b9763c'], nose: { color: '#35232a', size: [1.6, 1.5, 1.3] }, mouth: { y: 0.4865, top: 0.5, z: 0.305, w: 0.021 }, whiskers: null },
+  conejo: { coat: { base: '#cdb49c', cream: '#f8f0e4', dark: '#8b6f5c' }, iris: ['#5a3526', '#a86a44'], nose: { color: '#cf8a86', size: [0.8, 0.72, 0.75] }, mouth: { y: 0.4915, top: 0.501, z: 0.295, w: 0.0125 }, whiskers: [0.018, 0.49, 0.316] },
+  zorro: { coat: { base: '#e08a66', cream: '#f6e6d2', dark: '#4a3140' }, iris: ['#6e3b1e', '#d08a3e'], nose: { color: '#3a2530', size: [1.3, 1.2, 1.2] }, mouth: { y: 0.484, top: 0.496, z: 0.315, w: 0.016 }, whiskers: null },
+};
+export const coatOf = (k: PetKind) => DRESS[k].coat;
 
-/** Iris dibujado, no fotográfico: tono cálido que se aclara abajo, pupila amplia y dos brillos. */
-function irisTexture(): THREE.CanvasTexture {
-  const c = document.createElement('canvas');
-  c.width = c.height = 512;
-  const x = c.getContext('2d')!;
-  const disc = (cx: number, cy: number, r: number, fill: string | CanvasGradient) => { x.fillStyle = fill; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); };
-  x.fillStyle = '#2a1a22';
-  x.fillRect(0, 0, 512, 512);
-  const g = x.createLinearGradient(0, 80, 0, 450);
-  g.addColorStop(0, '#3c2028'); g.addColorStop(0.55, '#7d4630'); g.addColorStop(1, '#d9925a');
-  disc(256, 256, 196, g);
-  disc(256, 250, 118, '#1a1016');
-  disc(206, 192, 38, '#fffaf2');
-  x.globalAlpha = 0.55;
-  disc(312, 322, 17, '#fffaf2');
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
-  return t;
+/** Bigotes finos que se afilan hacia la punta. */
+function whiskers(at: V): THREE.Group {
+  const g = new THREE.Group();
+  const m = new THREE.MeshStandardMaterial({ color: '#fffaf0', roughness: 0.6 });
+  for (const s of [-1, 1]) for (const k of [0, 1, 2]) {
+    const lift = 0.02 - k * 0.018;
+    const from = new THREE.Vector3(...hd(s * at[0], at[1] + 0.002 - k * 0.0035, at[2] - k * 0.002)).setZ(hd(0, 0, at[2])[2] - 0.012);
+    const c = new THREE.QuadraticBezierCurve3(from, from.clone().add(new THREE.Vector3(s * 0.06, lift + 0.008, 0.008)), from.clone().add(new THREE.Vector3(s * 0.118, lift * 1.3 - 0.012, -0.018)));
+    const t = new THREE.TubeGeometry(c, 14, 0.0011, 6);
+    const p = t.attributes.position, v = new THREE.Vector3();
+    for (let i = 0; i < p.count; i++) {
+      const u = Math.floor(i / 7) / 14, o = c.getPointAt(u);
+      v.fromBufferAttribute(p, i).sub(o).multiplyScalar(1 - 0.8 * u).add(o);
+      p.setXYZ(i, v.x, v.y, v.z);
+    }
+    g.add(new THREE.Mesh(t, m));
+  }
+  return g;
 }
 
 function noseGeometry(): THREE.BufferGeometry {
@@ -47,15 +56,17 @@ function noseGeometry(): THREE.BufferGeometry {
   return g;
 }
 
-export type Fox = { root: THREE.Group; update(t: number): void; setCoat(c: Coat): void; setLayers(n: number): void; triangles: number };
+export type Pet = { root: THREE.Group; update(t: number): void; setCoat(c: Coat): void; setFace(f: Face): void; setLayers(n: number): void; triangles: number };
 
-export async function fox(glb: ArrayBuffer, layers = LAYERS): Promise<Fox> {
+export async function pet(kind: PetKind, glb: ArrayBuffer, layers = LAYERS): Promise<Pet> {
+  const dress = DRESS[kind];
   const gltf = await new GLTFLoader().parseAsync(glb, '');
   const root = new THREE.Group();
   root.add(gltf.scene);
   const body = gltf.scene.getObjectByName('cuerpo') as THREE.SkinnedMesh;
   const source = body.geometry;
-  const u = coatUniforms(NATURAL);
+  const u = coatUniforms(dress.coat, gltf.scene.getObjectByName('cabeza')!.userData.eyes as EyeAt[], dress.mouth);
+  setFace(u, FACES.Dulce, dress.iris);
   body.geometry = withLayers(source, layers);
   body.material = coatMaterial(u);
   body.frustumCulled = false;
@@ -71,54 +82,17 @@ export async function fox(glb: ArrayBuffer, layers = LAYERS): Promise<Fox> {
   root.updateMatrixWorld(true);
   const attach = (n: string, o: THREE.Object3D, at: V) => { const b = bone(n); o.position.set(...at).sub(b.getWorldPosition(new THREE.Vector3())); b.add(o); return o; };
 
-  // Ojos: globo con iris pintado y una córnea brillante; párpados que cierran sobre él
-  const iris = irisTexture();
-  const lids: THREE.Object3D[] = [];
-  const lidColor = new THREE.MeshStandardMaterial({ color: '#4a3140', roughness: 0.6, side: THREE.DoubleSide });
-  const lidSkin = new THREE.MeshStandardMaterial({ color: '#d58260', roughness: 0.85, side: THREE.DoubleSide });
-  const eyes: THREE.Object3D[] = [];
-  for (const s of [-1, 1]) {
-    const node = bone(s < 0 ? 'ojoI' : 'ojoD');
-    const r = node.userData.r as number;
-    const eye = new THREE.Group();
-    const g = new THREE.SphereGeometry(r, 40, 28);
-    const p = g.attributes.position, uv = g.attributes.uv;
-    for (let i = 0; i < p.count; i++) uv.setXY(i, 0.5 + (p.getX(i) / r) * 0.52, 0.5 + (p.getY(i) / r) * 0.52);
-    const ball = new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({ map: iris, roughness: 0.4, clearcoat: 0.6, clearcoatRoughness: 0.12, envMapIntensity: 0.5 }));
-    eye.add(ball);
-    eye.rotation.y = -s * 0.34; // la mirada, algo más al frente que la cuenca
-    const socket = new THREE.Group();
-    socket.add(eye);
-    {
-      // Media esfera que en reposo queda recogida arriba y gira para cerrar
-      const lid = new THREE.Mesh(new THREE.SphereGeometry(r * 1.13, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), lidSkin);
-      const hinge = new THREE.Group();
-      hinge.rotation.z = -s * 0.14; // algo más alto por dentro: gesto amable
-      const pivot = new THREE.Group();
-      pivot.add(lid);
-      hinge.add(pivot);
-      socket.add(hinge);
-      lids.push(pivot);
-    }
-    // Borde del párpado: remata el pelo alrededor del ojo
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(r * 0.86, r * 0.075, 12, 48), lidColor);
-    rim.position.z = r * 0.56;
-    rim.rotation.z = s * 0.25;
-    rim.scale.set(1.04, 0.92, 1);
-    socket.add(rim);
-    node.add(socket);
-    eyes.push(ball);
-  }
-  const nose = new THREE.Mesh(noseGeometry(), new THREE.MeshPhysicalMaterial({ color: '#3a2530', roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.35 }));
-  nose.scale.setScalar(1.35);
+  const nose = new THREE.Mesh(noseGeometry(), new THREE.MeshPhysicalMaterial({ color: dress.nose.color, roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.35 }));
+  nose.scale.set(...dress.nose.size);
   nose.rotation.x = -0.12;
   nose.castShadow = true;
   bone('nariz').add(nose);
+  if (dress.whiskers) attach('cabeza', whiskers(dress.whiskers), [0, 0, 0]);
 
   // Collar
   const strap = collar();
   strap.rotation.x = 0.52;
-  strap.scale.set(1.19, 1.3, 1.16);
+  strap.scale.set(1.22, 1.3, 1.25);
   attach('cuello', strap, [0, 0.33, 0.107]);
 
   const update = (t: number) => {
@@ -143,13 +117,15 @@ export async function fox(glb: ArrayBuffer, layers = LAYERS): Promise<Fox> {
     bone('cola2').rotation.x = Math.sin(t * 0.8) * 0.04;
     const bl = (t + 0.6) % 4.3;
     const shut = bl < 0.16 ? Math.sin((bl / 0.16) * Math.PI) : 0;
-    for (const l of lids) l.rotation.x = -0.74 + shut * 1.5;
+    u.uBlink.value = shut;
+    u.uGaze.value.set((b[0] - Math.sin(yaw)) * 0.18 + yaw * 0.1, -pitch * 0.4);
   };
   update(0);
   return {
     root,
     update,
-    setCoat(c) { u.uBase.value.set(c.base); u.uCream.value.set(c.cream); u.uDark.value.set(c.dark); lidSkin.color.set(c.base).multiplyScalar(0.92); },
+    setCoat(c) { u.uBase.value.set(c.base); u.uCream.value.set(c.cream); u.uDark.value.set(c.dark); },
+    setFace(f) { setFace(u, f, dress.iris); },
     setLayers(n) { body.geometry = withLayers(source, n); },
     triangles: source.index!.count / 3,
   };

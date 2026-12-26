@@ -1,10 +1,12 @@
 import { stage } from './estudio';
-import { fox } from './mascotaViva';
+import { FACES } from './cara';
+import { pet, type PetKind } from './mascotaViva';
 const s = stage(document.getElementById('c') as HTMLCanvasElement);
-const f = await fox(await (await fetch('/tools/arte/mascota.glb')).arrayBuffer());
+const kind = (new URLSearchParams(location.search).get('m') ?? 'gato') as PetKind;
+const f = await pet(kind, await (await fetch(`/tools/arte/modelos/${kind}.glb`)).arrayBuffer());
 s.scene.add(f.root);
 const arte = {
-  fox: f, ...s,
+  pet: f, FACES, ...s,
   shot(o: { w?: number; h?: number; from: [number, number, number]; to: [number, number, number]; t?: number; fov?: number }) {
     s.gl.setPixelRatio(1);
     s.gl.setSize(o.w ?? 640, o.h ?? 640);

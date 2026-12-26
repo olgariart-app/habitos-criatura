@@ -191,7 +191,7 @@ export function plant(): THREE.Group {
 export function collar(): THREE.Group {
   const g = new THREE.Group();
   const leather = new THREE.MeshStandardMaterial({ map: canvas(1024, 64, (x, w, h, R) => { speckle('#7a4529', ['#5b301b', '#94593a'], 2600, 2)(x, w, h, R); x.strokeStyle = '#e4cfa9'; x.lineWidth = 3; x.setLineDash([13, 8]); for (const y of [9, h - 9]) { x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke(); } }), bumpMap: canvas(512, 64, speckle('#808080', ['#505050', '#b0b0b0'], 2600, 2), false), bumpScale: 0.7, roughness: 0.58, side: THREE.DoubleSide });
-  const brass = new THREE.MeshStandardMaterial({ color: '#c79a4b', metalness: 1, roughness: 0.28 });
+  const brass = new THREE.MeshStandardMaterial({ color: '#d9ab58', metalness: 0.45, roughness: 0.35 });
   const strap = lathe([[0.0735, -0.0085], [0.0762, -0.0088], [0.077, 0], [0.0762, 0.0088], [0.0735, 0.0085]], 96);
   const uv = strap.attributes.uv;
   for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 2, uv.getY(i));
@@ -199,9 +199,9 @@ export function collar(): THREE.Group {
   const loop = mesh(new THREE.TorusGeometry(0.0065, 0.0012, 10, 28), brass);
   loop.position.set(0, -0.012, 0.0785);
   const tag = mesh(new THREE.CylinderGeometry(0.0135, 0.0135, 0.0018, 40).rotateX(Math.PI / 2), brass);
-  tag.position.set(0, -0.03, 0.081);
+  tag.position.set(0, -0.027, 0.092);
   const ring = mesh(new THREE.TorusGeometry(0.0125, 0.0011, 8, 40), brass);
-  ring.position.copy(tag.position).setZ(0.082);
+  ring.position.copy(tag.position).setZ(0.093);
   g.add(loop, tag, ring);
   return g;
 }
