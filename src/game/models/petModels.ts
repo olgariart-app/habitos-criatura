@@ -1,11 +1,13 @@
-// MODELOS DE LAS MASCOTAS (provisionales, hechos con formas sencillas). Cada especie devuelve el
+// MODELOS DE LAS MASCOTAS. Boro, Zuri y Tiko están hechos con formas sencillas. Cada especie devuelve el
 // mismo esqueleto, `PetModel`; el movimiento (petAnimator.ts) y los accesorios solo conocen ese
-// esqueleto. Para poner modelos definitivos: otra función en `PET_MODELS` que lo rellene.
+// esqueleto. Las especies esculpidas (`pets/sculpted.ts`) lo rellenan con su propio esqueleto.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Look, SpeciesId } from '../../core/game/catalog/species';
 import { ball, capsule, cone, placed, ring, type Part } from './build';
-import { furMaterial, type FurMaterial } from './furMaterial';
+import { furMaterial } from './furMaterial';
+import type { Motion, PoseTable } from './petAnimator';
+import { isSculpted, sculpted } from './pets/sculpted';
 
 export type PetModel = {
   root: THREE.Group;
@@ -19,10 +21,16 @@ export type PetModel = {
   eyesOpen: THREE.Object3D;
   /** Ojos cerrados: arco hacia abajo al dormir; hacia arriba (girado) al estar contenta. */
   eyesClosed: THREE.Object3D[];
-  material: FurMaterial;
+  material: { setLook(l: Look): void };
+  /** Posturas propias; lo que no se indique es lo común. */
+  poses?: PoseTable;
+  /** Modelos con esqueleto propio: después de mover las partes de arriba, coloca el suyo. */
+  drive?(m: Motion): void;
+  /** Más o menos detalle según lo cerca que se ve. */
+  setDetail?(near: boolean): void;
   shape: { hipY: number; basePitch: number; headY: number; headZ: number; biped: boolean };
   /** Medidas para colocar accesorios (respecto a la cabeza o al cuerpo). */
-  fit: { headR: number; headTop: number; eyeX: number; eyeY: number; eyeZ: number; neckR: number; neckAt: [number, number, number]; neckTilt: number };
+  fit: { headR: number; headTop: number; eyeX: number; eyeY: number; eyeZ: number; neckR: number; neckAt: [number, number, number]; neckTilt: number; /** Fondo de los gorros. */ headZ?: number; /** Tamaño de las gafas (1 si no se indica). */ lens?: number; /** Lo que sobresale el pecho: separa lo que cuelga del cuello. */ chest?: number };
   dispose(): void;
 };
 
@@ -263,4 +271,7 @@ function tiko(look: Look): PetModel {
   };
 }
 
-export const PET_MODELS: Record<SpeciesId, (look: Look) => PetModel> = { boro, zuri, tiko };
+const SIMPLE = { boro, zuri, tiko };
+
+/** Modelo de una especie. Si el archivo de una esculpida no se ha podido cargar, usa uno sencillo. */
+export const petModel = (species: SpeciesId, look: Look): PetModel => (isSculpted(species) ? (sculpted(species, look) ?? boro(look)) : SIMPLE[species](look));

@@ -9,7 +9,8 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { ball, solid } from '../src/game/models/build';
 import { furniture } from '../src/game/models/furniture';
 import { animatePet } from '../src/game/models/petAnimator';
-import { PET_MODELS } from '../src/game/models/petModels';
+import { petModel } from '../src/game/models/petModels';
+import { isSculpted, load } from '../src/game/models/pets/sculpted';
 import { EXTERIORS } from '../src/game/models/textures';
 import { wear } from '../src/game/models/wearables';
 import { WorldScene } from '../src/game/scene/worldScene';
@@ -104,8 +105,9 @@ function bundle(ids: string[], size: number): string {
 const studio = {
   items: ITEMS,
   /** Mascota suelta en una postura. */
-  pet(species: SpeciesId, o: { pose?: string; look?: object; worn?: Record<string, string>; view?: [number, number, number]; size?: number; bg?: string | null; mood?: string } = {}) {
-    const m = PET_MODELS[species]({ ...defaultLook(species), ...o.look });
+  async pet(species: SpeciesId, o: { pose?: string; look?: object; worn?: Record<string, string>; view?: [number, number, number]; size?: number; bg?: string | null; mood?: string } = {}) {
+    if (isSculpted(species)) await load(species);
+    const m = petModel(species, { ...defaultLook(species), ...o.look });
     for (const [slot, id] of Object.entries(o.worn ?? {})) wear(m, slot as 'cabeza', id);
     const a = animatePet(m, 0.6);
     for (let i = 0; i < 60; i++) a.update({ ...pose, species, id: 'x', pose: o.pose ?? 'pie', mood: o.mood ?? 'activo' } as never, 1 / 30, i / 30, 0.5);
@@ -116,7 +118,7 @@ const studio = {
     const it = ITEMS.find((i) => i.id === id)!;
     if (it.kind === 'mueble') return still(furniture(id, it.w, it.d), size, it.flat ? [0.2, 1.1, 1] : [0.55, 0.5, 1], null, 0.98);
     if (it.kind === 'accesorio') {
-      const m = PET_MODELS.zuri(defaultLook('zuri'));
+      const m = petModel('zuri', defaultLook('zuri'));
       wear(m, it.slot, id);
       const host = it.slot === 'cuello' ? m.hips : m.head;
       const o = host.children.at(-1)!;

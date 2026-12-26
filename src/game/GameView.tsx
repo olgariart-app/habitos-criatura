@@ -49,7 +49,7 @@ function Scene(props: GameViewProps & { onSlow: () => void }) {
     covered.current += ((latest.current.covered ?? 0) - covered.current) * (1 - Math.exp(-dt * 7));
     world.rig.covered = covered.current;
     world.update(dt);
-    if (!ready.current) {
+    if (!ready.current && !world.loading) {
       ready.current = true;
       requestAnimationFrame(() => latest.current.onReady?.());
     }
@@ -64,6 +64,7 @@ function Scene(props: GameViewProps & { onSlow: () => void }) {
     if (s.time < 4) return;
     if (s.frames / s.time < 40) {
       s.done = true;
+      if (world) world.coarse = true;
       latest.current.onSlow();
     }
     s.frames = s.time = 0;

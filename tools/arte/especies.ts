@@ -17,8 +17,9 @@ export type EarDef = {
   k: number;
   inner: boolean; // interior claro y rosado
 };
-/** Manchas: devuelve cuánto hay de tono claro y de tono oscuro en un punto. */
-export type Marks = { cream?: number; dark?: number };
+type Zone = 'cuerpo' | 'cola' | 'oreja' | 'cara';
+/** Mancha redonda: centro y radio. En la cara, en su propio espacio. */
+type Spot = { zone: 'cuerpo' | 'cara'; at: V; r: number };
 export type SpeciesArt = {
   head(cap: Cap): void;
   ear: EarDef;
@@ -30,10 +31,13 @@ export type SpeciesArt = {
   foot: number; // hasta dónde llega el pie de atrás
   eye: { at: V; r: number };
   noseY: number;
-  sock: { y: number; tone: 'cream' | 'dark' } | null;
+  sock: number; // altura de los calcetines claros; 0, sin ellos
   /** Altura (espacio de la cabeza) por debajo de la que la cara es clara. */
   mask: (ax: number, z: number) => number;
-  marks(where: 'cuerpo' | 'cola' | 'oreja' | 'cara', p: V, head: V, t: number): Marks;
+  /** Desde dónde es clara la cola (1: nunca). */
+  paleTail: number;
+  /** Marca «manchas»: orejas de color (lado o las dos) y manchas sueltas. */
+  patches: { ears: -1 | 0 | 1 | 2; spots: Spot[] };
 };
 
 export const near = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -65,19 +69,10 @@ export const SPECIES_ART: Record<'gato' | 'perro' | 'conejo' | 'zorro', SpeciesA
     haunch: 1, foot: -0.09,
     eye: { at: [0.0345, 0.5175, 0.3], r: 0.0215 },
     noseY: 0.5035,
-    sock: { y: 0.062, tone: 'cream' },
+    sock: 0.062,
     mask: (ax) => 0.5 - 0.35 * Math.max(0, ax - 0.022) + 0.5 * Math.max(0, 0.012 - ax),
-    marks(where, p, l, t) {
-      if (where === 'cola') return { dark: Math.max(band((t * 5.2) % 1, 0.5, 0.3) * near(0.12, 0.2, t), near(0.9, 0.93, t)) };
-      if (where === 'cuerpo') return { dark: band(((p[2] + 0.19 + 0.02 * Math.sin(p[1] * 20)) * 14.5) % 1, 0.5, 0.26) * near(0.245, 0.285, p[1]) * near(0.03, -0.01, p[2]) };
-      if (where === 'cara') {
-        const ax = Math.abs(l[0]);
-        const w = 0.0042 * near(0.545, 0.562, l[1]) + 0.0012;
-        const up = near(0.538, 0.545, l[1]) * near(0.2, 0.225, l[2]);
-        return { dark: Math.max(near(w, w * 0.4, ax), near(w, w * 0.4, Math.abs(ax - 0.0165 - 0.1 * (l[1] - 0.55)))) * up };
-      }
-      return {};
-    },
+    paleTail: 1,
+    patches: { ears: 1, spots: [{ zone: 'cara', at: [0.05, 0.555, 0.25], r: 0.034 }, { zone: 'cara', at: [-0.06, 0.52, 0.25], r: 0.022 }, { zone: 'cuerpo', at: [-0.07, 0.31, -0.02], r: 0.055 }, { zone: 'cuerpo', at: [0.06, 0.32, -0.13], r: 0.065 }] },
   },
   perro: {
     head(cap) {
@@ -99,15 +94,10 @@ export const SPECIES_ART: Record<'gato' | 'perro' | 'conejo' | 'zorro', SpeciesA
     haunch: 1, foot: -0.09,
     eye: { at: [0.0335, 0.5215, 0.3], r: 0.0195 },
     noseY: 0.508,
-    sock: { y: 0.085, tone: 'cream' },
+    sock: 0.085,
     mask: (ax, z) => 0.5 + 0.09 * near(0.0125, 0.004, ax) * near(0.23, 0.27, z) - 0.3 * Math.max(0, ax - 0.03),
-    marks(where, p, l, t) {
-      if (where === 'oreja') return { dark: near(0.02, 0.12, t) };
-      if (where === 'cola') return { cream: near(0.72, 0.78, t) };
-      if (where === 'cuerpo') return { dark: near(0.085, 0.072, Math.hypot(p[0] * 0.8 - 0.02, p[1] - 0.36, p[2] + 0.09)) };
-      if (where === 'cara') return { dark: near(0.036, 0.031, Math.hypot(l[0] - 0.042, (l[1] - 0.528) * 0.9, (l[2] - 0.285) * 0.7)) };
-      return {};
-    },
+    paleTail: 0.74,
+    patches: { ears: 2, spots: [{ zone: 'cara', at: [0.042, 0.528, 0.285], r: 0.033 }, { zone: 'cuerpo', at: [0.02, 0.36, -0.09], r: 0.078 }] },
   },
   conejo: {
     head(cap) {
@@ -125,9 +115,10 @@ export const SPECIES_ART: Record<'gato' | 'perro' | 'conejo' | 'zorro', SpeciesA
     haunch: 1.14, foot: -0.058,
     eye: { at: [0.0365, 0.5195, 0.29], r: 0.021 },
     noseY: 0.504,
-    sock: { y: 0.05, tone: 'cream' },
+    sock: 0.05,
     mask: (ax) => 0.4985 - 0.35 * Math.max(0, ax - 0.02) + 0.3 * Math.max(0, 0.01 - ax),
-    marks: (where) => (where === 'cola' ? { cream: 1 } : {}),
+    paleTail: 0,
+    patches: { ears: 2, spots: [{ zone: 'cara', at: [0.05, 0.535, 0.26], r: 0.036 }, { zone: 'cara', at: [-0.05, 0.535, 0.26], r: 0.036 }, { zone: 'cuerpo', at: [0, 0.33, -0.12], r: 0.095 }] },
   },
   // Para más adelante, como animal exótico
   zorro: {
@@ -149,8 +140,31 @@ export const SPECIES_ART: Record<'gato' | 'perro' | 'conejo' | 'zorro', SpeciesA
     haunch: 1, foot: -0.09,
     eye: { at: [0.0355, 0.5165, 0.3], r: 0.02 },
     noseY: 0.5005,
-    sock: { y: 0.098, tone: 'dark' },
+    sock: 0,
     mask: (ax) => 0.499 + 0.22 * Math.max(0, ax - 0.03),
-    marks: (where, _p, _l, t) => (where === 'cola' ? { cream: near(0.62, 0.68, t) } : where === 'oreja' ? { dark: near(0.8, 0.86, t) } : {}),
+    paleTail: 0.64,
+    patches: { ears: 1, spots: [{ zone: 'cara', at: [0.05, 0.54, 0.25], r: 0.035 }, { zone: 'cuerpo', at: [0.03, 0.34, -0.08], r: 0.08 }] },
   },
 };
+
+/** Marcas que se pueden elegir en la app: manchas, rayas, antifaz y puntas (de 0 a 1 cada una). */
+export function marksAt(art: SpeciesArt, zone: Zone | 'pata', p: V, l: V, t: number, side: number): [number, number, number, number] {
+  const ax = Math.abs(l[0]);
+  let spots = zone === 'oreja' && (art.patches.ears === 2 || art.patches.ears === side) ? near(0.02, 0.12, t) : 0;
+  for (const s of art.patches.spots) {
+    if (zone !== s.zone && !(zone === 'pata' && s.zone === 'cuerpo')) continue;
+    const q = s.zone === 'cara' ? l : p;
+    spots = Math.max(spots, near(s.r * 1.08, s.r * 0.92, Math.hypot(q[0] - s.at[0], q[1] - s.at[1], (q[2] - s.at[2]) * 0.75)));
+  }
+  let stripes = 0;
+  if (zone === 'cola' && art.tail.length > 6) stripes = Math.max(band((t * 5.2) % 1, 0.5, 0.3) * near(0.12, 0.2, t), near(0.9, 0.93, t));
+  if (zone === 'cuerpo' || zone === 'pata') stripes = band(((p[2] + 0.19 + 0.02 * Math.sin(p[1] * 20)) * 14.5) % 1, 0.5, 0.26) * near(0.235, 0.275, p[1]) * near(0.05, 0.01, p[2]);
+  if (zone === 'cara') {
+    const w = 0.0042 * near(0.545, 0.562, l[1]) + 0.0012;
+    stripes = Math.max(near(w, w * 0.4, ax), near(w, w * 0.4, Math.abs(ax - 0.0165 - 0.1 * (l[1] - 0.55)))) * near(0.538, 0.545, l[1]) * near(0.2, 0.225, l[2]);
+  }
+  const e = art.eye;
+  const mask = zone === 'cara' ? near(1.06, 0.94, Math.hypot((ax - e.at[0]) / 0.036, (l[1] - e.at[1] - 0.12 * (ax - e.at[0])) / 0.0265)) * near(0.225, 0.24, l[2]) : 0;
+  const tips = zone === 'oreja' ? near(0.7, 0.76, t) : zone === 'cola' && art.tail.length > 6 ? near(0.7, 0.75, t) : zone === 'pata' ? near(0.098, 0.088, p[1] + 0.006 * Math.sin(p[2] * 60)) : 0;
+  return [spots, stripes, mask, tips];
+}

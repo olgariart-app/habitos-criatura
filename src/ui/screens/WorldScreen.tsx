@@ -65,7 +65,7 @@ export function WorldScreen() {
   const [sim] = useState(() => new PetSim());
   const [panel, setPanel] = useState<PanelId | null>(null);
   const [playing, setPlaying] = useState(false);
-  const [candidate, setCandidate] = useState<Candidate>({ species: 'boro', look: defaultLook('boro') });
+  const [candidate, setCandidate] = useState<Candidate>({ species: 'gato', look: defaultLook('gato') });
   const [near, setNear] = useState(false); // primer plano: caricias y comida
   const [quiet, setQuiet] = useState(false); // con un gesto en marcha los controles se apartan
   const [shopAt, setShopAt] = useState<ShopCategory>('comida');

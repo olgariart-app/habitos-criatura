@@ -3,8 +3,9 @@
 // Uso: npx vite-node tools/arte/mascota.ts <gato|perro|conejo|zorro> <salida.glb>
 import { writeFileSync } from 'node:fs';
 import { Document, NodeIO } from '@gltf-transform/core';
-import { MeshoptSimplifier } from 'meshoptimizer';
-import { H, S, SPECIES_ART, hd, near } from './especies';
+import { EXTMeshoptCompression, KHRMeshQuantization } from '@gltf-transform/extensions';
+import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
+import { H, S, SPECIES_ART, hd, marksAt, near } from './especies';
 import { surface, type V } from './malla';
 
 const [name, file] = process.argv.slice(-2) as [keyof typeof SPECIES_ART, string];
@@ -137,7 +138,7 @@ function field(p: V): number {
 const step = 0.0036;
 let { positions, indices } = surface(field, [-0.22, -0.004, -0.6], [0.22, 0.86, 0.42], step);
 await MeshoptSimplifier.ready;
-const [simple] = MeshoptSimplifier.simplify(new Uint32Array(indices), new Float32Array(positions), 3, 18000 * 3, 0.004, ['LockBorder']);
+const [simple] = MeshoptSimplifier.simplify(new Uint32Array(indices), new Float32Array(positions), 3, 13500 * 3, 0.004, ['LockBorder']);
 const remap = new Map<number, number>();
 const pos: number[] = [];
 const idx: number[] = [];
@@ -160,9 +161,10 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 const normal = new Float32Array(count * 3);
 const comb = new Float32Array(count * 3); // hacia dónde cae el pelo
-const fur = new Float32Array(count * 4); // largo · crema · oscuro · oclusión
+const fur = new Uint8Array(count * 4); // largo (hasta 0,025) · claro (hasta 1; de ahí a 2, piel) · oclusión
+const mark = new Uint8Array(count * 4); // manchas · rayas · antifaz · puntas
 const joints = new Uint8Array(count * 4);
-const weights = new Float32Array(count * 4);
+const weights = new Uint8Array(count * 4);
 for (let i = 0; i < count; i++) {
   const p: V = [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]];
   const n = grad(p);
@@ -181,17 +183,17 @@ for (let i = 0; i < count; i++) {
   if (earZone(p)) w[boneId(s < 0 ? 'orejaI' : 'orejaD')] = Math.exp(-(dEar - best) / 0.011);
   const top = [...w.keys()].sort((a, b) => w[b] - w[a]).slice(0, 4);
   const sum = top.reduce((t, k) => t + w[k], 0);
-  top.forEach((k, j) => { joints[i * 4 + j] = k; weights[i * 4 + j] = w[k] / sum; });
+  top.forEach((k, j) => { joints[i * 4 + j] = k; weights[i * 4 + j] = Math.round((w[k] / sum) * 255); });
+  weights[i * 4] += 255 - top.reduce((t, _, j) => t + weights[i * 4 + j], 0);
   const lead = BONES[top[0]].name;
 
   // Pelo: dirección, largo y color
   let dir: V = [0, -0.35, -1];
   let len = 0.007; // terciopelo; solo crece en mechones escogidos
   let cream = 0;
-  let dark = 0;
+  let marks = [0, 0, 0, 0];
   let skin = 0;
   const L: V = [x / S, (y - H[1]) / S + 0.49, (z - H[2]) / S + 0.22];
-  const paint = (m: { cream?: number; dark?: number }) => { cream = Math.max(cream, m.cream ?? 0); dark = Math.max(dark, m.dark ?? 0) * (1 - (m.cream ?? 0)); };
   if (isEar || lead.startsWith('oreja')) {
     const [ex, ey] = earLocal(p, s);
     const t = Math.max(0, Math.min(1, ey / E.h));
@@ -201,14 +203,12 @@ for (let i = 0; i < count; i++) {
     len = mix(0.005, mix(0.01, 0.003, near(0.05, 0.3, t)), inner);
     cream = inner;
     skin = inner * near(0.05, 0.3, t) * 0.8;
-    paint(art.marks('oreja', p, L, t));
-    dark *= 1 - inner;
+    marks = marksAt(art, 'oreja', p, L, t, s).map((m) => m * (1 - inner));
   } else if (/pecho|cadera/.test(lead)) {
     cream = Math.max(near(0.196, 0.182, y), near(0.105, 0.13, z) * near(0.07, 0.045, ax));
     len = mix(0.007, 0.016, near(0.1, 0.14, z) * near(0.06, 0.03, ax));
     dir = [s * 0.12, -0.55, -0.8];
-    paint(art.marks('cuerpo', p, L, 0));
-    dark *= 1 - cream;
+    marks = marksAt(art, 'cuerpo', p, L, 0, s).map((m) => m * (1 - cream));
   } else if (lead === 'cuello') {
     dir = [s * 0.25, -0.9, -0.4];
     cream = near(0.2, 0.6, n[2] - n[1] * 0.4 + (0.035 - ax) * 5);
@@ -216,12 +216,11 @@ for (let i = 0; i < count; i++) {
   } else if (/brazo|mano|muslo|pierna|cana|pie/.test(lead)) {
     dir = [0, -1, -0.2];
     len = mix(0.004, 0.007, near(0.03, 0.12, y));
-    if (/muslo/.test(lead)) paint(art.marks('cuerpo', p, L, 0));
     if (art.sock) {
-      const top = art.sock.y + 0.006 * Math.sin(Math.atan2(n[0], n[2]) * 3);
-      const on = near(top + 0.005, top - 0.005, y);
-      if (art.sock.tone === 'cream') { cream = on; dark *= 1 - on; } else dark = Math.max(dark, on);
+      const top = art.sock + 0.006 * Math.sin(Math.atan2(n[0], n[2]) * 3);
+      cream = near(top + 0.005, top - 0.005, y);
     }
+    marks = marksAt(art, 'pata', p, L, 0, s).map((m, k) => (k === 3 ? m : m * (1 - cream)));
   } else if (lead.startsWith('cola')) {
     dir = [n[0] * 0.2, mix(-0.4, 1, near(0.2, 0.3, y)), mix(-1, -0.3, near(-0.3, -0.42, z))];
     let t = 0, q = 1e9;
@@ -231,7 +230,9 @@ for (let i = 0; i < count; i++) {
     t += Math.max(-0.5, Math.min(0.5, ((y - o[1]) * (b[1] - a[1]) + (z - o[2]) * (b[2] - a[2])) / v / (v / 2)));
     t = t / (TAIL.length - 1);
     len = mix(art.tailFur[0], art.tailFur[1], near(0.1, 0.7, t));
-    paint(art.marks('cola', p, L, t + 0.02 * Math.sin(Math.atan2(n[0], n[2]) * 5)));
+    t += 0.02 * Math.sin(Math.atan2(n[0], n[2]) * 5);
+    if (art.paleTail < 1) cream = art.paleTail ? near(art.paleTail - 0.03, art.paleTail + 0.03, t) : 1;
+    marks = marksAt(art, 'cola', p, L, t, s).map((m, k) => (k === 3 ? m : m * (1 - cream)));
   } else {
     dir = [s * 0.6, -0.1 - near(0.51, 0.48, L[1]) * 0.5, -0.9];
     const cheek = near(0.045, 0.07, Math.abs(L[0])) * near(0.52, 0.5, L[1]);
@@ -239,16 +240,17 @@ for (let i = 0; i < count; i++) {
     // Máscara clara de hocico y mejillas. Ojos y boca los dibuja el material, con más definición que la malla
     const edge = art.mask(Math.abs(L[0]), L[2]);
     cream = near(edge + 0.003, edge - 0.003, L[1]);
-    paint(art.marks('cara', p, L, 0));
-    dark *= 1 - cream;
+    marks = marksAt(art, 'cara', p, L, 0, s).map((m) => m * (1 - cream));
     len *= mix(1, 0.45, near(0.275, 0.295, L[2]) * near(0.028, 0.016, Math.abs(L[0]))); // corto junto a la boca
     for (const e of EYES) len *= mix(0.3, 1, near(e.r * 0.95, e.r * 1.7, Math.hypot(x - e.p[0], y - e.p[1], z - e.p[2])));
   }
-  fur.set([len, Math.max(0, Math.min(1, cream)) + (skin > 0.01 ? 1 + skin : 0), Math.max(0, Math.min(1, dark))], i * 4);
+  const byte = (v: number) => Math.round(Math.max(0, Math.min(1, v)) * 255);
+  fur.set([byte(len / 0.025), byte((Math.max(0, Math.min(1, cream)) + (skin > 0.01 ? 1 + skin : 0)) / 2)], i * 4);
+  mark.set(marks.map(byte), i * 4);
   // Oclusión: cuánto sube el campo al separarse de la superficie
   let ao = 0;
   for (const [h, g] of [[0.012, 0.35], [0.03, 0.35], [0.06, 0.3]]) ao += g * Math.min(1, Math.max(0, field([x + n[0] * h, y + n[1] * h, z + n[2] * h]) / h));
-  fur[i * 4 + 3] = ao;
+  fur[i * 4 + 2] = byte(ao);
   const dot = dir[0] * n[0] + dir[1] * n[1] + dir[2] * n[2];
   const c: V = [dir[0] - n[0] * dot, dir[1] - n[1] * dot, dir[2] - n[2] * dot];
   const l = Math.hypot(...c) || 1;
@@ -258,15 +260,17 @@ for (let i = 0; i < count; i++) {
 // --- GLB ------------------------------------------------------------------------------
 const doc = new Document();
 const buf = doc.createBuffer();
-const acc = (type: 'VEC3' | 'VEC4' | 'SCALAR' | 'MAT4', a: Float32Array<ArrayBuffer> | Uint16Array<ArrayBuffer> | Uint8Array<ArrayBuffer>) => doc.createAccessor().setType(type).setArray(a).setBuffer(buf);
+const acc = (type: 'VEC3' | 'VEC4' | 'SCALAR' | 'MAT4', a: Float32Array<ArrayBuffer> | Uint16Array<ArrayBuffer> | Uint8Array<ArrayBuffer> | Int8Array<ArrayBuffer>, normalized = false) => doc.createAccessor().setType(type).setArray(a).setNormalized(normalized).setBuffer(buf);
+const small = (v: Float32Array) => Int8Array.from({ length: count * 4 }, (_, i) => (i % 4 < 3 ? Math.round(v[(i >> 2) * 3 + (i % 4)] * 127) : 0));
 const prim = doc
   .createPrimitive()
   .setAttribute('POSITION', acc('VEC3', new Float32Array(pos)))
-  .setAttribute('NORMAL', acc('VEC3', normal))
-  .setAttribute('_COMB', acc('VEC3', comb))
-  .setAttribute('_FUR', acc('VEC4', fur))
+  .setAttribute('NORMAL', acc('VEC3', small(normal).filter((_, i) => i % 4 < 3), true))
+  .setAttribute('_COMB', acc('VEC4', small(comb), true))
+  .setAttribute('_FUR', acc('VEC4', fur, true))
+  .setAttribute('_MARK', acc('VEC4', mark, true))
   .setAttribute('JOINTS_0', acc('VEC4', joints))
-  .setAttribute('WEIGHTS_0', acc('VEC4', weights))
+  .setAttribute('WEIGHTS_0', acc('VEC4', weights, true))
   .setIndices(acc('SCALAR', new Uint16Array(idx)));
 const scene = doc.createScene();
 const nodes = BONES.map((b) => {
@@ -286,6 +290,9 @@ BONES.forEach((b, i) => inv.set([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -b.at[0], -
 const skin = doc.createSkin().setInverseBindMatrices(acc('MAT4', inv));
 nodes.forEach((n) => skin.addJoint(n));
 scene.addChild(doc.createNode('cuerpo').setMesh(doc.createMesh('cuerpo').addPrimitive(prim)).setSkin(skin));
-const out = await new NodeIO().writeBinary(doc);
+await MeshoptEncoder.ready;
+doc.createExtension(KHRMeshQuantization).setRequired(true);
+doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE });
+const out = await new NodeIO().registerExtensions([KHRMeshQuantization, EXTMeshoptCompression]).registerDependencies({ 'meshopt.encoder': MeshoptEncoder }).writeBinary(doc);
 writeFileSync(file, out);
 console.log(name, 'vértices', count, 'triángulos', idx.length / 3, 'KB', Math.round(out.length / 1024));
