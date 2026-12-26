@@ -17,7 +17,7 @@ Estados: Pendiente · En desarrollo · Implementada · Probada (tests automátic
 | Vista anual en Evolución | Probada | Compara con el año anterior si hay datos |
 | Anillo de categorías | Probada | En semana, mes y año |
 | Gato, perro y conejo (0.11.0) | Probada | Cuerpo de una pieza con textura, cara «Dulce», todas las posturas, marcas y accesorios. Adopción gratuita. Falta medir la fluidez en el iPhone de Olga |
-| Zorro, oso y dragón como animales exóticos | Pendiente | Propuesta por validar: Zuri, Boro y Tiko pasarían a serlo. Mientras tanto siguen con su modelo anterior |
+| Zorro, oso y dragón como animales exóticos (0.12.0) | Probada | Sustituyen a Zuri, Boro y Tiko sin perder nada. Adoptar uno nuevo pide grado (II, III y IV) y créditos (400, 600 y 900). Falta verlos en el iPhone de Olga |
 | Comida, juguetes, accesorios y muebles con el estilo nuevo | Pendiente | Muestra en `tools/arte/objetos.ts` |
 
 ## App independiente (22 de diciembre, versión 0.1.0)
@@ -58,7 +58,7 @@ Estados: Pendiente · En desarrollo · Implementada · Probada (tests automátic
 | Funcionalidad | Estado | Notas |
 | --- | --- | --- |
 | Habitación 3D con la cámara a la altura de la mascota | Probada | Primer plano, seguimiento y vista amplia. Falta medirla en el iPhone |
-| Tres especies (Boro, Zuri y Tiko) con carácter propio | Probada | Modelos provisionales, sustituibles sin perder nada |
+| Seis especies con carácter propio | Probada | Tres básicas gratuitas y tres exóticas |
 | Adoptar, poner nombre, color y marcas; elegir quién va en primer plano | Probada | Plazas según el grado |
 | Acariciar, llamar, caminar a un punto, jugar con la pelota | Probada | |
 | Alimentación y bienestar (activo, hambriento, apático) | Probada | Nunca baja de un mínimo; ración gratuita de recuperación |

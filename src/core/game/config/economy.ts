@@ -66,9 +66,9 @@ export const LEVELS: { level: Level; name: string; rate: number; week: number; m
 export type Grade = 1 | 2 | 3 | 4 | 5;
 export const GRADES: { grade: Grade; roman: string; name: string; xp: number; unlocks: string }[] = [
   { grade: 1, roman: 'I', name: 'Iniciado', xp: 0, unlocks: 'Comida básica y accesorios iniciales' },
-  { grade: 2, roman: 'II', name: 'Explorador', xp: 300, unlocks: 'Muebles y juguetes' },
-  { grade: 3, roman: 'III', name: 'Cuidador', xp: 1200, unlocks: 'Nuevos accesorios y ambientes' },
-  { grade: 4, roman: 'IV', name: 'Guardián', xp: 3500, unlocks: 'Decoraciones especiales' },
+  { grade: 2, roman: 'II', name: 'Explorador', xp: 300, unlocks: 'Muebles, juguetes y el zorro' },
+  { grade: 3, roman: 'III', name: 'Cuidador', xp: 1200, unlocks: 'Nuevos accesorios, ambientes y el oso' },
+  { grade: 4, roman: 'IV', name: 'Guardián', xp: 3500, unlocks: 'Decoraciones especiales y el dragón' },
   { grade: 5, roman: 'V', name: 'Mentor', xp: 8000, unlocks: 'Colecciones exclusivas' },
 ];
 
@@ -90,5 +90,12 @@ export const PRICES = {
 /** Créditos de bienvenida, una sola vez, para probar la tienda. */
 export const WELCOME_CREDITS = 50;
 
-/** Cuántas mascotas pueden vivir en la habitación en cada grado (adoptar es gratis). */
+/** Mascotas exóticas: grado desde el que se pueden adoptar y precio. Las demás son gratis. */
+export const EXOTIC: Record<'boro' | 'zuri' | 'tiko', { grade: Grade; price: number }> = {
+  zuri: { grade: 2, price: 400 },
+  boro: { grade: 3, price: 600 },
+  tiko: { grade: 4, price: 900 },
+};
+
+/** Cuántas mascotas pueden vivir en la habitación en cada grado. */
 export const MAX_PETS: Record<Grade, number> = { 1: 2, 2: 3, 3: 4, 4: 5, 5: 6 };

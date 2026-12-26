@@ -3,12 +3,13 @@ import type { Look, SpeciesId } from '../../core/game/catalog/species';
 
 type Props = { species: SpeciesId; look: Pick<Look, 'color' | 'mark' | 'markColor'>; size?: number };
 
-/** Gato, perro y conejo, con la misma cara que en la habitación. */
-function Sculpted({ species, look, size }: Required<Props>) {
+/** Con la misma cara que en la habitación. */
+export function PetFace({ species, look, size = 34 }: Props) {
   const c = look.color;
   const m = look.markColor;
   const spots = look.mark === 'manchas';
   const tips = look.mark === 'puntas';
+  const dark = species === 'perro' || species === 'boro' || species === 'zuri';
   const eyeY = species === 'conejo' ? 24 : 21.5;
   return (
     <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
@@ -27,11 +28,36 @@ function Sculpted({ species, look, size }: Required<Props>) {
           <ellipse cx="26.300" cy="10.500" rx="2" ry="6.800" transform="rotate(10 26.300 10.500)" fill="#f0b9ae" />
         </>
       )}
+      {species === 'boro' &&
+        [8.5, 31.5].map((x) => (
+          <g key={x}>
+            <circle cx={x} cy="10.500" r="5.300" fill={spots || tips ? m : c} />
+            <circle cx={x} cy="11" r="2.900" fill="#f0b9ae" />
+          </g>
+        ))}
+      {species === 'zuri' && (
+        <>
+          <path d="M5.500 19C3.500 13 3.500 6 5.500 2.500 6 1.500 7 1.500 8 2.300 12 5 16 8.500 18 12z" fill={tips ? m : c} />
+          <path d="M34.500 19c2-6 2-13 0-16.500C34 1.500 33 1.500 32 2.300 28 5 24 8.500 22 12z" fill={spots || tips ? m : c} />
+          <path d="M7.500 15.500C6.500 11.500 6.500 8 7.500 5.500 10.500 7.500 13 10 14.500 12zM32.500 15.500c1-4 1-7.500 0-10C29.500 7.500 27 10 25.500 12z" fill="#f0b9ae" />
+        </>
+      )}
+      {species === 'tiko' && (
+        <>
+          <path d="M11 13C8.500 9 8.500 5 10.500 1.500 13.500 4 15.500 7.500 16.500 11.500zM29 13c2.500-4 2.500-8 .5-11.500C26.500 4 24.500 7.500 23.500 11.500zM17.500 11 20 5l2.500 6z" fill="#ecb263" />
+          <path d="M8 24C3 23 .800 19 .800 14 5 14 8.500 16 10.500 19zM32 24c5-1 7.200-5 7.200-10-4.200 0-7.700 2-9.700 5z" fill={spots || tips ? m : c} />
+          <path d="M7.500 21.500C4.800 20.500 3.200 18.500 2.800 16 5.500 16.500 7.700 18 9 20zM32.500 21.500c2.700-1 4.300-3 4.700-5.500-2.700.5-4.900 2-6.200 4z" fill="#ecb263" />
+        </>
+      )}
       <ellipse cx="20" cy={species === 'conejo' ? 26 : 22.5} rx={species === 'conejo' ? 13 : 15} ry={species === 'conejo' ? 11.5 : 13} fill={c} />
       {look.mark === 'rayas' && <path d="M20 10.500v4.500M15.500 11.500l1 3.500M24.500 11.500l-1 3.500" stroke={m} strokeWidth="1.700" strokeLinecap="round" transform={species === 'conejo' ? 'translate(0 5)' : undefined} />}
       {spots && <circle cx="27" cy={eyeY - 1} r="5.500" fill={m} />}
       {look.mark === 'antifaz' && <rect x="8" y={eyeY - 4.5} width="24" height="9" rx="4.500" fill={m} />}
-      <ellipse cx="20" cy={eyeY + 8} rx="9.500" ry="5.300" fill="#fffaf2" opacity=".92" />
+      {species === 'zuri' ? (
+        <path d="M5.800 26.500C10 26 15 25 20 23.500 25 25 30 26 34.200 26.500 31.500 32.500 26 35.500 20 35.500S8.500 32.500 5.800 26.500z" fill="#fffaf2" opacity=".92" />
+      ) : (
+        <ellipse cx="20" cy={eyeY + 8} rx={species === 'boro' ? 7 : 9.5} ry="5.300" fill="#fffaf2" opacity=".92" />
+      )}
       {species === 'perro' && (
         <>
           <path d="M20 9.700c1.300 3 1.300 8 2.500 13h-5c1.200-5 1.200-10 2.500-13z" fill="#fffaf2" opacity=".92" />
@@ -44,43 +70,12 @@ function Sculpted({ species, look, size }: Required<Props>) {
           <circle cx={x - 0.8} cy={eyeY - 1.1} r=".950" fill="#fffaf2" />
         </g>
       ))}
-      <ellipse cx="20" cy={eyeY + 4.3} rx={species === 'perro' ? 2.6 : 1.5} ry={species === 'perro' ? 1.8 : 1.1} fill={species === 'perro' ? '#35232a' : '#c9777a'} />
-      <path d={`M20 ${eyeY + 5.500}v1.500m-2.800-.3q1.400 1.900 2.800.3 1.400 1.600 2.800-.3`} fill="none" stroke="#4a2f33" strokeWidth=".900" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-export function PetFace({ species, look, size = 34 }: Props) {
-  if (species === 'gato' || species === 'perro' || species === 'conejo') return <Sculpted species={species} look={look} size={size} />;
-  const c = look.color;
-  const m = look.mark === 'liso' ? null : look.markColor;
-  return (
-    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
-      {species === 'boro' && (
-        <g fill={c}>
-          <circle cx="9.5" cy="11" r="5.5" />
-          <circle cx="30.5" cy="11" r="5.5" />
-          <ellipse cx="20" cy="22" rx="15.5" ry="13" />
-        </g>
+      {species === 'tiko' ? (
+        <path d="M17.500 25.500v.1M22.500 25.500v.1" stroke="#3a2a30" strokeWidth="1.400" strokeLinecap="round" />
+      ) : (
+        <ellipse cx="20" cy={eyeY + 4.3} rx={dark ? 2.3 : 1.5} ry={dark ? 1.6 : 1.1} fill={dark ? '#35232a' : '#c9777a'} />
       )}
-      {species === 'zuri' && (
-        <g fill={c}>
-          <ellipse cx="11" cy="11" rx="4.600" ry="10" transform="rotate(-20 11 11)" />
-          <ellipse cx="29" cy="11" rx="4.600" ry="10" transform="rotate(20 29 11)" />
-          <ellipse cx="20" cy="25" rx="12.500" ry="11" />
-        </g>
-      )}
-      {species === 'tiko' && (
-        <g>
-          <path d="M20 2l3.500 9h-7zM12.500 6l5 7-6.500 2zM27.500 6l-5 7 6.500 2z" fill="#f0b860" />
-          <ellipse cx="20" cy="22" rx="13.500" ry="13" fill={c} />
-        </g>
-      )}
-      {m && <ellipse cx="27" cy="15.500" rx="5" ry="4" fill={m} />}
-      <ellipse cx="20" cy="28" rx="6.500" ry="4.500" fill="#fffaf2" opacity=".8" />
-      <circle cx="13.500" cy="22" r="2.200" fill="#262a44" />
-      <circle cx="26.500" cy="22" r="2.200" fill="#262a44" />
-      <ellipse cx="20" cy="26" rx="2" ry="1.300" fill="#262a44" />
+      <path d={`M20 ${eyeY + 5.500}${species === 'tiko' ? 'm0 1.500' : 'v1.500'}m-2.800-.3q1.400 1.900 2.800.3 1.400 1.600 2.800-.3`} fill="none" stroke="#4a2f33" strokeWidth=".900" strokeLinecap="round" />
     </svg>
   );
 }

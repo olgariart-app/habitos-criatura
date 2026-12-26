@@ -10,19 +10,25 @@ import type { PoseTable } from '../petAnimator';
 import type { PetModel } from '../petModels';
 import { coatMaterial, coatUniforms, layered, setCoat } from './coat';
 import conejo from './conejo.glb?url';
+import dragon from './dragon.glb?url';
 import type { EyeAt, MouthAt } from './face';
 import gato from './gato.glb?url';
+import oso from './oso.glb?url';
 import perro from './perro.glb?url';
+import zorro from './zorro.glb?url';
 
 type V3 = [number, number, number];
-export type SculptedId = 'gato' | 'perro' | 'conejo';
-type Def = { url: string; nose: { color: string; size: V3 }; mouth: MouthAt; whiskers: V3 | null; gait: 'paso' | 'salto' };
+export type SculptedId = SpeciesId;
+type Def = { url: string; nose: { color: string; size: V3 } | null; mouth: MouthAt; whiskers: V3 | null; gait: 'paso' | 'salto'; /** Medidas de los accesorios que cambian en esta especie. */ fit?: Partial<PetModel['fit']> };
 const DEFS: Record<SculptedId, Def> = {
   gato: { url: gato, nose: { color: '#c9777a', size: [0.92, 0.78, 0.8] }, mouth: { y: 0.4925, top: 0.501, z: 0.29, w: 0.0165 }, whiskers: [0.03, 0.4165, 0.291], gait: 'paso' },
   perro: { url: perro, nose: { color: '#35232a', size: [1.6, 1.5, 1.3] }, mouth: { y: 0.4865, top: 0.5, z: 0.305, w: 0.021 }, whiskers: null, gait: 'paso' },
   conejo: { url: conejo, nose: { color: '#cf8a86', size: [0.8, 0.72, 0.75] }, mouth: { y: 0.4915, top: 0.501, z: 0.295, w: 0.0125 }, whiskers: [0.027, 0.416, 0.297], gait: 'salto' },
+  // Los exóticos conservan el identificador de los primeros modelos: así cada mascota adoptada sigue siendo la misma
+  boro: { url: oso, nose: { color: '#35232a', size: [1.55, 1.3, 1.15] }, mouth: { y: 0.4885, top: 0.501, z: 0.3, w: 0.0175 }, whiskers: null, gait: 'paso', fit: { neckR: 0.168 } },
+  zuri: { url: zorro, nose: { color: '#35232a', size: [1.15, 1.1, 1.05] }, mouth: { y: 0.4825, top: 0.493, z: 0.3, w: 0.0165 }, whiskers: null, gait: 'paso' },
+  tiko: { url: dragon, nose: null, mouth: { y: 0.4825, top: 0.4825, z: 0.3, w: 0.026 }, whiskers: null, gait: 'paso' },
 };
-export const isSculpted = (id: SpeciesId): id is SculptedId => id in DEFS;
 
 /** Tamaño en la habitación respecto al modelo, y capas de textura de cerca y de lejos. */
 const K = 1.6;
@@ -32,7 +38,7 @@ const LAYERS = { near: 10, far: 5 };
 const ready = new Map<SculptedId, THREE.Object3D>();
 const pending = new Map<SculptedId, Promise<void>>();
 const failed = new Set<SculptedId>();
-export const isLoaded = (id: SpeciesId) => !isSculpted(id) || ready.has(id) || failed.has(id);
+export const isLoaded = (id: SpeciesId) => ready.has(id) || failed.has(id);
 /** Al salir de Mi mundo: la próxima vez se vuelve a intentar lo que no se pudo descargar. */
 export const forgetFailures = () => failed.clear();
 /** Descarga una especie una sola vez. Nunca falla: si no se puede, se dibuja un modelo sencillo. */
@@ -153,10 +159,15 @@ export function sculpted(id: SculptedId, look: Look): PetModel | null {
   const setDetail = (near: boolean) => { coat.instanceCount = u.uLayers.value = near ? LAYERS.near : LAYERS.far; };
   setDetail(true);
 
-  const nose = new THREE.Mesh(noseGeometry(), new THREE.MeshStandardMaterial({ color: def.nose.color, roughness: 0.38 }));
-  nose.scale.set(...def.nose.size);
-  nose.rotation.x = -0.12;
-  bone('nariz').add(nose);
+  const nose = (color: string, size: V3, x = 0) => {
+    const n = new THREE.Mesh(noseGeometry(), new THREE.MeshStandardMaterial({ color, roughness: 0.38 }));
+    n.scale.set(...size);
+    n.position.set(x, 0, -Math.abs(x) * 0.12); // sigue la curva del hocico
+    n.rotation.x = -0.12;
+    bone('nariz').add(n);
+  };
+  if (def.nose) nose(def.nose.color, def.nose.size);
+  else for (const s of [-1, 1]) nose('#3a2a30', [0.52, 0.5, 0.6], s * 0.0235);
   if (def.whiskers) {
     const w = whiskers(def.whiskers);
     w.position.copy(headAt).negate();
@@ -176,12 +187,14 @@ export function sculpted(id: SculptedId, look: Look): PetModel | null {
 
   const feet = { ...STAND };
   const ears = [bone('orejaI'), bone('orejaD')];
+  const wings = [rig.getObjectByName('alaI'), rig.getObjectByName('alaD')];
   const tails = [bone('cola1'), bone('cola2'), bone('cola3')];
   const proxy = { ears: [new THREE.Group(), new THREE.Group()], tail: new THREE.Group(), legs: [0, 1, 2, 3].map(() => new THREE.Group()), open: new THREE.Group(), closed: [new THREE.Group()] };
   const neckTurn = new THREE.Quaternion();
   const v = new THREE.Vector3();
   const one = new THREE.Quaternion();
   let shut = 0;
+  let flap = 0;
 
   return {
     root,
@@ -195,7 +208,7 @@ export function sculpted(id: SculptedId, look: Look): PetModel | null {
     material: { setLook: (l) => setCoat(u, l) },
     poses: POSES,
     shape,
-    fit: { headR: 0.185, headTop: 0.225, headZ: 0.045, lens: 0.7, chest: 0.026, eyeX: eye.at[0] * K, eyeY: (eye.at[1] - headAt.y) * K + 0.008, eyeZ: (eye.at[2] - headAt.z) * K - 0.012, neckR: 0.148, neckAt: [0, (0.33 - hipY) * K, 0.107 * K], neckTilt: 0.5 },
+    fit: { headR: 0.185, headTop: 0.225, headZ: 0.045, lens: 0.7, chest: 0.026, eyeX: eye.at[0] * K, eyeY: (eye.at[1] - headAt.y) * K + 0.008, eyeZ: (eye.at[2] - headAt.z) * K - 0.012, neckR: 0.148, neckAt: [0, (0.33 - hipY) * K, 0.107 * K], neckTilt: 0.5, ...def.fit },
     setDetail,
     drive(m) {
       u.uTime.value = m.time;
@@ -235,6 +248,10 @@ export function sculpted(id: SculptedId, look: Look): PetModel | null {
       });
 
       ears.forEach((e, i) => e.rotation.set(proxy.ears[i].rotation.x + m.low * -0.25, 0, -proxy.ears[i].rotation.z));
+      // Alas: respiran en reposo y aletean al saltar o al estar contenta
+      const beat = Math.sin(m.time * (m.joy || m.hop > 0.01 ? 13 : 1.6)) * (m.joy || m.hop > 0.01 ? 0.3 : 0.05) - (m.pose === 'dormido' ? 0.45 : 0);
+      flap += (beat - flap) * (1 - Math.exp(-m.dt * 18));
+      wings.forEach((w, i) => w?.rotation.set(0, 0, (i ? 1 : -1) * flap));
       const wag = proxy.tail.rotation.y;
       const lift = -m.pitch * (m.pitch < 0 ? 1.15 : 0.6) - m.low * 0.35 - (m.pose === 'dormido' || m.pose === 'tumbado' ? 0.5 : 0);
       tails[0].rotation.set(tails[0].rotation.x + (lift - tails[0].rotation.x) * k, wag, 0);

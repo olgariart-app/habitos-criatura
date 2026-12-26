@@ -12,7 +12,7 @@ import { ball, paint, solid } from '../models/build';
 import { furniture } from '../models/furniture';
 import { animatePet, type Animator } from '../models/petAnimator';
 import { petModel, type PetModel } from '../models/petModels';
-import { forgetFailures, isLoaded, isSculpted, load } from '../models/pets/sculpted';
+import { forgetFailures, isLoaded, load } from '../models/pets/sculpted';
 import { roomShell, type RoomShell } from '../models/roomShell';
 import { wear } from '../models/wearables';
 import { CameraRig } from './cameraRig';
@@ -148,7 +148,7 @@ export class WorldScene {
     this.wanted = all;
     const missing = all.map((p) => p.species).filter((s) => !isLoaded(s));
     this.loading = missing.length > 0;
-    for (const s of new Set(missing)) if (isSculpted(s)) void load(s).then(() => !this.gone && this.setPets(this.wanted));
+    for (const s of new Set(missing)) void load(s).then(() => !this.gone && this.setPets(this.wanted));
     const list = all.filter((p) => isLoaded(p.species));
     const seen = new Set(list.map((p) => p.id));
     for (const [id, n] of this.pets) {

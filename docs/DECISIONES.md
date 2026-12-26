@@ -140,8 +140,7 @@ El identificador del registro es `hábito:fecha`, así es imposible duplicar reg
   gato, perro y conejo, y dejar zorro, oso y dragón como animales exóticos que se adquieren más adelante.
 - Ojos, párpados y boca se dibujan en el material (`pets/face.ts`), sin piezas pegadas. De tres caras, Olga elige
   «Dulce»: ojos oscuros y sencillos con brillo.
-- Propuesta pendiente de validar: Boro pasa a ser el oso, Zuri el zorro y Tiko el dragón. Quien ya los tiene los
-  conserva con su nombre, colores, vínculo y accesorios. Los identificadores guardados no cambian.
+- Validado por Olga: Boro pasa a ser el oso, Zuri el zorro y Tiko el dragón (sección 19).
 
 ## 18. Mascotas esculpidas en la app (26 de diciembre de 2026)
 
@@ -152,3 +151,13 @@ El identificador del registro es `hábito:fecha`, así es imposible duplicar reg
   modelo sencillo y se vuelve a intentar en la siguiente visita. Nada de lo guardado depende del modelo.
 - Diez capas de textura para la mascota en primer plano y cinco para las demás; si el móvil no llega a 40 imágenes
   por segundo, cinco para todas y menos resolución.
+
+## 19. Zorro, oso y dragón, las mascotas exóticas (26 de diciembre de 2026)
+
+- Usan los mismos identificadores guardados (`zuri`, `boro` y `tiko`). No hay migración: cada mascota adoptada
+  conserva nombre, color, marca, accesorios y bienestar, y solo cambia su modelo. Un Boro azul es ahora un oso azul.
+- Adoptar una nueva pide grado y créditos (`EXOTIC`, en `economy.ts`): zorro, grado II y 400; oso, grado III y 600;
+  dragón, grado IV y 900. Las que ya vivían en la habitación no pagan ni se bloquean.
+- La adopción y el cobro se guardan en la misma transacción, como una compra más (`mascota:<especie>`).
+- El dragón lleva huesos propios para las alas y un cuarto canal con el color de cuernos, cresta y membranas.
+- Los tres modelos sencillos anteriores quedan solo como sustitutos si no se puede descargar un archivo.

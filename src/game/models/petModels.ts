@@ -1,13 +1,13 @@
-// MODELOS DE LAS MASCOTAS. Boro, Zuri y Tiko están hechos con formas sencillas. Cada especie devuelve el
-// mismo esqueleto, `PetModel`; el movimiento (petAnimator.ts) y los accesorios solo conocen ese
-// esqueleto. Las especies esculpidas (`pets/sculpted.ts`) lo rellenan con su propio esqueleto.
+// MODELOS DE LAS MASCOTAS. Cada especie devuelve el mismo esqueleto, `PetModel`; el movimiento
+// (petAnimator.ts) y los accesorios solo conocen ese esqueleto. Todas son esculpidas
+// (`pets/sculpted.ts`); los modelos sencillos de aquí las sustituyen si su archivo no se puede cargar.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Look, SpeciesId } from '../../core/game/catalog/species';
 import { ball, capsule, cone, placed, ring, type Part } from './build';
 import { furMaterial } from './furMaterial';
 import type { Motion, PoseTable } from './petAnimator';
-import { isSculpted, sculpted } from './pets/sculpted';
+import { sculpted } from './pets/sculpted';
 
 export type PetModel = {
   root: THREE.Group;
@@ -271,7 +271,7 @@ function tiko(look: Look): PetModel {
   };
 }
 
-const SIMPLE = { boro, zuri, tiko };
+const SIMPLE: Partial<Record<SpeciesId, (look: Look) => PetModel>> = { zuri, tiko };
 
 /** Modelo de una especie. Si el archivo de una esculpida no se ha podido cargar, usa uno sencillo. */
-export const petModel = (species: SpeciesId, look: Look): PetModel => (isSculpted(species) ? (sculpted(species, look) ?? boro(look)) : SIMPLE[species](look));
+export const petModel = (species: SpeciesId, look: Look): PetModel => sculpted(species, look) ?? (SIMPLE[species] ?? boro)(look);
