@@ -3,22 +3,22 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { stage } from './estudio';
 import { LAYERS } from './pelo';
-import { NATURAL, fox } from './zorroVivo';
+import { NATURAL, fox } from './mascotaViva';
 
 declare const __GLB__: string;
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 type P = [number, number, number];
 
 const VIEWS: Record<string, { from: P; to: P; text: string }> = {
-  Conjunto: { from: [0.75, 0.75, 2.75], to: [0.02, 0.34, -0.1], text: 'La mascota y sus objetos comparten luz, escala y paleta.' },
-  Zorro: { from: [1.25, 0.6, 1.5], to: [0, 0.38, -0.02], text: 'Anatomía y proporciones de fénec, con pelo que sigue el cuerpo.' },
-  Mirada: { from: [0.22, 0.64, 1.15], to: [0, 0.57, 0.22], text: 'Iris con córnea, párpados que se cierran y hocico esculpido.' },
-  Cuenco: { from: [0.46, 0.4, 1.05], to: [0.3, 0.045, 0.42], text: 'Gres esmaltado con motas, base de barro y croquetas irregulares.' },
-  Cama: { from: [-0.55, 0.62, 0.75], to: [-0.6, 0.06, -0.38], text: 'Borreguillo hecho con el mismo sistema que el pelo de la mascota.' },
-  Taburete: { from: [1.05, 0.85, 0.75], to: [0.62, 0.36, -0.62], text: 'Roble con veta y poro, maceta de barro y hojas una a una.' },
-  Ovillo: { from: [-0.18, 0.22, 0.85], to: [-0.27, 0.055, 0.36], text: 'Hebra de lana torcida, enrollada en varias direcciones.' },
+  Conjunto: { from: [0.7, 0.68, 2.75], to: [0.02, 0.3, -0.1], text: 'La mascota y sus objetos comparten formas, texturas y colores.' },
+  Mascota: { from: [1.2, 0.55, 1.65], to: [0, 0.33, -0.08], text: 'Una mascota virtual de formas suaves, con textura corta y mechones.' },
+  Cara: { from: [0.22, 0.52, 1.35], to: [0, 0.47, 0.15], text: 'Ojos dibujados, párpados que se cierran y una expresión tranquila.' },
+  Cuenco: { from: [0.46, 0.4, 1.05], to: [0.3, 0.045, 0.42], text: 'Cerámica de color con motas, base de barro y comida blanda.' },
+  Cama: { from: [-0.55, 0.62, 0.75], to: [-0.6, 0.06, -0.38], text: 'Borreguillo mullido, con la misma textura que la mascota.' },
+  Taburete: { from: [1.05, 0.85, 0.75], to: [0.62, 0.36, -0.62], text: 'Madera con vetas dibujadas, maceta y hojas anchas.' },
+  Ovillo: { from: [-0.18, 0.22, 0.85], to: [-0.27, 0.055, 0.36], text: 'Lana gruesa enrollada en varias direcciones.' },
 };
-const COATS = { Arena: NATURAL, Canela: { base: '#a8623a', cream: '#e2cdb0', dark: '#2b1a13' }, Ceniza: { base: '#8b8580', cream: '#dcd6cc', dark: '#2a2725' }, Nieve: { base: '#d8cfc2', cream: '#ece6da', dark: '#8a7d70' } };
+const COATS = { Coral: NATURAL, Azul: { base: '#7f9fe8', cream: '#f2efe6', dark: '#2f3560' }, Menta: { base: '#6fc3a8', cream: '#f4efdc', dark: '#24504a' }, Arena: { base: '#d9b07c', cream: '#f7ecd9', dark: '#5a4030' } };
 
 async function start() {
   const canvas = $<HTMLCanvasElement>('c');
@@ -56,9 +56,9 @@ async function start() {
   for (const n of Object.keys(VIEWS)) button('views', n, () => go(n));
   const press = (box: string, n: string) => { for (const b of $(box).children) b.setAttribute('aria-pressed', String(b.textContent === n)); };
   for (const [n, c] of Object.entries(COATS)) button('coats', n, () => { pet.setCoat(c); press('coats', n); });
-  for (const [n, k] of [['Completo', LAYERS], ['Ligero', 12]] as const) button('fur', n, () => { pet.setLayers(k); press('fur', n); });
-  press('coats', 'Arena');
-  press('fur', 'Completo');
+  for (const [n, k] of [['Completa', LAYERS], ['Ligera', 7]] as const) button('fur', n, () => { pet.setLayers(k); press('fur', n); });
+  press('coats', 'Coral');
+  press('fur', 'Completa');
   new ResizeObserver(size).observe(canvas.parentElement!);
   size();
   go('Conjunto', true);
