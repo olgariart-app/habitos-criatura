@@ -62,6 +62,20 @@ unos 5 días; una colección, unas 2 semanas y media; el catálogo completo, cas
 No suben, para no quitar valor a los créditos que ya se tienen. Solo baja la ración básica, de 5 a 3,
 para que alimentar a varias mascotas no se lleve todo lo ganado. La ración de recuperación sigue gratis.
 
+## Comida (desde la 0.17.0)
+
+Una mascota pierde unos 44 puntos de bienestar al día. Eso no cambia.
+
+| Categoría | Precio | Efecto | Para qué |
+| --- | --- | --- | --- |
+| Básica | 3 a 5 | +40 a +60 | Cada día. La que más alimenta por crédito |
+| Golosinas | 8 a 12 | +10 a +12 y 4 horas de muy buen humor | Un capricho. No sustituye a una comida |
+| Premium | 15 a 20 | +75 a +90 y, durante 24 horas, el bienestar baja a la mitad de ritmo | Dar de comer menos veces. Ahorra unos 22 puntos |
+
+- Antes una golosina costaba 25 y daba +35: más cara que un plato completo. Ahora cuesta menos y alimenta menos.
+- El estofado y el salmón cuestan lo mismo que antes. Lo comprado se conserva.
+- Un test comprueba que ni la premium, contando lo que ahorra, rinde más por crédito que la básica.
+
 ## Garantías
 
 - Lo ganado antes de la 0.9 se conserva tal cual: cada recompensa guarda su importe. No gasta límite

@@ -37,7 +37,7 @@ export const BEHAVIOR = {
   repeat: 0.25,
   /** De noche duermen más. */
   nightSleep: 2.5,
-  /** Con el buen humor de un premio juegan más. */
+  /** Con el buen humor de una golosina juegan más. */
   treatPlay: 1.6,
   eatSeconds: 5,
   strokeSeconds: 2.2,

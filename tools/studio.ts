@@ -6,7 +6,7 @@ import { varietyOf, VARIETIES, type VarietyId } from '../src/core/game/catalog/s
 import { PetSim } from '../src/core/game/petSim';
 import type { ViewMode, ViewPet } from '../src/core/game/view';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { ball, solid } from '../src/game/models/build';
+import { foodModel } from '../src/game/models/food';
 import { furniture } from '../src/game/models/furniture';
 import { animatePet } from '../src/game/models/petAnimator';
 import { petModel } from '../src/game/models/petModels';
@@ -23,27 +23,54 @@ gl.toneMapping = THREE.NeutralToneMapping;
 
 const pose = { walker: { character: { position: { x: 0, z: 0 }, facing: 0 }, path: [] }, y: 0, moving: false, speed: 0, poseTime: 0, activity: 'mirar', phase: 'hacer', left: 1, look: null, target: null, friend: null, mount: null, last: null, mood: 'activo', treated: false };
 
+/** Recorta los márgenes vacíos: el producto llena la miniatura, centrado. */
+function trimmed(size: number): string {
+  const [w, h] = [canvas.width, canvas.height];
+  const flat = Object.assign(document.createElement('canvas'), { width: w, height: h });
+  const c = flat.getContext('2d')!;
+  c.drawImage(canvas, 0, 0);
+  const { data } = c.getImageData(0, 0, w, h);
+  let [x0, y0, x1, y1] = [w, h, 0, 0];
+  for (let i = 3; i < data.length; i += 4)
+    if (data[i] > 8) {
+      const [x, y] = [((i - 3) / 4) % w, Math.floor(i / 4 / w)];
+      [x0, y0, x1, y1] = [Math.min(x0, x), Math.min(y0, y), Math.max(x1, x), Math.max(y1, y)];
+    }
+  const side = Math.max(x1 - x0, y1 - y0) * 1.06;
+  const out = Object.assign(document.createElement('canvas'), { width: size, height: size });
+  const o = out.getContext('2d')!;
+  o.imageSmoothingQuality = 'high';
+  o.drawImage(flat, (x0 + x1 - side) / 2, (y0 + y1 - side) / 2, side, side, 0, 0, size, size);
+  return out.toDataURL('image/webp', 0.86);
+}
+
 function still(object: THREE.Object3D, size: number, view: [number, number, number], background: string | null, zoom = 1.12): string {
   gl.setPixelRatio(1);
-  gl.setSize(size, size);
+  gl.setSize(background ? size : size * 2.5, background ? size : size * 2.5);
   gl.setClearColor(background ?? '#000', background ? 1 : 0);
   const scene = new THREE.Scene();
   const pm = new THREE.PMREMGenerator(gl);
   scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.45;
-  scene.add(new THREE.HemisphereLight('#ffffff', '#d6c8b6', 1.1), object);
-  const key = new THREE.DirectionalLight('#fff2df', 2.2);
-  key.position.set(-2.6, 5, 4);
-  scene.add(key);
+  scene.add(new THREE.HemisphereLight('#ffffff', '#d6c8b6', 0.95), object);
+  const key = new THREE.DirectionalLight('#fff2df', 1.9);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.radius = 4;
+  scene.add(key, key.target);
   object.updateMatrixWorld(true); // las mallas con esqueleto se miden donde están sus huesos
   const b = new THREE.Box3().setFromObject(object);
   const c = b.getCenter(new THREE.Vector3());
   const r = b.getSize(new THREE.Vector3()).length() / 2;
+  key.position.copy(c).add(new THREE.Vector3(-2.6, 5, 4).normalize().multiplyScalar(r * 4));
+  key.target.position.copy(c);
+  Object.assign(key.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: r, far: r * 7 });
+  key.shadow.normalBias = r * 0.012;
   const cam = new THREE.PerspectiveCamera(28, 1, 0.05, 50);
   cam.position.copy(c).add(new THREE.Vector3(...view).normalize().multiplyScalar((r * zoom) / Math.sin((14 * Math.PI) / 180)));
   cam.lookAt(c);
   gl.render(scene, cam);
-  return canvas.toDataURL('image/webp', 0.86);
+  return background ? canvas.toDataURL('image/webp', 0.86) : trimmed(size);
 }
 
 /** Un trozo de habitación con el estilo indicado. */
@@ -121,28 +148,22 @@ const studio = {
   /** Imagen del catálogo: cuerpo entero o cara. */
   portrait: (id: VarietyId, face: boolean) => petPortrait({ species: varietyOf(id).species, variety: id, worn: {} }, 'activo', { face, size: face ? 160 : 720 }),
   /** Miniatura de un producto con fondo transparente. */
-  item(id: string, size = 192) {
+  item(id: string, size = 256) {
     const it = ITEMS.find((i) => i.id === id)!;
-    if (it.kind === 'mueble') return still(furniture(id, it.w, it.d), size, it.flat ? [0.2, 1.1, 1] : [0.55, 0.5, 1], null, 0.98);
+    if (it.kind === 'mueble') return still(furniture(id, it.w, it.d), size, it.flat ? [0.2, 1.1, 1] : [0.55, 0.5, 1], null, 1.05);
     if (it.kind === 'accesorio') {
       const m = petModel('gato-naranja');
       wear(m, it.slot, id);
       const host = it.slot === 'cuello' ? m.hips : m.head;
       const o = host.children.at(-1)!;
       o.position.set(0, 0, 0);
+      if (it.slot === 'cuello') o.rotation.set(0, 0, 0);
       const g = new THREE.Group();
       g.add(o);
-      return still(g, size, it.slot === 'gafas' ? [0.35, 0.15, 1] : it.slot === 'cuello' ? [0.25, 0.7, 1] : [0.4, 0.4, 1], null, 0.98);
+      return still(g, size, it.slot === 'gafas' ? [0.35, 0.15, 1] : it.slot === 'cuello' ? [0.3, 0.34, 1] : [0.4, 0.4, 1], null, 1.05);
     }
     if (it.kind === 'comida') {
-      const g = new THREE.Group();
-      const bowl = furniture('cuenco');
-      const mound = solid([
-        { geo: ball(0.135, 28, 16), color: it.color, at: [0, 0.09, 0], scale: [1, 0.55, 1] },
-        ...[0, 1, 2, 3, 4].map((i) => ({ geo: ball(0.036, 14, 10), color: i % 2 ? '#fff1d8' : it.color, at: [Math.sin(i * 1.3) * 0.075, 0.155 - (i % 2) * 0.008, Math.cos(i * 1.3) * 0.075] as [number, number, number] })),
-      ]);
-      g.add(bowl, mound);
-      return still(g, size, [0.35, 0.62, 1], null, 0.98);
+      return still(foodModel(it, true).root, size, it.tier === 'golosina' ? [0.3, 0.5, 1] : [0.3, 0.85, 1], null, 1.05);
     }
     return it.kind === 'superficie' ? surface(it.surface, id, size) : bundle(it.includes, size);
   },

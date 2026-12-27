@@ -8,7 +8,9 @@ import { between, type PetSim } from '../../core/game/petSim';
 import type { Vec2 } from '../../core/game/types';
 import type { ViewMode, ViewPet } from '../../core/game/view';
 import { disposeObject } from '../engine/dispose';
-import { ball, paint, solid } from '../models/build';
+import { itemOf } from '../../core/game/catalog/items';
+import { paint } from '../models/build';
+import { foodModel, type FoodModel } from '../models/food';
 import { furniture } from '../models/furniture';
 import { animatePet, type Animator } from '../models/petAnimator';
 import { petModel, type PetModel } from '../models/petModels';
@@ -38,7 +40,7 @@ export class WorldScene {
   private items = new Map<string, ItemNode>();
   private pets = new Map<string, PetNode>();
   private balls = new Map<string, { mesh: THREE.Object3D; x: number; z: number; spin: THREE.Quaternion }>();
-  private food: THREE.Mesh;
+  private served: { key: string; model: FoodModel } | null = null;
   private blobMap: THREE.Texture;
   private marker: THREE.Mesh;
   private particles: Particles;
@@ -87,18 +89,12 @@ export class WorldScene {
       c.fillStyle = g;
       c.fillRect(0, 0, 64, 64);
     });
-    this.food = solid([
-      { geo: ball(0.13, 22, 12), color: '#ffffff', scale: [1, 0.55, 1] },
-      { geo: ball(0.035, 10, 8), color: '#ffffff', at: [0.05, 0.07, 0.03] },
-      { geo: ball(0.03, 10, 8), color: '#ffffff', at: [-0.05, 0.07, -0.02] },
-    ]);
-    this.food.visible = false;
     this.marker = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.45, depthTest: false, toneMapped: false }));
     this.marker.rotation.x = -Math.PI / 2;
     this.marker.renderOrder = 5;
     this.marker.visible = false;
     this.particles = new Particles();
-    this.root.add(this.food, this.marker, this.particles.group);
+    this.root.add(this.marker, this.particles.group);
   }
 
   // --- Contenido -----------------------------------------------------------------------
@@ -262,7 +258,7 @@ export class WorldScene {
       n.puff -= dt;
       if (n.puff <= 0) {
         const { x, z } = p.walker.character.position;
-        if (p.activity === 'caricia') {
+        if (p.activity === 'caricia' || (p.treated && p.pose === 'feliz')) {
           this.particles.emit('brillo', x + (Math.random() - 0.5) * 0.8, p.y + 0.75 + Math.random() * 0.3, z + 0.2);
           n.puff = 0.32;
         } else if (p.pose === 'dormido') {
@@ -272,18 +268,33 @@ export class WorldScene {
       }
     }
     this.updateBalls(editing);
-    const f = sim.food;
-    this.food.visible = !!f && !editing;
-    if (f) {
-      this.food.position.set(f.x, f.y - 0.01, f.z);
-      this.food.scale.setScalar(0.35 + 0.65 * f.amount);
-      (this.food.material as THREE.MeshStandardMaterial).color.set(f.color);
-    }
+    this.updateFood(editing);
     this.particles.update(dt, this.camera);
     if (this.shell) this.shell.setElevated(editing);
     this.rig.update(dt, this.mode, this.subject(), this.held);
     if (!editing) this.clearSight(dt);
     else for (const n of this.items.values()) this.setHidden(n, false);
+  }
+
+  /** El plato servido, que se vacía a medida que comen. */
+  private updateFood(editing: boolean): void {
+    const f = this.sim.food;
+    const key = f ? `${f.petId}:${f.item}:${f.inBowl}` : '';
+    if (this.served && this.served.key !== key) {
+      this.served.model.root.removeFromParent();
+      this.served.model.dispose();
+      this.served = null;
+    }
+    const item = f && itemOf(f.item);
+    if (!f || item?.kind !== 'comida') return;
+    if (!this.served) {
+      this.served = { key, model: foodModel(item, !f.inBowl) };
+      this.root.add(this.served.model.root);
+    }
+    const { root, eat } = this.served.model;
+    root.visible = !editing;
+    root.position.set(f.x, f.y, f.z);
+    eat(f.amount);
   }
 
   /** Lo que sigue la cámara; `one`: siempre la mascota elegida, también en la vista amplia. */

@@ -97,7 +97,7 @@ export function roomShell(style: RoomStyle): RoomShell {
   for (const x of opening.bars.v) trims.push({ geo: box(0.05, opening.h, 0.05, 0.015, 1), color: WHITE, at: [x, opening.y, -HALF] });
   for (const y of opening.bars.h) trims.push({ geo: box(opening.w, 0.05, 0.05, 0.015, 1), color: WHITE, at: [0, opening.y + y, -HALF] });
   if (opening.round !== 'circulo') trims.push({ geo: box(opening.w + 0.36, 0.06, 0.24, 0.025, 2), color: WHITE, at: [0, opening.y - opening.h / 2 - 0.08, -HALF + 0.08] });
-  const trim = solid(trims, { roughness: 0.7 });
+  const trim = solid(trims);
   trim.castShadow = false;
   keep(trim.geometry);
   keep(trim.material as THREE.Material);
@@ -119,7 +119,7 @@ export function roomShell(style: RoomStyle): RoomShell {
   }
   picture([-HALF + 0.03, 1.6, -0.6], Math.PI / 2, 0.9, 0.7, '#efeafb', '#a68fe0', '#454c70');
   picture([HALF - 0.03, 1.65, -0.4], -Math.PI / 2, 0.7, 0.9, '#e2f3ec', '#f0c470', '#ee9585');
-  const pictures = solid(art, { roughness: 0.85 });
+  const pictures = solid(art, 'papel');
   pictures.castShadow = false;
   keep(pictures.geometry);
   keep(pictures.material as THREE.Material);

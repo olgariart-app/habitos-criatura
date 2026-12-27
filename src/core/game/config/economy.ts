@@ -74,9 +74,9 @@ export const GRADES: { grade: Grade; roman: string; name: string; xp: number; un
 
 // --- Precios, en créditos -------------------------------------------------------------
 export const PRICES = {
-  racionBasica: 3,
-  comidaEspecial: 15,
-  premio: 25,
+  racionBasica: 3, // la comida básica va de 3 a 5; la premium, de 15 a 20; las golosinas, de 8 a 12
+  comidaPremium: 15,
+  golosina: 8,
   accesorioSencillo: 40,
   juguete: 60,
   detalle: 75, // piezas pequeñas de la habitación: plantas, cuencos, una pared o un suelo suelto

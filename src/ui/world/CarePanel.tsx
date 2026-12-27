@@ -2,8 +2,9 @@
 import { ITEMS, type FoodItem } from '../../core/game/catalog/items';
 import type { Pet } from '../../core/game/pets';
 import { quantity, type Owned } from '../../core/game/shop';
-import { canRescue, isTreated, MOOD_TEXT, moodOf, wellbeingAt } from '../../core/game/wellbeing';
+import { canRescue, isSated, isTreated, MOOD_TEXT, moodOf, wellbeingAt } from '../../core/game/wellbeing';
 import { IconCall, IconCare, IconEdit } from '../components/Icons';
+import { foodBrief, FoodSections } from './FoodSections';
 import { Panel, Thumb } from './Panel';
 
 const FOODS = ITEMS.filter((i): i is FoodItem => i.kind === 'comida');
@@ -20,7 +21,7 @@ export function Wellbeing({ pet, now, compact = false }: { pet: Pet; now: Date; 
       <span className="bar" role="meter" aria-label="Bienestar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(level)}>
         <span style={{ width: `${level}%` }} />
       </span>
-      {!compact && <small>{isTreated(pet.fed, now) ? 'Está de muy buen humor por el premio' : MOOD_TEXT[mood].hint}</small>}
+      {!compact && <small>{isTreated(pet.fed, now) ? 'Está de muy buen humor' : mood === 'activo' && isSated(pet.fed, now) ? 'Ha comido muy bien y tardará más en tener hambre' : MOOD_TEXT[mood].hint}</small>}
     </div>
   );
 }
@@ -41,16 +42,17 @@ export function CarePanel({ pet, owned, now, onFeed, onRescue, onCall, onCustomi
           </span>
         </button>
       )}
-      <div className="w-grid">
-        {have.map((f) => (
+      <FoodSections
+        foods={have}
+        tile={(f) => (
           <button key={f.id} type="button" className="w-item" onClick={() => onFeed(f)} aria-label={`Dar ${f.name}, quedan ${quantity(owned, f.id)}`}>
             <span className="w-count">{quantity(owned, f.id)}</span>
-            <Thumb id={f.id} />
+            <Thumb id={f.id} size={76} />
             <strong>{f.name}</strong>
-            <small>{f.treat ? 'Premio' : `+${f.points} de bienestar`}</small>
+            <small>{foodBrief(f)}</small>
           </button>
-        ))}
-      </div>
+        )}
+      />
       {!have.length && <p className="muted small">No queda comida en el inventario.</p>}
       <div className="row-actions w-actions">
         <button type="button" className="btn secondary small-btn" onClick={onCall}>

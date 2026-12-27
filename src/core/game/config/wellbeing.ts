@@ -14,6 +14,10 @@ export const WELLBEING = {
   initial: 80,
   /** La ración gratuita de recuperación sube hasta aquí: lo justo para volver a estar activa. */
   rescueTo: 55,
-  /** Horas que dura el buen humor extra de un premio. */
+  /** Tras una comida premium, estas horas el bienestar baja más despacio… */
+  satedHours: 24,
+  /** …a este ritmo respecto al normal. */
+  satedFactor: 0.5,
+  /** Horas que dura el buen humor extra de una golosina. */
   treatHours: 4,
 } as const;

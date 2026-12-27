@@ -6,6 +6,7 @@ import { catalogFor, quantity, shopState, type Owned } from '../../core/game/sho
 import { buyItem } from '../../data/game/worldRepo';
 import { IconCheck, IconCoin, IconLeft, IconLock } from '../components/Icons';
 import { num } from '../components/WalletPill';
+import { foodEffect, FoodSections } from './FoodSections';
 import { Panel, Tabs, Thumb } from './Panel';
 
 const gradeOf = (g: Grade) => GRADES.find((x) => x.grade === g)!;
@@ -13,7 +14,7 @@ const gradeOf = (g: Grade) => GRADES.find((x) => x.grade === g)!;
 function about(item: Item): string {
   switch (item.kind) {
     case 'comida':
-      return item.treat ? `Un premio: +${item.points} de bienestar y unas horas de muy buen humor.` : `Sube ${item.points} puntos el bienestar.`;
+      return `${item.about} ${foodEffect(item)}`;
     case 'accesorio':
       return 'Se queda para siempre y lo puede llevar cualquiera de tus mascotas.';
     case 'conjunto':
@@ -58,7 +59,7 @@ export function ShopPanel({ owned, credits, grade, initial, onPreview, onBought,
     return (
       <Panel title={item.name} onClose={onClose} aside={balance}>
         <div className="w-detail">
-          <Thumb id={item.id} size={92} />
+          <Thumb id={item.id} size={116} />
           <p>{about(item)}</p>
         </div>
         {(item.kind === 'comida' || item.kind === 'mueble') && <p className="muted small w-note">Tienes {quantity(owned, item.id)}</p>}
@@ -100,34 +101,33 @@ export function ShopPanel({ owned, credits, grade, initial, onPreview, onBought,
       </Panel>
     );
   }
+  const tile = (i: Item) => {
+    const state = shopState(i, owned, credits, grade);
+    return (
+      <button key={i.id} type="button" className={`w-item ${state}`} onClick={() => show(i)}>
+        {state === 'conseguido' && (
+          <span className="w-count ok" aria-label="Conseguido">
+            <IconCheck size={13} />
+          </span>
+        )}
+        {i.kind !== 'conjunto' && state !== 'conseguido' && quantity(owned, i.id) > 0 && <span className="w-count">{quantity(owned, i.id)}</span>}
+        <Thumb id={i.id} size={76} />
+        <strong>{i.name}</strong>
+        {state === 'bloqueado' ? (
+          <small className="w-price">
+            <IconLock size={13} /> Grado {gradeOf(i.grade).roman} · {i.price}
+          </small>
+        ) : (
+          <small className="w-price">
+            <IconCoin size={14} /> {i.price}
+          </small>
+        )}
+      </button>
+    );
+  };
   return (
     <Panel title="Tienda" onClose={onClose} aside={balance} tabs={<Tabs label="Secciones de la tienda" value={category} options={SHOP_CATEGORIES} onChange={setCategory} />}>
-      <div className="w-grid">
-        {catalogFor(category).map((i) => {
-          const state = shopState(i, owned, credits, grade);
-          return (
-            <button key={i.id} type="button" className={`w-item ${state}`} onClick={() => show(i)}>
-              {state === 'conseguido' && (
-                <span className="w-count ok" aria-label="Conseguido">
-                  <IconCheck size={13} />
-                </span>
-              )}
-              {i.kind !== 'conjunto' && state !== 'conseguido' && quantity(owned, i.id) > 0 && <span className="w-count">{quantity(owned, i.id)}</span>}
-              <Thumb id={i.id} />
-              <strong>{i.name}</strong>
-              {state === 'bloqueado' ? (
-                <small className="w-price">
-                  <IconLock size={13} /> Grado {gradeOf(i.grade).roman} · {i.price}
-                </small>
-              ) : (
-                <small className="w-price">
-                  <IconCoin size={14} /> {i.price}
-                </small>
-              )}
-            </button>
-          );
-        })}
-      </div>
+      {category === 'comida' ? <FoodSections foods={catalogFor(category)} tile={tile} about /> : <div className="w-grid">{catalogFor(category).map(tile)}</div>}
     </Panel>
   );
 }

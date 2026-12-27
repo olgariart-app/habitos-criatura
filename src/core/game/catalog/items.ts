@@ -23,7 +23,14 @@ export type FurnitureUse =
   | { how: 'pelota' };
 
 type Base = { id: string; name: string; category: ShopCategory; price: number; grade: Grade; /** Solo llega dentro de un ambiente o colección. */ bundled?: true };
-export type FoodItem = Base & { kind: 'comida'; points: number; treat?: true; color: string };
+/** Básica: la de cada día. Premium: alimenta más y sacia unas horas. Golosina: un capricho que alegra, no una comida. */
+export type FoodTier = 'basica' | 'premium' | 'golosina';
+export const FOOD_TIERS: { id: FoodTier; name: string; about: string }[] = [
+  { id: 'basica', name: 'Básica', about: 'La de cada día. Barata y suficiente.' },
+  { id: 'premium', name: 'Premium', about: 'Platos completos que sacian durante un día.' },
+  { id: 'golosina', name: 'Golosinas', about: 'Un capricho de vez en cuando. No sustituye a la comida.' },
+];
+export type FoodItem = Base & { kind: 'comida'; tier: FoodTier; points: number; about: string };
 export type WearItem = Base & { kind: 'accesorio'; slot: WearSlot };
 export type PlaceItem = Base & {
   kind: 'mueble';
@@ -39,8 +46,8 @@ export type SurfaceItem = Base & { kind: 'superficie'; surface: SurfaceKind };
 export type BundleItem = Base & { kind: 'conjunto'; includes: string[]; about: string };
 export type Item = FoodItem | WearItem | PlaceItem | SurfaceItem | BundleItem;
 
-const food = (id: string, name: string, price: number, grade: Grade, points: number, color: string, treat?: true): FoodItem => ({
-  id, name, category: 'comida', kind: 'comida', price, grade, points, color, ...(treat && { treat }),
+const food = (id: string, name: string, tier: FoodTier, price: number, grade: Grade, points: number, about: string): FoodItem => ({
+  id, name, category: 'comida', kind: 'comida', tier, price, grade, points, about,
 });
 const wear = (id: string, name: string, slot: WearSlot, price: number, grade: Grade, bundled?: true): WearItem => ({
   id, name, category: 'accesorios', kind: 'accesorio', slot, price, grade, ...(bundled && { bundled }),
@@ -62,11 +69,15 @@ const beside = (pose: 'sentado' | 'mirar-arriba' | 'jugar'): Partial<PlaceItem> 
 
 export const ITEMS: Item[] = [
   // --- Comida
-  food('racion', 'Ración básica', P.racionBasica, 1, 40, '#c79a63'),
-  food('estofado', 'Estofado de verduras', P.comidaEspecial, 1, 75, '#e58f5a'),
-  food('salmon', 'Bol de salmón', P.comidaEspecial, 2, 80, '#f0937e'),
-  food('galleta', 'Galleta de avena', P.premio, 1, 35, '#d9a865', true),
-  food('helado', 'Helado de frutos rojos', P.premio, 2, 35, '#b77fd0', true),
+  food('racion', 'Pienso de la casa', 'basica', P.racionBasica, 1, 40, 'Croquetas crujientes de cereales.'),
+  food('verduras', 'Verduras al vapor', 'basica', P.racionBasica + 1, 1, 50, 'Brócoli, zanahoria, calabaza y guisantes.'),
+  food('arroz', 'Arroz con pollo', 'basica', P.racionBasica + 2, 1, 60, 'Arroz suelto con pollo desmenuzado y verduras.'),
+  food('estofado', 'Estofado de la huerta', 'premium', P.comidaPremium, 1, 75, 'Verduras a fuego lento, champiñones y un toque de nata.'),
+  food('salmon', 'Bol de salmón', 'premium', P.comidaPremium, 2, 80, 'Salmón en láminas con arroz, aguacate y sésamo.'),
+  food('pavo', 'Pavo asado', 'premium', P.comidaPremium + 5, 3, 90, 'Lonchas doradas con puré de boniato y judías verdes.'),
+  food('galleta', 'Galletas de avena', 'golosina', P.golosina, 1, 10, 'Recién hechas, con copos y pepitas.'),
+  food('magdalena', 'Magdalena de arándanos', 'golosina', P.golosina + 2, 1, 10, 'Esponjosa, con crema y fruta.'),
+  food('helado', 'Copa de helado', 'golosina', P.golosina + 4, 2, 12, 'Frutos rojos y vainilla en copa de barquillo.'),
 
   // --- Accesorios
   wear('gorro-lana', 'Gorro de lana', 'cabeza', P.accesorioSencillo, 1),

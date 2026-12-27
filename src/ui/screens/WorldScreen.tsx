@@ -174,7 +174,7 @@ export function WorldScreen() {
     act(
       feedPet(selected.id, food.id).then(() => {
         setPanel(null);
-        sim.serve(selected.id, food.color);
+        sim.serve(selected.id, food.id);
         closeUp(8500);
       }),
     );
@@ -184,7 +184,7 @@ export function WorldScreen() {
     act(
       rescuePet(selected.id).then(() => {
         setPanel(null);
-        sim.serve(selected.id, '#e0b27a');
+        sim.serve(selected.id, 'racion');
         closeUp(8500);
       }),
     );

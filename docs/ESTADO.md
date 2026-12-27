@@ -2,7 +2,7 @@
 
 Estados: Pendiente · En desarrollo · Implementada · Probada (tests automáticos y simulador) · Validada (confirmada por Olga en su iPhone)
 
-Última actualización: 26 de diciembre de 2026
+Última actualización: 27 de diciembre de 2026
 
 ## Dirección editorial y mejoras (26 de diciembre, versión 0.9.0)
 
@@ -18,7 +18,7 @@ Estados: Pendiente · En desarrollo · Implementada · Probada (tests automátic
 | Anillo de categorías | Probada | En semana, mes y año |
 | Seis mascotas con el estilo de las referencias de Olga (0.13.0) | Probada | Mate, cabeza grande, a cuatro patas, con todas las posturas, marcas y accesorios. Falta medir la fluidez en el iPhone de Olga |
 | Zorro, oso y dragón como animales exóticos (0.12.0) | Probada | Sustituyen a Zuri, Boro y Tiko sin perder nada. Adoptar uno nuevo pide grado (II, III y IV) y créditos (400, 600 y 900). Falta verlos en el iPhone de Olga |
-| Comida, juguetes, accesorios y muebles con el estilo nuevo | Pendiente | Con el acabado mate de las mascotas |
+| Comida, juguetes, accesorios y muebles con el estilo nuevo | Probada | Hecho en la 0.17.0 |
 
 ## App independiente (22 de diciembre, versión 0.1.0)
 
@@ -159,6 +159,6 @@ Estados: Pendiente · En desarrollo · Implementada · Probada (tests automátic
 | 27 variedades de seis especies, con pelaje por capas | Probada | Todas las posturas y accesorios. Falta medir la fluidez en el iPhone de Olga |
 | Sección Animales: descubrir, ver de cerca, conseguir y poner nombre | Probada | Con créditos y grados. El primero es gratis |
 | Tres animales como máximo en la sala; colección sin límite | Probada | Los de fuera conservan accesorios, bienestar y nombre |
-| Comida por categorías y objetos con mejor acabado | Pendiente | Fase 4 |
+| Comida básica, premium y golosinas, y todos los objetos rehechos con textura (0.17.0) | Probada | Nueve platos. Falta medir la fluidez en el iPhone de Olga |
 | Mi mundo despejado, con menú e inventario (0.16.0) | Probada | Dos botones; todo lo demás, cerrado |
 | Paseo por el barrio | Pendiente | Fase 5 |
