@@ -110,7 +110,7 @@ for (int i = 0; i < 4; i++) c = mix(c, uColors[i], k[i]);
 c *= 1.0 + (wide.g - 0.5) * 0.16 * smoothstep(0.002, 0.008, vLen);
 float inner = smoothstep(-0.0015, 0.0015, vSoft.x);
 c = mix(c, uInner, inner * 0.85);
-c = mix(c, vec3(0.87, 0.4, 0.32), 0.42 * smoothstep(0.0, 0.7, vSoft.z));
+c = mix(c, vec3(0.87, 0.4, 0.32), 0.55 * smoothstep(0.0, 0.45, vSoft.z));
 // Punta más clara, tono propio de cada pelo y raíz en sombra
 float furry = smoothstep(0.0012, 0.005, vLen);
 c *= mix(1.0, mix(0.76, 1.13, mix(hair.g, 0.6, far * 0.8)), furry);
@@ -134,25 +134,4 @@ export function layered(g: THREE.BufferGeometry): THREE.InstancedBufferGeometry 
   out.index = g.index;
   for (const [k, a] of Object.entries(g.attributes)) out.setAttribute(k, a);
   return out;
-}
-
-// --- Ojos -----------------------------------------------------------------------------------------------------
-/** Ojo húmedo: pupila grande, iris con vetas más claro por abajo y reborde oscuro. Se aplica a una esfera de radio 1. */
-export function eyeMaterial(iris: string, pupil: string): THREE.MeshStandardMaterial {
-  const m = new THREE.MeshStandardMaterial({ roughness: 0.12, metalness: 0 });
-  const u = { uIris: { value: new THREE.Color(iris) }, uPupil: { value: new THREE.Color(pupil) } };
-  m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, u);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vEye;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvEye = position;');
-    s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform vec3 uIris, uPupil; varying vec3 vEye;')
-      .replace('#include <color_fragment>', `
-float r = length(vEye.xy), a = atan(vEye.y, vEye.x);
-float vein = 0.86 + 0.14 * sin(a * 23.0 + sin(a * 7.0) * 2.0);
-vec3 iris = uIris * vein * mix(0.42, 1.25, smoothstep(0.55, -0.7, vEye.y));
-vec3 c = mix(uPupil, iris, smoothstep(0.44, 0.56, r));
-diffuseColor.rgb = mix(c, uPupil * 0.8, smoothstep(0.8, 0.92, r));`);
-  };
-  m.customProgramCacheKey = () => 'ojo';
-  return m;
 }

@@ -40,13 +40,12 @@ export type Variety = {
   /** Largo del pelo respecto a lo normal en cada punto. */ fur?: number | ((p: V, w: Parts) => number);
   /** 0 liso, 1 rizado. */ curl?: number;
   /** Tamaño en la habitación. */ size?: number;
-  eye: { x: number; y: number; r: number; iris: string; pupil?: string };
+  eye: { x: number; y: number; r: number; /** Reborde claro, para que el ojo se vea sobre pelo oscuro. */ rim?: string };
   nose: { y: number; r: V; color: string } | null;
   dots?: { x: number; y: number; r: number }[];
   /** Color de boca y pestañas. */ ink?: string;
   cheek?: { x: number; y: number; r: number };
   lines: Line[];
-  whiskers?: { y: number; color: string };
 };
 
 // --- Herramientas ---------------------------------------------------------------------------------------
@@ -225,6 +224,6 @@ export const both = (...f: Field[]): Field => (p, w) => Math.min(...f.map((g) =>
 
 /** Boca en «w» suave. */
 export const smile = (y: number, w: number, dip: number, from?: number): Line[] => [
-  { r: 0.0032, pts: Array.from({ length: 25 }, (_, i) => { const x = (i / 12 - 1) * w, t = Math.abs(x) / w; return [x, y - dip * Math.sin(Math.PI * Math.min(1, t * 0.86 + 0.06)) + dip * 0.2] as [number, number]; }) },
-  ...(from ? [{ r: 0.0032, pts: [[0, from], [0, (from + y) / 2], [0, y - 0.002]] as [number, number][] }] : []),
+  { r: 0.0036, pts: Array.from({ length: 25 }, (_, i) => { const x = (i / 12 - 1) * w, t = Math.abs(x) / w; return [x, y - dip * Math.sin(Math.PI * Math.min(1, t * 0.86 + 0.06)) + dip * 0.2] as [number, number]; }) },
+  ...(from ? [{ r: 0.0036, pts: [[0, from], [0, (from + y) / 2], [0, y - 0.002]] as [number, number][] }] : []),
 ];
