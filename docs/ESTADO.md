@@ -151,3 +151,14 @@ Estados: Pendiente · En desarrollo · Implementada · Probada (tests automátic
 | Hábitos: mascota en la cabecera, semana en anillos, calendario desplegable y tarjetas de hábitos | Probada | Retrato dibujado una vez y guardado en el dispositivo |
 | Evolución: porcentaje grande, barras de la semana, rachas, objetivos y mes completo con filtro | Probada | Gráfica anual y anillo de categorías conservados |
 | Perfil → Apariencia: seis colores y claro, oscuro o automático | Probada | Contraste comprobado en las pruebas |
+
+## 0.15.0: animales con variedades y sección propia
+
+| Funcionalidad | Estado | Notas |
+| --- | --- | --- |
+| 27 variedades de seis especies, con pelaje por capas | Probada | Todas las posturas y accesorios. Falta medir la fluidez en el iPhone de Olga |
+| Sección Animales: descubrir, ver de cerca, conseguir y poner nombre | Probada | Con créditos y grados. El primero es gratis |
+| Tres animales como máximo en la sala; colección sin límite | Probada | Los de fuera conservan accesorios, bienestar y nombre |
+| Comida por categorías y objetos con mejor acabado | Pendiente | Fase 4 |
+| Mi mundo despejado | Pendiente | Fase 3 |
+| Paseo por el barrio | Pendiente | Fase 5 |

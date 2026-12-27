@@ -1,14 +1,15 @@
-// Ficha guardada de una mascota. No menciona ningún modelo 3D: solo la especie y su aspecto.
-import { EXOTIC, MAX_PETS, type Grade } from './config/economy';
+// Ficha guardada de un animal y reglas de la colección: cuáles están en la sala, qué cuesta conseguir otro.
+// No menciona ningún modelo 3D: solo la especie y la variedad.
+import { ROOM_LIMIT, type Grade } from './config/economy';
 import type { WearSlot } from './catalog/items';
-import type { Look, SpeciesId } from './catalog/species';
-import type { Fed } from './wellbeing';
+import { isVariety, varietyOf, type SpeciesId, type VarietyDef, type VarietyId } from './catalog/species';
+import { pause, type Fed } from './wellbeing';
 
 export type Pet = {
   id: string;
   name: string;
   species: SpeciesId;
-  look: Look;
+  variety: VarietyId;
   worn: Partial<Record<WearSlot, string>>;
   fed: Fed;
   createdAt: string;
@@ -21,16 +22,44 @@ export function cleanName(name: string): string {
   return n;
 }
 
-/** Plazas ocupadas y disponibles según el grado. Tener más de las plazas nunca quita ninguna. */
-export const canAdopt = (count: number, grade: Grade) => count < MAX_PETS[grade];
-/** Lo que piden las mascotas exóticas; undefined en las que son gratis. */
-export const exoticOf = (id: SpeciesId): { grade: Grade; price: number } | undefined => (EXOTIC as Partial<Record<SpeciesId, { grade: Grade; price: number }>>)[id];
-export type AdoptState = 'disponible' | 'bloqueado' | 'sin-creditos';
-/** Si se puede adoptar esta especie ahora. Solo afecta a las nuevas: las que ya viven contigo no se revisan. */
-export function adoptState(id: SpeciesId, credits: number, grade: Grade): AdoptState {
-  const x = exoticOf(id);
-  if (!x) return 'disponible';
-  if (grade < x.grade) return 'bloqueado';
-  return credits < x.price ? 'sin-creditos' : 'disponible';
+/** Fichas de versiones anteriores: solo tenían especie y color. Las especies que ya no existen se descartan. */
+const BEFORE: Record<string, VarietyId> = { gato: 'gato-atigrado', perro: 'perro-golden', conejo: 'conejo-belier', zuri: 'zorro-rojo', boro: 'oso-marron' };
+export function readPet(raw: Omit<Pet, 'variety' | 'species'> & { species?: string; variety?: string }): Pet | null {
+  const variety = isVariety(raw.variety) ? raw.variety : BEFORE[raw.species ?? ''];
+  if (!variety) return null;
+  const { id, name, worn, fed, createdAt } = raw;
+  return { id, name, species: varietyOf(variety).species, variety, worn, fed, createdAt };
 }
-export const nextSlotGrade = (count: number): Grade | null => ([1, 2, 3, 4, 5] as Grade[]).find((g) => MAX_PETS[g] > count) ?? null;
+
+// --- Conseguir otro ------------------------------------------------------------------
+
+/** El primero es un regalo, entre las especies del primer grado. */
+export const priceOf = (v: VarietyDef, owned: number) => (owned === 0 && v.grade === 1 ? 0 : v.price);
+
+export type AdoptState = 'disponible' | 'bloqueado' | 'sin-creditos';
+export function adoptState(v: VarietyDef, owned: number, credits: number, grade: Grade): AdoptState {
+  if (grade < v.grade) return 'bloqueado';
+  return credits < priceOf(v, owned) ? 'sin-creditos' : 'disponible';
+}
+
+// --- La sala ---------------------------------------------------------------------------
+
+/** Quiénes están en la sala: nunca más de tres, y siempre alguien si hay animales. Sin nada guardado, los primeros. */
+export function petsInRoom(pets: Pet[], saved: readonly string[] | undefined): Pet[] {
+  const chosen = saved ? pets.filter((p) => saved.includes(p.id)) : pets;
+  return (chosen.length ? chosen : pets).slice(0, ROOM_LIMIT);
+}
+
+/** Entra o sale un animal. Lanza un error explicado si no se puede. */
+export function moveInRoom(inRoom: readonly string[], id: string, enter: boolean): string[] {
+  const rest = inRoom.filter((x) => x !== id);
+  if (!enter) {
+    if (!rest.length) throw new Error('Deja al menos un animal en la sala.');
+    return rest;
+  }
+  if (rest.length >= ROOM_LIMIT) throw new Error(`En la sala caben ${ROOM_LIMIT}. Retira a uno antes de añadir otro.`);
+  return [...rest, id];
+}
+
+/** Fuera de la sala el animal descansa: conserva todo, también cómo estaba de alimentado. */
+export const settle = (p: Pet, inRoom: boolean, now: Date): Pet => ({ ...p, fed: pause(p.fed, !inRoom, now) });

@@ -7,13 +7,14 @@ import type { Mood } from '../../core/game/wellbeing';
 import { getDB } from '../../data/db';
 import { getMeta, setMeta } from '../../data/metaRepo';
 import { loadPortrait } from '../../game';
+import { petImage } from './PetImage';
 
 /** Subir al cambiar los modelos, para que se dibujen de nuevo. */
-const VERSION = 1;
+const VERSION = 2;
 const KEEP = 4;
 type Drawn = { key: string; image: string };
 
-const keyOf = (p: Pet, mood: Mood) => JSON.stringify([VERSION, p.species, p.look, p.worn, mood]);
+const keyOf = (p: Pet, mood: Mood) => JSON.stringify([VERSION, p.variety, p.worn, mood]);
 const saved = async () => (await getMeta<Drawn[]>(getDB(), 'petPortraits')) ?? [];
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -21,7 +22,9 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 let last: Drawn | null = null;
 
 export function usePetPortrait(pet: Pet | undefined, mood: Mood): string | null {
-  const key = pet ? keyOf(pet, mood) : null;
+  // Sin accesorios y de buen ánimo ya hay una imagen hecha
+  const plain = pet && mood === 'activo' && !Object.values(pet.worn).some(Boolean) ? petImage(pet.variety) : null;
+  const key = pet && !plain ? keyOf(pet, mood) : null;
   const [drawn, setDrawn] = useState<Drawn | null>(last);
   useEffect(() => {
     if (!pet || !key || last?.key === key) return;
@@ -47,5 +50,5 @@ export function usePetPortrait(pet: Pet | undefined, mood: Mood): string | null 
     // La clave ya resume la mascota y su ánimo.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
-  return drawn && drawn.key === key ? drawn.image : null;
+  return plain ?? (drawn && drawn.key === key ? drawn.image : null);
 }

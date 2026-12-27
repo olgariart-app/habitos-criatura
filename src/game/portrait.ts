@@ -1,26 +1,20 @@
 // Retrato de cuerpo entero de una mascota: una imagen fija y transparente, para enseñarla fuera de
 // Mi mundo sin tener una escena 3D abierta. Se dibuja una vez y se libera todo.
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { ViewPet } from '../core/game/view';
 import type { WearSlot } from '../core/game/catalog/items';
 import type { Mood } from '../core/game/wellbeing';
-import type { SimPet } from '../core/game/petSim';
 import { disposeObject } from './engine/dispose';
 import { animatePet } from './models/petAnimator';
 import { petModel } from './models/petModels';
 import { isLoaded, load } from './models/pets/sculpted';
 import { wear } from './models/wearables';
+import { showcase, standing } from './showcase';
 
 const SIZE = 560;
 /** De tres cuartos, mirando hacia la izquierda, donde está el título. */
-const VIEW = new THREE.Vector3(-0.5, 0.16, 1).normalize();
-const STILL = {
-  walker: { character: { position: { x: 0, z: 0 }, facing: 0 }, path: [] },
-  y: 0, moving: false, speed: 0, poseTime: 0, activity: 'mirar', phase: 'hacer', left: 1,
-  look: null, target: null, friend: null, mount: null, last: null, treated: false, pose: 'pie',
-};
-
+const VIEW = new THREE.Vector3(0.82, 0.18, 1).normalize();
+const FRONT = new THREE.Vector3(0.2, 0.05, 1).normalize();
 /** Recorta los bordes vacíos: así la mascota apoya las patas justo en el borde de la imagen. */
 function trimmed(source: HTMLCanvasElement): HTMLCanvasElement {
   const { width: w, height: h } = source;
@@ -47,43 +41,43 @@ function trimmed(source: HTMLCanvasElement): HTMLCanvasElement {
   return out;
 }
 
-export async function petPortrait(pet: Pick<ViewPet, 'species' | 'look' | 'worn'>, mood: Mood): Promise<string> {
-  await load(pet.species);
-  if (!isLoaded(pet.species)) throw new Error('El modelo no se ha podido descargar.');
+/** `face`: solo la cabeza, cuadrada y de frente, para las fichas pequeñas. */
+export async function petPortrait(pet: Pick<ViewPet, 'species' | 'variety' | 'worn'>, mood: Mood, { face = false, size = SIZE } = {}): Promise<string> {
+  await load(pet.variety);
+  if (!isLoaded(pet.variety)) throw new Error('El modelo no se ha podido descargar.');
   const canvas = document.createElement('canvas');
   const gl = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
-  const pm = new THREE.PMREMGenerator(gl);
-  const env = pm.fromScene(new RoomEnvironment(), 0.04);
-  const model = petModel(pet.species, pet.look);
+  const { scene, dispose } = showcase(gl);
+  const model = petModel(pet.variety);
   try {
-    gl.toneMapping = THREE.NeutralToneMapping;
     gl.setPixelRatio(1);
-    gl.setSize(SIZE, SIZE, false);
-    gl.setClearColor('#000', 0);
+    gl.setSize(size, size, false);
     for (const [slot, id] of Object.entries(pet.worn)) if (id) wear(model, slot as WearSlot, id);
     const animator = animatePet(model, 0.6);
-    const still = { ...STILL, species: pet.species, id: 'retrato', mood } as unknown as SimPet;
+    const still = standing(pet.species, 'pie', mood);
     for (let i = 0; i < 60; i++) animator.update(still, 1 / 30, i / 30, 0.5);
 
-    const scene = new THREE.Scene();
-    scene.environment = env.texture;
-    scene.environmentIntensity = 0.45;
-    const key = new THREE.DirectionalLight('#fff4e4', 2.2);
-    key.position.set(-2.6, 5, 4);
-    scene.add(new THREE.HemisphereLight('#ffffff', '#d6d0c6', 1.1), key, model.root);
+    scene.add(model.root);
+    model.root.updateMatrixWorld(true); // se mide donde están los huesos, no en reposo
     const bounds = new THREE.Box3().setFromObject(model.root);
     const centre = bounds.getCenter(new THREE.Vector3());
-    const radius = bounds.getSize(new THREE.Vector3()).length() / 2;
+    let radius = (bounds.getSize(new THREE.Vector3()).length() / 2) * 0.98;
+    if (face) {
+      // De la barbilla a la punta de las orejas
+      const head = model.head.getWorldPosition(new THREE.Vector3());
+      const low = head.y - model.fit.headTop * 1.05;
+      radius = Math.max(bounds.max.y - low, model.fit.headR * 2.7) * 0.5;
+      centre.set(head.x, low + radius, head.z);
+    }
     const camera = new THREE.PerspectiveCamera(24, 1, 0.05, 50);
-    camera.position.copy(centre).addScaledVector(VIEW, (radius * 0.98) / Math.sin((12 * Math.PI) / 180));
+    camera.position.copy(centre).addScaledVector(face ? FRONT : VIEW, radius / Math.sin((12 * Math.PI) / 180));
     camera.lookAt(centre);
     gl.render(scene, camera);
     // Safari no sabe guardar WebP desde un lienzo: en ese caso devuelve un PNG.
-    return trimmed(canvas).toDataURL('image/webp', 0.9);
+    return (face ? canvas : trimmed(canvas)).toDataURL('image/webp', 0.9);
   } finally {
     disposeObject(model.root);
-    env.dispose();
-    pm.dispose();
+    dispose();
     gl.dispose();
     gl.forceContextLoss();
   }

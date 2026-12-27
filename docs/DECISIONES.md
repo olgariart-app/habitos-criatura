@@ -187,3 +187,20 @@ El identificador del registro es `hábito:fecha`, así es imposible duplicar reg
   siendo secciones plegables, ahora abiertas al entrar.
 - Evolución conserva la gráfica anual, el anillo de categorías, el desglose y la corrección de días. Los colores de las
   categorías son los que elige la persona; todo lo demás usa el acento.
+
+## 22. Variedades, colección y sección Animales (27 de diciembre de 2026)
+
+- Olga pide variedades con aspecto propio en lugar de un selector de color. El animal guarda su `variety`
+  (`core/game/catalog/species.ts`) y no se puede cambiar; los accesorios sí. Hay 27: 6 gatos, 6 perros, 4 conejos,
+  3 vacas, 4 zorros y 4 osos. El dragón sale del catálogo.
+- Cada variedad tiene su cuerpo (`tools/arte/variedades.ts`): proporciones, orejas, hocico, cola, largo y rizo del pelo.
+  `esculpir.ts` genera un archivo de 15.000 triángulos por variedad, y una prueba comprueba que catálogo, archivos e imágenes coinciden.
+- Vuelve el pelaje por capas (`pets/coat.ts`), ahora con los colores como distancia a su borde: el borde sigue los
+  mechones. Sustituye al acabado liso de la sección 20, que a Olga le parece demasiado sencillo.
+- El blanco del pecho termina bajo la barbilla (`bib` en `formas.ts`) y no llega a la cabeza en ninguna especie.
+- La colección no tiene límite. En la sala caben tres (`ROOM_LIMIT`), y `petsInRoom` lo garantiza al leer, se guarde lo
+  que se guarde. Los de fuera conservan todo y su bienestar se detiene, para que tener muchos no sea una carga.
+- El primer animal de grado I es gratis; los demás cuestan de 120 a 680 créditos. Vacas y zorros llegan en el grado II y osos en el III.
+- La ficha enseña una imagen fija al instante y la cambia por el animal en 3D (`game/petStage.ts`), que se gira con el dedo.
+- Los modelos se descargan al ver cada animal y quedan guardados para usarlos sin conexión; no se descargan todos al instalar.
+- Olga autoriza a borrar los datos de prueba. No hace falta: las fichas anteriores pasan a una variedad de su especie.

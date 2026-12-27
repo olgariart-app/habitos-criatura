@@ -1,12 +1,12 @@
 // Contrato entre la interfaz y la escena 3D. La interfaz dice qué hay y cómo se mira; la escena
 // lo dibuja y avisa de los gestos. Ninguna de las dos conoce los detalles de la otra.
 import type { WearSlot } from './catalog/items';
-import type { Look, SpeciesId } from './catalog/species';
+import type { SpeciesId, VarietyId } from './catalog/species';
 import type { PetSim } from './petSim';
 import type { Room } from './room';
 import type { Vec2 } from './types';
 
-export type ViewPet = { id: string; species: SpeciesId; look: Look; worn: Partial<Record<WearSlot, string>> };
+export type ViewPet = { id: string; species: SpeciesId; variety: VarietyId; worn: Partial<Record<WearSlot, string>> };
 
 /** `seguir`: a la altura de la mascota · `cerca`: primer plano · `amplia`: toda la habitación ·
  *  `decorar`: vista elevada, solo al colocar objetos. */
@@ -35,3 +35,6 @@ export type GameViewProps = {
   onPickItem?: (uid: string | null) => void;
   onDragItem?: (uid: string, at: Vec2) => void;
 };
+
+/** Visor de un animal del catálogo (`src/game/petStage.ts`). */
+export type PetStage = { show(id: VarietyId): Promise<void>; dispose(): void };

@@ -26,7 +26,7 @@ export type PeriodBonus = {
   at: string;
 };
 
-/** Compra en la tienda o adopción de una mascota exótica (`mascota:<especie>`). */
+/** Compra en la tienda o de un animal (`mascota:<variedad>`). */
 export type SpendEntry = { itemId: string; credits: number; at: string };
 
 export type Wallet = {

@@ -146,10 +146,10 @@ export class WorldScene {
 
   setPets(all: ViewPet[]): void {
     this.wanted = all;
-    const missing = all.map((p) => p.species).filter((s) => !isLoaded(s));
+    const missing = all.map((p) => p.variety).filter((s) => !isLoaded(s));
     this.loading = missing.length > 0;
     for (const s of new Set(missing)) void load(s).then(() => !this.gone && this.setPets(this.wanted));
-    const list = all.filter((p) => isLoaded(p.species));
+    const list = all.filter((p) => isLoaded(p.variety));
     const seen = new Set(list.map((p) => p.id));
     for (const [id, n] of this.pets) {
       if (seen.has(id)) continue;
@@ -160,13 +160,12 @@ export class WorldScene {
     list.forEach((p, i) => {
       let n = this.pets.get(p.id);
       if (!n) {
-        const model = petModel(p.species, p.look);
+        const model = petModel(p.variety);
         model.root.add(this.blob(0.95, 0.95, 0.5));
         n = { model, animator: animatePet(model, i * 1.7 + 0.6), worn: new Map(), blob: model.root.children.at(-1) as THREE.Mesh, puff: 0, fade: 1 };
         this.pets.set(p.id, n);
         this.root.add(model.root);
       }
-      n.model.material.setLook(p.look);
       for (const slot of ['cabeza', 'gafas', 'cuello'] as WearSlot[]) {
         const want = p.worn[slot];
         const has = n.worn.get(slot);

@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { DEFAULT_ROOM, type Placed, type Room, type RoomStyle } from '../src/core/game/room';
 import { ITEMS, type SurfaceKind } from '../src/core/game/catalog/items';
-import { defaultLook, type SpeciesId } from '../src/core/game/catalog/species';
+import { varietyOf, VARIETIES, type VarietyId } from '../src/core/game/catalog/species';
 import { PetSim } from '../src/core/game/petSim';
 import type { ViewMode, ViewPet } from '../src/core/game/view';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -13,6 +13,7 @@ import { petModel } from '../src/game/models/petModels';
 import { load } from '../src/game/models/pets/sculpted';
 import { EXTERIORS } from '../src/game/models/textures';
 import { wear } from '../src/game/models/wearables';
+import { petPortrait } from '../src/game/portrait';
 import { WorldScene } from '../src/game/scene/worldScene';
 
 const canvas = document.getElementById('c') as HTMLCanvasElement;
@@ -34,6 +35,7 @@ function still(object: THREE.Object3D, size: number, view: [number, number, numb
   const key = new THREE.DirectionalLight('#fff2df', 2.2);
   key.position.set(-2.6, 5, 4);
   scene.add(key);
+  object.updateMatrixWorld(true); // las mallas con esqueleto se miden donde están sus huesos
   const b = new THREE.Box3().setFromObject(object);
   const c = b.getCenter(new THREE.Vector3());
   const r = b.getSize(new THREE.Vector3()).length() / 2;
@@ -104,21 +106,26 @@ function bundle(ids: string[], size: number): string {
 
 const studio = {
   items: ITEMS,
+  varieties: VARIETIES.map((v) => v.id),
+  load,
   /** Mascota suelta en una postura. */
-  async pet(species: SpeciesId, o: { pose?: string; look?: object; worn?: Record<string, string>; view?: [number, number, number]; size?: number; bg?: string | null; mood?: string } = {}) {
-    await load(species);
-    const m = petModel(species, { ...defaultLook(species), ...o.look });
+  async pet(id: VarietyId, o: { pose?: string; time?: number; zoom?: number; worn?: Record<string, string>; view?: [number, number, number]; size?: number; bg?: string | null; mood?: string } = {}) {
+    await load(id);
+    const { species } = varietyOf(id);
+    const m = petModel(id);
     for (const [slot, id] of Object.entries(o.worn ?? {})) wear(m, slot as 'cabeza', id);
     const a = animatePet(m, 0.6);
     for (let i = 0; i < 60; i++) a.update({ ...pose, species, id: 'x', pose: o.pose ?? 'pie', mood: o.mood ?? 'activo' } as never, 1 / 30, i / 30, 0.5);
-    return still(m.root, o.size ?? 360, o.view ?? [0.35, 0.22, 1], o.bg === undefined ? '#e9e6f2' : o.bg, 0.86);
+    return still(m.root, o.size ?? 360, o.view ?? [0.35, 0.22, 1], o.bg === undefined ? '#e9e6f2' : o.bg, o.zoom ?? 0.86);
   },
+  /** Imagen del catálogo: cuerpo entero o cara. */
+  portrait: (id: VarietyId, face: boolean) => petPortrait({ species: varietyOf(id).species, variety: id, worn: {} }, 'activo', { face, size: face ? 160 : 720 }),
   /** Miniatura de un producto con fondo transparente. */
   item(id: string, size = 192) {
     const it = ITEMS.find((i) => i.id === id)!;
     if (it.kind === 'mueble') return still(furniture(id, it.w, it.d), size, it.flat ? [0.2, 1.1, 1] : [0.55, 0.5, 1], null, 0.98);
     if (it.kind === 'accesorio') {
-      const m = petModel('zuri', defaultLook('zuri'));
+      const m = petModel('gato-naranja');
       wear(m, it.slot, id);
       const host = it.slot === 'cuello' ? m.hips : m.head;
       const o = host.children.at(-1)!;
@@ -150,7 +157,7 @@ const studio = {
     const cam = new THREE.PerspectiveCamera(55, w / h, 0.08, 40);
     let seed = 7;
     const sim = new PetSim(() => (seed = (seed * 16807) % 2147483647) / 2147483647);
-    const pets = o.pets ?? (['boro', 'zuri', 'tiko'] as const).map((species) => ({ id: species, species, look: defaultLook(species), worn: {} }));
+    const pets = o.pets ?? (['gato-naranja', 'perro-golden', 'conejo-enano'] as const).map((variety) => ({ id: variety, species: varietyOf(variety).species, variety, worn: {} }));
     const room: Room = { style: { ...DEFAULT_ROOM.style, ...o.room?.style }, items: o.room?.items ?? DEFAULT_ROOM.items };
     sim.setRoom(room.items);
     sim.setPets(pets.map((p) => ({ id: p.id, species: p.species, mood: 'activo', treated: false })));
