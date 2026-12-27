@@ -175,7 +175,7 @@ const IconWork = icon(
 const spark = <path d="M12 3.8l1.9 5.1a2 2 0 0 0 1.2 1.2l5.1 1.9-5.1 1.9a2 2 0 0 0-1.2 1.2L12 20.2l-1.9-5.1a2 2 0 0 0-1.2-1.2L3.8 12l5.1-1.9a2 2 0 0 0 1.2-1.2z" />;
 export const IconSpark = icon(spark, spark);
 const house = <path d="M4.2 11.3L12 4.5l7.8 6.8V18a2 2 0 0 1-2 2H6.2a2 2 0 0 1-2-2z" />;
-const IconHome = icon(
+export const IconHome = icon(
   <>
     {house}
     <path d="M9.8 20v-4.5h4.4V20" />

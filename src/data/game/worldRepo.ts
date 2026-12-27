@@ -1,7 +1,7 @@
 // Mascotas, inventario, habitación, actividades y paseos en la base de datos.
 //
 // Claves de la tabla `game`: `pet:<id>`, `own:<producto>`, `room`, `in-room`, `selected`, `session`,
-// `session-log:<id>`, `view`, `walk`, `walk-log:<id>`. Todo entra en la copia de seguridad.
+// `session-log:<id>`, `view`, `walk`, `walk-log:<id>`, `stroll`. Todo entra en la copia de seguridad.
 import { useLiveQuery } from 'dexie-react-hooks';
 import { itemOf, type WearSlot } from '../../core/game/catalog/items';
 import { varietyOf, type VarietyId } from '../../core/game/catalog/species';
@@ -200,4 +200,24 @@ export function useWalks(): Walk[] | undefined {
     const all = [...(await getGameGroup<Walk>(getDB(), 'walk-log:')).values()];
     return all.sort((a, b) => b.startedAt.localeCompare(a.startedAt));
   }, []);
+}
+
+// --- Paseos por el barrio --------------------------------------------------------------------
+
+/** Lo descubierto en el barrio: un recuerdo, sin créditos ni experiencia. */
+export type Stroll = { spots: string[]; keepsakes: string[] };
+export const readStroll = async (db: AppDB): Promise<Stroll> => {
+  const s = await getGameValue<Partial<Stroll>>(db, 'stroll');
+  return { spots: s?.spots ?? [], keepsakes: s?.keepsakes ?? [] };
+};
+export const useStroll = (): Stroll | undefined => useLiveQuery(() => readStroll(getDB()), []);
+
+/** Apunta un rincón o un recuerdo. Devuelve si es la primera vez. */
+export function discover(what: keyof Stroll, id: string, db = getDB()): Promise<boolean> {
+  return write(db, async () => {
+    const s = await readStroll(db);
+    if (s[what].includes(id)) return false;
+    await setGameValue(db, 'stroll', { ...s, [what]: [...s[what], id] });
+    return true;
+  });
 }

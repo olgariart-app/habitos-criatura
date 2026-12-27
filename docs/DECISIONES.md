@@ -227,3 +227,15 @@ El identificador del registro es `hábito:fecha`, así es imposible duplicar reg
   de postre.
 - Las categorías se distinguen por la vajilla y por la forma de la ficha, no con colores nuevos.
 - Las miniaturas salen de los mismos modelos y se recortan para llenar su hueco.
+
+## 25. Paseo por el barrio (27 de diciembre de 2026)
+
+- Olga pide un paseo virtual opcional, con la referencia de Nintendogs. Primera zona: la calle de casa, el parque y la plaza.
+- Se sale desde Mi mundo, Paseos. La mascota elegida va delante y las demás de la sala acompañan si se quiere.
+- Arrastrar camina, tocar el suelo va hasta ahí y tocar a una mascota la acaricia. En el ordenador, también las flechas.
+- Doce rincones con algo que hacer y tres hallazgos en cada salida. Se guardan como recuerdo (clave `stroll`): no dan créditos ni
+  experiencia, ni hay avisos ni metas. El paseo real cronometrado sigue aparte.
+- Todo se modela en código. Los objetos repetidos se construyen una vez y se copian por manzanas, para no dibujar lo que no se ve.
+  Si el dispositivo no llega a 40 imágenes por segundo, baja la hierba y las sombras, y después la resolución.
+- Lo que queda pegado a la cámara se deshace en puntos en lugar de tapar a la mascota.
+- La luz sigue la hora: de noche se encienden farolas y ventanas.

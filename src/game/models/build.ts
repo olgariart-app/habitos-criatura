@@ -93,8 +93,8 @@ export const pillow = (w: number, h: number, d: number, seg = 14) =>
 /** Tubo que pasa por los puntos. */
 export const tube = (points: V3[], r: number, seg = 24, sides = 10, closed = false) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)), closed), seg, r, sides, closed);
 /** Hoja que nace en el origen y crece hacia +z, plegada por el nervio y caída en la punta. `cuts`: hendiduras de monstera. */
-export function leaf(len: number, wide: number, o: { bend?: number; fold?: number; cuts?: number; seg?: number; point?: number } = {}): THREE.BufferGeometry {
-  const seg = o.seg ?? (o.cuts ? 26 : 10), cross = 6;
+export function leaf(len: number, wide: number, o: { bend?: number; fold?: number; cuts?: number; seg?: number; cross?: number; point?: number } = {}): THREE.BufferGeometry {
+  const seg = o.seg ?? (o.cuts ? 26 : 10), cross = o.cross ?? 6;
   const g = new THREE.PlaneGeometry(1, 1, cross, seg);
   const a = g.attributes.position as THREE.BufferAttribute;
   for (let i = 0; i < a.count; i++) {

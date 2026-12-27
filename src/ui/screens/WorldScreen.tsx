@@ -344,7 +344,7 @@ export function WorldScreen() {
           onSave={() => act(saveRoom(draft.room).then(close))}
         />
       )}
-      {selected && (panel === 'actividades' || panel === 'paseos') && <ActivitiesPanel show={panel} pet={selected} pets={world.pets} walk={world.walk} now={now} onStarted={() => setPanel(null)} onError={say} onClose={close} />}
+      {selected && (panel === 'actividades' || panel === 'paseos') && <ActivitiesPanel show={panel} pet={selected} pets={world.pets} inRoom={world.inRoom} walk={world.walk} now={now} onStarted={() => setPanel(null)} onError={say} onClose={close} />}
       {selected && panel === 'inventario' && (
         <InventoryPanel
           owned={world.owned}

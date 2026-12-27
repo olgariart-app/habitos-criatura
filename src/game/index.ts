@@ -8,3 +8,6 @@ export const loadPortrait = () => import('./portrait');
 
 /** Visor de un animal del catálogo, que se gira con el dedo; también diferido. */
 export const loadPetStage = () => import('./petStage');
+
+/** El paseo por el barrio; también diferido. */
+export const loadStrollView = () => import('./StrollView');
