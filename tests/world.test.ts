@@ -1,6 +1,6 @@
 // Mascotas, bienestar, inventario, compras, habitación, actividades y paseos.
 import { beforeEach, describe, expect, it } from 'vitest';
-import { itemOf, ITEMS, STARTER } from '../src/core/game/catalog/items';
+import { itemOf, ITEMS, STARTER, type FoodItem, type FoodTier } from '../src/core/game/catalog/items';
 import { varietyOf } from '../src/core/game/catalog/species';
 import { GRADES } from '../src/core/game/config/economy';
 import { WELLBEING } from '../src/core/game/config/wellbeing';
@@ -9,7 +9,7 @@ import { findPath, isWalkable } from '../src/core/game/navigation';
 import { breathAt, remainingMs } from '../src/core/game/sessions';
 import { catalogFor, quantity, shopState } from '../src/core/game/shop';
 import { finishWalk, walkMinutes } from '../src/core/game/walks';
-import { canRescue, feed, moodOf, rescue, wellbeingAt } from '../src/core/game/wellbeing';
+import { canRescue, feed, isTreated, moodOf, pause, rescue, wellbeingAt } from '../src/core/game/wellbeing';
 import type { RewardEntry } from '../src/core/game/wallet';
 import { getGameGroup, setGameValue } from '../src/data/game/gameRepo';
 import { readWallet, REWARD } from '../src/data/game/walletRepo';
@@ -41,9 +41,30 @@ describe('bienestar', () => {
     expect(wellbeingAt(fed, later(HOURS_AWAY))).toBe(WELLBEING.min);
   });
   it('se recupera comiendo y no pasa del máximo', () => {
-    const f = feed(fed, { points: 40 }, later(HOURS_AWAY));
+    const f = feed(fed, { points: 40, tier: 'basica' }, later(HOURS_AWAY));
     expect(wellbeingAt(f, later(HOURS_AWAY))).toBe(WELLBEING.min + 40);
-    expect(wellbeingAt(feed(fed, { points: 80 }, T0), T0)).toBe(100);
+    expect(wellbeingAt(feed(fed, { points: 80, tier: 'basica' }, T0), T0)).toBe(100);
+  });
+  it('la premium sacia un día, y la golosina alegra sin contar como comida', () => {
+    const [basic, premium] = (['basica', 'premium'] as const).map((tier) => feed(fed, { points: 0, tier }, T0));
+    const lost = (f: typeof fed, h: number) => 100 - wellbeingAt(f, later(h));
+    expect(lost(premium, 24)).toBeCloseTo(lost(basic, 24) / 2);
+    expect(lost(premium, 30)).toBeCloseTo(lost(basic, 18));
+    // Salir de la sala y volver no alarga ni pierde lo que queda.
+    expect(wellbeingAt(pause(pause(premium, true, later(6)), false, later(6)), later(24))).toBeCloseTo(wellbeingAt(premium, later(24)));
+    const treat = feed(fed, { points: 10, tier: 'golosina' }, T0);
+    expect([isTreated(treat, later(1)), isTreated(treat, later(5)), isTreated(premium, later(1))]).toEqual([true, false, false]);
+  });
+  it('los precios de la comida guardan su orden y la básica es la que más rinde', () => {
+    const of = (t: FoodTier) => ITEMS.filter((i): i is FoodItem => i.kind === 'comida' && i.tier === t);
+    const [b, p, g] = (['basica', 'premium', 'golosina'] as const).map(of);
+    for (const list of [b, p, g]) expect(list.length).toBeGreaterThanOrEqual(3);
+    expect(Math.max(...b.map((f) => f.price))).toBeLessThan(Math.min(...g.map((f) => f.price)));
+    expect(Math.max(...g.map((f) => f.price))).toBeLessThan(Math.min(...p.map((f) => f.price)));
+    const extra = WELLBEING.satedHours * WELLBEING.lossPerHour * (1 - WELLBEING.satedFactor);
+    const worst = Math.min(...b.map((f) => f.points / f.price));
+    for (const f of p) expect((f.points + extra) / f.price).toBeLessThan(worst);
+    for (const f of g) expect(f.points).toBeLessThan(Math.min(...b.map((x) => x.points)) / 2);
   });
   it('la ración gratuita siempre la reactiva, y solo se ofrece si hace falta', () => {
     expect(canRescue(fed, T0)).toBe(false);

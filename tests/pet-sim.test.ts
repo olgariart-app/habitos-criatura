@@ -121,7 +121,7 @@ describe('interacciones', () => {
     for (const items of [furnished(), DEFAULT_ROOM.items.filter((i) => i.itemId !== 'cuenco')]) {
       const s = sim(items);
       run(s, 5);
-      s.serve('b', '#fff');
+      s.serve('b', 'racion');
       let ate = false;
       let happy = false;
       run(s, 25, () => {

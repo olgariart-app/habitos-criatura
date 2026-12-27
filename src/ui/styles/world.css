@@ -331,6 +331,28 @@
   font-size: 12px;
   color: var(--muted);
 }
+/* Comida por categorías: básica en liso, premium enmarcada, golosinas redondeadas. */
+.w-tier + .w-tier {
+  margin-top: 20px;
+}
+.w-tier h3 {
+  margin: 12px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.w-tier p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.w-tier.premium .w-item {
+  border-color: var(--line);
+  background: var(--surface);
+}
+.w-tier.golosina .w-item {
+  border-radius: 34px;
+  padding-bottom: 14px;
+}
 .w-thumb {
   display: block;
   object-fit: contain;
@@ -734,4 +756,17 @@
 .w-first p {
   margin: 3px 0 14px;
   color: var(--muted);
+}
+
+/* En pantallas anchas el panel va a la derecha y no tapa a la mascota. */
+@media (min-aspect-ratio: 11/10) {
+  .w-panel,
+  .w-panel:has(.w-options) {
+    left: auto;
+    right: 16px;
+    bottom: 16px;
+    width: min(420px, 46%);
+    max-height: calc(100% - 32px);
+    border-radius: 26px;
+  }
 }

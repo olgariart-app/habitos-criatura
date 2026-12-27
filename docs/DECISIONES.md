@@ -214,3 +214,16 @@ El identificador del registro es `hábito:fecha`, así es imposible duplicar reg
 - El nombre y el bienestar salen un momento al tocar a la mascota. Si alguna tiene hambre, un punto discreto en el botón; sin avisos.
 - El inventario tiene su propio panel: desde ahí se da comida, se ponen accesorios y se colocan muebles.
 - Al entrar, la mascota se acerca a saludar. La que tapa a otra se desvanece del todo: con pelo por capas, la media transparencia se veía como ruido.
+
+## 24. Comida y objetos con acabado natural (27 de diciembre de 2026)
+
+- Olga ve la comida y los objetos demasiado geométricos. Se rehacen todos en código, sin descargar modelos.
+- `finish.ts`: un material con una sola textura pequeña de cuatro dibujos (nube, veta, tejido y punto), que cada pieza usa a su
+  manera. Madera, tela, punto, felpa, cerámica, barro, metal… sin más archivos ni más órdenes de dibujo.
+- `build.ts`: formas blandas (cojines, bloques acolchados, hojas con nervio, irregularidad) y una sombra suave ya calculada
+  donde unas piezas tocan a otras.
+- `food.ts`: cada plato se compone de ingredientes sueltos, que desaparecen a medida que la mascota come. Va en el cuenco de la
+  habitación; las golosinas, en su propio plato delante. Cada categoría tiene su vajilla: barro, cerámica sobre madera y plato
+  de postre.
+- Las categorías se distinguen por la vajilla y por la forma de la ficha, no con colores nuevos.
+- Las miniaturas salen de los mismos modelos y se recortan para llenar su hueco.

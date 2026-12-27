@@ -1,7 +1,7 @@
 // COMPORTAMIENTO DE LAS MASCOTAS. Simula la habitación: qué hace cada una, por dónde camina y
 // cómo se mueven las pelotas. Lógica pura: no sabe nada de 3D, de la interfaz ni de lo guardado.
 // La escena lee `pets`, `balls` y `food` en cada fotograma y los dibuja con los modelos que haya.
-import { placeableOf, type PlaceItem } from './catalog/items';
+import { itemOf, placeableOf, type PlaceItem } from './catalog/items';
 import { speciesOf, type SpeciesId } from './catalog/species';
 import { ACTIVITIES, BEHAVIOR, type AutonomousKind } from './config/behavior';
 import { step as walkStep, type Walker } from './movement';
@@ -44,7 +44,7 @@ export type SimPet = {
 };
 
 export type SimBall = { uid: string; itemId: string; r: number; x: number; y: number; z: number; vx: number; vy: number; vz: number };
-export type SimFood = { petId: string; x: number; z: number; y: number; color: string; amount: number };
+export type SimFood = { petId: string; x: number; z: number; y: number; /** Producto servido. */ item: string; /** Está en un cuenco de la habitación: no hace falta su propio plato. */ inBowl: boolean; amount: number };
 export type PetInput = { id: string; species: SpeciesId; mood: Mood; treated: boolean };
 
 /** Hacia donde está la cámara, delante de la habitación. */
@@ -171,19 +171,22 @@ export class PetSim {
     }
   }
 
-  /** Sirve comida: la mascota va a su cuenco (o donde esté libre delante) y come. */
-  serve(id: string, color: string): void {
+  /** Sirve comida: la mascota va al cuenco más cercano. Las golosinas, o si no hay cuenco, en un plato delante. */
+  serve(id: string, itemId: string): void {
     const p = this.pet(id);
-    if (!p) return;
+    const food = itemOf(itemId);
+    if (!p || food?.kind !== 'comida') return;
     const pos = p.walker.character.position;
     const bowls = this.items.filter((i) => placeableOf(i.itemId)?.use?.how === 'comer').sort((a, b) => dist(a, pos) - dist(b, pos));
-    const bowl = bowls[0];
+    const bowl = food.tier === 'golosina' ? undefined : bowls[0];
     if (bowl) {
-      this.food = { petId: id, x: bowl.x, z: bowl.z, y: 0.12, color, amount: 1 };
+      // El comedero doble lleva la comida en su cuenco izquierdo.
+      const side = bowl.itemId === 'cuenco-doble' ? -0.23 : 0;
+      this.food = { petId: id, x: bowl.x + side * Math.cos((bowl.rot * Math.PI) / 2), z: bowl.z - side * Math.sin((bowl.rot * Math.PI) / 2), y: side ? 0.115 : 0.055, item: itemId, inBowl: true, amount: 1 };
       this.begin(p, 'comer', this.beside(bowl, pos), BEHAVIOR.eatSeconds, bowl, bowl.uid);
     } else {
       const at = nearestWalkable(this.grid, { x: 0.5, z: 1.7 }) ?? FRONT_SPOT;
-      this.food = { petId: id, x: at.x, z: at.z, y: 0.02, color, amount: 1 };
+      this.food = { petId: id, x: at.x, z: at.z, y: 0.02, item: itemId, inBowl: false, amount: 1 };
       this.begin(p, 'comer', { x: at.x - 0.55, z: at.z }, BEHAVIOR.eatSeconds, at);
     }
   }
@@ -248,10 +251,12 @@ export class PetSim {
     if (p.activity === 'comer' && this.food?.petId === p.id) this.food.amount = Math.max(0, p.left / BEHAVIOR.eatSeconds);
     if (p.left > 0) return;
     if (p.activity === 'comer') {
+      const eaten = this.food && itemOf(this.food.item);
       this.food = null;
       p.activity = 'mirar';
       p.look = CAMERA_LOOK;
-      p.left = 2.4;
+      // Una golosina se celebra más rato.
+      p.left = eaten?.kind === 'comida' && eaten.tier === 'golosina' ? 5 : 2.4;
       this.setPose(p, 'feliz');
       return;
     }

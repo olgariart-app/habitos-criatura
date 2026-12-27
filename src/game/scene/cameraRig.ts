@@ -63,7 +63,8 @@ export class CameraRig {
 
   update(dt: number, mode: ViewMode, subject: CameraSubject | null, held: boolean): void {
     const cam = this.camera;
-    const shot = shotFor(mode, subject, cam.aspect, this.covered);
+    const wide = cam.aspect > 1.1; // en pantallas anchas el panel va a un lado
+    const shot = shotFor(mode, subject, cam.aspect, wide ? 0 : this.covered);
     const k = this.settled ? 1 - Math.exp(-dt * (mode === 'cerca' ? 3.4 : 2.6)) : 1;
     this.settled = true;
     this.pos.lerp(shot.pos, k);
@@ -81,7 +82,7 @@ export class CameraRig {
     cam.fov = this.fov;
     // Un panel tapa la parte de abajo: el centro de la imagen sube lo mismo.
     const shift = this.covered * 0.5;
-    if (shift > 0.005) cam.setViewOffset(cam.aspect * 1000, 1000, 0, shift * 1000, cam.aspect * 1000, 1000);
+    if (shift > 0.005) cam.setViewOffset(cam.aspect * 1000, 1000, wide ? shift * 740 * cam.aspect : 0, wide ? 0 : shift * 1000, cam.aspect * 1000, 1000);
     else if (cam.view) cam.clearViewOffset();
     cam.lookAt(this.at);
     if (this.yaw || this.pitch) {
