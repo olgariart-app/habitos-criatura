@@ -204,3 +204,13 @@ El identificador del registro es `hábito:fecha`, así es imposible duplicar reg
 - La ficha enseña una imagen fija al instante y la cambia por el animal en 3D (`game/petStage.ts`), que se gira con el dedo.
 - Los modelos se descargan al ver cada animal y quedan guardados para usarlos sin conexión; no se descargan todos al instalar.
 - Olga autoriza a borrar los datos de prueba. No hace falta: las fichas anteriores pasan a una variedad de su especie.
+
+## 23. Mi mundo despejado (27 de diciembre de 2026)
+
+- Olga pide que la habitación ocupe la pantalla y que todo esté cerrado al entrar. Solo quedan dos botones: salir
+  (arriba) y opciones (abajo). La barra de secciones no aparece dentro de Mi mundo.
+- El menú (`MenuPanel`) agrupa alimentar, jugar, mascotas, tienda, inventario, decoración, paseos, actividades y ajustes,
+  con los créditos y el estado de la mascota elegida. Cerrar cualquier panel devuelve la pantalla completa.
+- El nombre y el bienestar salen un momento al tocar a la mascota. Si alguna tiene hambre, un punto discreto en el botón; sin avisos.
+- El inventario tiene su propio panel: desde ahí se da comida, se ponen accesorios y se colocan muebles.
+- Al entrar, la mascota se acerca a saludar. La que tapa a otra se desvanece del todo: con pelo por capas, la media transparencia se veía como ruido.

@@ -253,7 +253,7 @@ export class WorldScene {
     for (const p of sim.pets) {
       const n = this.pets.get(p.id);
       if (!n) continue;
-      n.model.root.visible = !editing;
+      n.model.root.visible = !editing && n.fade > 0.05;
       if (editing) continue;
       n.model.setDetail?.(!this.coarse && p.id === (this.focusId ?? sim.pets[0].id) && this.mode !== 'amplia');
       n.animator.update(p, dt, time, air);
@@ -325,7 +325,7 @@ export class WorldScene {
     const s = this.subject(true);
     const c = this.camera.position;
     const focus = (this.focusId && this.sim.pet(this.focusId)) || this.sim.pets[0];
-    // Las otras mascotas se apartan andando; mientras tanto se ven translúcidas.
+    // Las otras mascotas se apartan andando; mientras tanto se desvanecen.
     if (focus && this.mode !== 'amplia' && this.time > this.wayAt) {
       this.wayAt = this.time + 0.7;
       this.sim.makeWay(focus.id, { x: c.x, z: c.z });
@@ -334,7 +334,7 @@ export class WorldScene {
       const n = this.pets.get(p.id);
       if (!n) continue;
       const blocks = p !== focus && this.mode !== 'amplia' && !!s && between(p.walker.character.position, s, c, 0.5);
-      const fade = n.fade + ((blocks ? 0.14 : 1) - n.fade) * (1 - Math.exp(-dt * 7));
+      const fade = n.fade + ((blocks ? 0 : 1) - n.fade) * (1 - Math.exp(-dt * 7));
       this.setFade(n, blocks || fade < 0.98 ? fade : 1);
     }
     for (const n of this.items.values()) {

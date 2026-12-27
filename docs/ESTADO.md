@@ -160,5 +160,5 @@ Estados: Pendiente · En desarrollo · Implementada · Probada (tests automátic
 | Sección Animales: descubrir, ver de cerca, conseguir y poner nombre | Probada | Con créditos y grados. El primero es gratis |
 | Tres animales como máximo en la sala; colección sin límite | Probada | Los de fuera conservan accesorios, bienestar y nombre |
 | Comida por categorías y objetos con mejor acabado | Pendiente | Fase 4 |
-| Mi mundo despejado | Pendiente | Fase 3 |
+| Mi mundo despejado, con menú e inventario (0.16.0) | Probada | Dos botones; todo lo demás, cerrado |
 | Paseo por el barrio | Pendiente | Fase 5 |

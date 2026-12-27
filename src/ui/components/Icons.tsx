@@ -355,3 +355,12 @@ export const IconWalk = icon(
 export const IconEdit = icon(<path d="M5 19l.8-3.600L15.600 5.600a2 2 0 0 1 2.800 2.800L8.600 18.200z" />, <path d="M5 19l.8-3.600L15.600 5.600a2 2 0 0 1 2.800 2.800L8.600 18.200z" />);
 const moon = <path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z" />;
 export const IconRest = icon(moon, moon);
+const tiles = (
+  <>
+    <rect x="4.500" y="4.500" width="6" height="6" rx="2" />
+    <rect x="13.500" y="4.500" width="6" height="6" rx="2" />
+    <rect x="4.500" y="13.500" width="6" height="6" rx="2" />
+    <rect x="13.500" y="13.500" width="6" height="6" rx="2" />
+  </>
+);
+export const IconMenu = icon(tiles, tiles);

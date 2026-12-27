@@ -6,17 +6,16 @@ import type { SharedKind } from '../../core/game/petSim';
 import { walkMinutes, type OngoingWalk } from '../../core/game/walks';
 import { addManualWalk, deleteWalk, endWalk, startSession, startWalk, useSessionLog, useWalks } from '../../data/game/worldRepo';
 import { IconClose, IconLeaf, IconRest, IconTimer, IconWalk } from '../components/Icons';
-import { Panel, Tabs } from './Panel';
+import { Panel } from './Panel';
 
 const ICON: Record<SharedKind, typeof IconTimer> = { concentracion: IconTimer, descanso: IconRest, respiracion: IconLeaf };
 const day = (iso: string) => new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
 const hour = (iso: string) => new Date(iso).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
 const mins = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60 ? `${m % 60} min` : ''}`.trim());
 
-type Props = { pet: Pet; pets: Pet[]; walk: OngoingWalk | null; now: Date; onStarted: () => void; onError: (m: string) => void; onClose: () => void };
+type Props = { show: 'actividades' | 'paseos'; pet: Pet; pets: Pet[]; walk: OngoingWalk | null; now: Date; onStarted: () => void; onError: (m: string) => void; onClose: () => void };
 
-export function ActivitiesPanel({ pet, pets, walk, now, onStarted, onError, onClose }: Props) {
-  const [tab, setTab] = useState<'sesiones' | 'paseos'>('sesiones');
+export function ActivitiesPanel({ show, pet, pets, walk, now, onStarted, onError, onClose }: Props) {
   const [chosen, setChosen] = useState<Record<SharedKind, number>>({ concentracion: 25, descanso: 10, respiracion: 3 });
   const [manual, setManual] = useState('');
   const log = useSessionLog();
@@ -25,8 +24,8 @@ export function ActivitiesPanel({ pet, pets, walk, now, onStarted, onError, onCl
   const run = (p: Promise<unknown>) => p.catch((e: Error) => onError(e.message));
   const total = (log ?? []).reduce((s, x) => s + Math.round((Date.parse(x.endedAt) - Date.parse(x.startedAt)) / 60_000), 0);
   return (
-    <Panel title="Actividades" onClose={onClose} tabs={<Tabs label="Actividades" value={tab} onChange={setTab} options={[{ id: 'sesiones', name: `Con ${pet.name}` }, { id: 'paseos', name: 'Paseos' }]} />}>
-      {tab === 'sesiones' ? (
+    <Panel title={show === 'paseos' ? 'Paseos' : `Actividades con ${pet.name}`} onClose={onClose}>
+      {show === 'actividades' ? (
         <>
           {SESSIONS.map((s) => {
             const Icon = ICON[s.kind];
