@@ -8,24 +8,25 @@ import { findFreeSpot, type Room } from '../../core/game/room';
 import { breathAt } from '../../core/game/sessions';
 import { PetSim } from '../../core/game/petSim';
 import type { GameViewProps, ViewMode, ViewPet } from '../../core/game/view';
+import { quantity } from '../../core/game/shop';
 import { gradeFor } from '../../core/game/wallet';
 import { isTreated, moodOf, wellbeingAt } from '../../core/game/wellbeing';
 import { feedPet, rescuePet, saveRoom, saveView, selectPet, useWorld } from '../../data/game/worldRepo';
 import { useWallet } from '../../data/game/walletRepo';
 import { loadGameView } from '../../game';
-import { IconBall, IconCall, IconCare, IconClose, IconDecorate, IconEdit, IconPaw, IconSettings, IconShop, IconTimer, IconWalk } from '../components/Icons';
-import { WalletPill } from '../components/WalletPill';
+import { IconBall, IconCall, IconClose, IconLeft, IconMenu, IconWalk } from '../components/Icons';
 import { ActivitiesPanel } from '../world/ActivitiesPanel';
 import { CarePanel, Wellbeing } from '../world/CarePanel';
 import { DecoratePanel, draftError, moveItem, type Draft } from '../world/DecoratePanel';
-import { PetFace } from '../world/PetImage';
+import { InventoryPanel } from '../world/InventoryPanel';
+import { MenuPanel, type Section } from '../world/MenuPanel';
 import { PetPanel } from '../world/PetPanel';
 import { SessionOverlay } from '../world/SessionOverlay';
 import { SettingsPanel } from '../world/SettingsPanel';
 import { ShopPanel } from '../world/ShopPanel';
 
 const GameView = lazy(loadGameView);
-type PanelId = 'cuidar' | 'mascota' | 'tienda' | 'decorar' | 'actividades' | 'ajustes';
+type PanelId = 'menu' | 'mascota' | Exclude<Section, 'jugar'>;
 
 /** La habitación con un producto de la tienda puesto, para verlo antes de comprarlo. */
 function withPreview(room: Room, item: Item | null): Room {
@@ -138,7 +139,7 @@ export function WorldScreen() {
   const trying = panel === 'tienda' && preview?.kind === 'accesorio';
   const mode: ViewMode = draft ? 'decorar' : panel === 'mascota' || near || trying ? 'cerca' : playing || (panel === 'tienda' && preview) ? 'amplia' : session ? 'seguir' : world.view;
   const covered = panel ? 0.42 : 0;
-  const busy = quiet || near;
+  const hungry = world.inRoom.find((p) => moodOf(wellbeingAt(p.fed, now)) !== 'activo');
 
   const close = () => {
     setPanel(null);
@@ -156,6 +157,16 @@ export function WorldScreen() {
     setPreview(null);
     setDraft({ room: placed ? { ...room, items: [...room.items, placed] } : withPreview(room, bought), uid: placed?.uid ?? null });
     setPanel('decorar');
+  };
+  const open = (s: Section) => {
+    if (s === 'jugar') {
+      close();
+      setPlaying(true);
+      return say('Desliza la pelota para lanzarla.');
+    }
+    if (s === 'decorar') return decorate();
+    if (s === 'tienda') return openShop('comida');
+    setPanel(s);
   };
   const act = (p: Promise<unknown>) => p.catch((e: Error) => say(e.message));
   const feedNow = (food: FoodItem) => {
@@ -190,7 +201,10 @@ export function WorldScreen() {
     onDragItem: (uid, at) => setDraft((d) => d && moveItem(d, uid, at)),
     focusId: sessionPetId ?? selected?.id ?? null,
     covered,
-    onReady: () => setReady(true),
+    onReady: () => {
+      setReady(true);
+      if (selected && !session) sim.call(selected.id); // se acerca a saludar
+    },
     onTapPet: (id) => {
       if (session) return sim.stroke(id);
       if (id !== selected?.id) return void selectPet(id);
@@ -216,7 +230,7 @@ export function WorldScreen() {
   };
 
   return (
-    <div className={`world ${busy ? 'busy' : ''} ${panel || session ? 'with-panel' : ''}`}>
+    <div className={`world ${quiet ? 'busy' : ''}`}>
       <div className={`w-scene ${ready ? 'ready' : ''}`}>
         <Suspense fallback={null}>
           <GameView {...view} />
@@ -224,31 +238,21 @@ export function WorldScreen() {
       </div>
       {!ready && <p className="w-loading">Preparando la habitación</p>}
 
-      {!session && (
-        <header className="w-top">
-          <WalletPill />
-          {!first && (
-            <div className="w-pets" role="radiogroup" aria-label="Mascota en primer plano">
-              {world.inRoom.map((p) => (
-                <button key={p.id} type="button" role="radio" aria-checked={p.id === selected?.id} aria-label={p.name} className={p.id === selected?.id ? 'on' : ''} onClick={() => selectPet(p.id)}>
-                  <PetFace variety={p.variety} />
-                </button>
-              ))}
-              <Link to="/animales" className="add" aria-label="Elegir quién está en la sala">
-                <IconPaw size={20} />
-              </Link>
-            </div>
-          )}
-          {!first && (
-            <button type="button" className="icon-btn" aria-label="Ajustes de Mi mundo" onClick={() => (close(), setPanel('ajustes'))}>
-              <IconSettings size={20} />
+      {!session && !panel && !playing && (
+        <>
+          <Link to="/habitos" className="w-round w-exit" aria-label="Salir de Mi mundo">
+            <IconLeft size={22} />
+          </Link>
+          {selected && (
+            <button type="button" className={`w-round w-menu ${hungry ? 'dot' : ''}`} aria-label={hungry ? `Opciones. ${hungry.name} tiene hambre` : 'Opciones'} onClick={() => setPanel('menu')}>
+              <IconMenu size={24} />
             </button>
           )}
-        </header>
+        </>
       )}
       {session && sessionPet && <SessionOverlay key={session.startedAt} session={session} petName={sessionPet.name} onDone={onSessionDone} />}
-      {world.walk && !session && !panel && (
-        <button type="button" className="chip on w-hello" onClick={() => setPanel('actividades')}>
+      {world.walk && !session && !panel && !playing && (
+        <button type="button" className="chip on w-hello" onClick={() => setPanel('paseos')}>
           <IconWalk size={17} /> De paseo
         </button>
       )}
@@ -259,56 +263,27 @@ export function WorldScreen() {
         </p>
       )}
 
-      {selected && !panel && !first && !session && (
-        <div className="w-bottom">
-          {playing ? (
-            <div className="w-play">
-              <p>Desliza la pelota para lanzarla</p>
-              <div>
-                <button type="button" className="btn primary small-btn" onClick={() => sim.throwBall(selected.id) || say('Coloca una pelota en la habitación para jugar.')}>
-                  <IconBall size={18} /> Lanzar
-                </button>
-                <button type="button" className="btn secondary small-btn" onClick={() => world.inRoom.forEach((p) => sim.call(p.id))}>
-                  <IconCall size={18} /> Llamar
-                </button>
-                <button type="button" className="icon-btn" aria-label="Dejar de jugar" onClick={() => setPlaying(false)}>
-                  <IconClose size={18} />
-                </button>
-              </div>
-            </div>
-          ) : (
-            <>
-              <button type="button" className="w-card" onClick={() => setPanel('mascota')} aria-label={`Personalizar a ${selected.name}`}>
-                <strong>{selected.name}</strong>
-                <IconEdit size={15} />
-                <Wellbeing pet={selected} now={now} compact />
-              </button>
-              <nav className="w-dock" aria-label="Acciones">
-                <button type="button" onClick={() => setPanel('cuidar')}>
-                  <IconCare />
-                  Cuidar
-                </button>
-                <button type="button" onClick={() => setPlaying(true)}>
-                  <IconBall />
-                  Jugar
-                </button>
-                <button type="button" onClick={() => decorate()}>
-                  <IconDecorate />
-                  Decorar
-                </button>
-                <button type="button" onClick={() => setPanel('actividades')}>
-                  <IconTimer />
-                  Actividades
-                </button>
-                <button type="button" onClick={() => openShop('comida')}>
-                  <IconShop />
-                  Tienda
-                </button>
-              </nav>
-            </>
-          )}
+      {/* Quién es y cómo está: aparece un momento al tocar a la mascota */}
+      {selected && near && !panel && !playing && !session && (
+        <div className="w-card" role="status">
+          <strong>{selected.name}</strong>
+          <Wellbeing pet={selected} now={now} compact />
         </div>
       )}
+      {selected && playing && !panel && !session && (
+        <div className="w-play">
+          <button type="button" className="btn primary small-btn" onClick={() => sim.throwBall(selected.id) || say('Coloca una pelota en la habitación para jugar.')}>
+            <IconBall size={18} /> Lanzar
+          </button>
+          <button type="button" className="btn secondary small-btn" onClick={() => world.inRoom.forEach((p) => sim.call(p.id))}>
+            <IconCall size={18} /> Llamar
+          </button>
+          <button type="button" className="icon-btn" aria-label="Dejar de jugar" onClick={() => setPlaying(false)}>
+            <IconClose size={18} />
+          </button>
+        </div>
+      )}
+      {selected && panel === 'menu' && <MenuPanel pets={world.inRoom} selected={selected} now={now} onSelect={(id) => void selectPet(id)} onOpen={open} onCustomize={() => setPanel('mascota')} onClose={close} />}
 
       {first && (
         <div className="w-first">
@@ -369,7 +344,24 @@ export function WorldScreen() {
           onSave={() => act(saveRoom(draft.room).then(close))}
         />
       )}
-      {selected && panel === 'actividades' && <ActivitiesPanel pet={selected} pets={world.pets} walk={world.walk} now={now} onStarted={() => setPanel(null)} onError={say} onClose={close} />}
+      {selected && (panel === 'actividades' || panel === 'paseos') && <ActivitiesPanel show={panel} pet={selected} pets={world.pets} walk={world.walk} now={now} onStarted={() => setPanel(null)} onError={say} onClose={close} />}
+      {selected && panel === 'inventario' && (
+        <InventoryPanel
+          owned={world.owned}
+          petName={selected.name}
+          onFeed={feedNow}
+          onWear={() => setPanel('mascota')}
+          onPlace={(item) => {
+            const placed = room.items.filter((p) => p.itemId === item.id);
+            // Si ya están todos colocados, se elige el que hay en lugar de poner uno que no se tiene
+            if (placed.length < quantity(world.owned, item.id)) return decorate(item);
+            decorate();
+            setDraft({ room, uid: placed[0]?.uid ?? null });
+          }}
+          onShop={openShop}
+          onClose={close}
+        />
+      )}
       {panel === 'ajustes' && <SettingsPanel view={world.view} onView={(v) => act(saveView(v))} onClose={close} />}
     </div>
   );

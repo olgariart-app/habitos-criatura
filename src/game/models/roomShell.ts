@@ -151,7 +151,7 @@ export function roomShell(style: RoomStyle): RoomShell {
       view.position.y = on ? -0.85 : 1.75;
     },
     setDaylight(k) {
-      ceilingMat.emissiveIntensity = 0.06 + 0.34 * k;
+      ceilingMat.emissiveIntensity = 0.26 + 0.2 * k;
       sunMat.opacity = style.exterior === 'exterior-espacio' ? 0 : 0.3 * k;
       const step = Math.round(k * 12) / 12;
       if (step === drawn) return;

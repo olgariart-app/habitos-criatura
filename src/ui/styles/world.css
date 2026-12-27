@@ -26,121 +26,137 @@
   color: var(--muted);
   font-weight: 500;
 }
-/* Los controles se apartan mientras se acaricia, se come o se mira alrededor */
-.w-top,
-.w-bottom {
-  transition:
-    opacity 0.3s ease,
-    transform 0.35s var(--ease);
+/* Todo lo que flota se aparta mientras se acaricia o se mira alrededor */
+.w-round,
+.w-hello {
+  transition: opacity 0.3s ease;
 }
-.world.busy .w-top {
+.world.busy :is(.w-round, .w-hello) {
   opacity: 0;
-  transform: translateY(-14px);
   pointer-events: none;
 }
-.world.busy .w-bottom {
-  opacity: 0;
-  transform: translateY(18px);
-  pointer-events: none;
+/* Dentro de Mi mundo no hay barra de secciones: se sale con la flecha */
+.world {
+  --bottom: max(env(safe-area-inset-bottom), 14px);
 }
-
-.w-top {
-  position: absolute;
-  z-index: 2;
-  top: calc(env(safe-area-inset-top) + 10px);
-  left: 12px;
-  right: 12px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  pointer-events: none;
-}
-.w-top > * {
-  pointer-events: auto;
-}
-.w-top .wallet-pill,
-.w-top .icon-btn {
-  background: var(--surface);
-  box-shadow: var(--e3);
-}
-.w-top .icon-btn {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-}
-.w-pets {
-  display: flex;
-  gap: 6px;
-  margin-left: auto;
-  padding: 3px;
-  max-width: 100%;
-  overflow-x: auto;
-  scrollbar-width: none;
-  border-radius: 999px;
-  background: var(--surface);
-  box-shadow: var(--e3);
-}
-.w-pets::-webkit-scrollbar {
+.shell:has(.world) :is(.tabbar, .banner) {
   display: none;
 }
-.w-pets button,
-.w-pets a {
-  flex: none;
+.w-round {
+  position: absolute;
+  z-index: 2;
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
+  width: 48px;
+  height: 48px;
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: none;
-  color: var(--muted);
-  opacity: 0.72;
-  transition:
-    background 0.2s,
-    opacity 0.2s;
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  color: var(--ink);
+  box-shadow: var(--e3);
 }
-.w-pets button.on {
-  background: var(--soft);
-  box-shadow: inset 0 0 0 2px var(--accent);
-  opacity: 1;
+.w-exit {
+  top: calc(env(safe-area-inset-top) + 12px);
+  left: 16px;
 }
-
-.w-bottom {
-  position: absolute;
-  z-index: 2;
-  left: 12px;
-  right: 12px;
+.w-menu {
+  right: 18px;
   bottom: calc(var(--bottom) + 10px);
-  max-width: 536px;
-  margin: 0 auto;
-  display: grid;
-  gap: 8px;
-  justify-items: center;
+  width: 56px;
+  height: 56px;
+}
+.w-menu.dot::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--sun);
 }
 .w-card {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: calc(var(--bottom) + 10px);
   display: grid;
-  border: 0;
-  grid-template-columns: auto auto;
-  align-items: center;
-  justify-content: start;
-  gap: 3px 6px;
-  width: min(100%, 236px);
-  padding: 9px 15px 11px;
-  border-radius: 18px;
+  gap: 4px;
+  width: 210px;
+  padding: 10px 17px 13px;
+  transform: translateX(-50%);
+  border-radius: 20px;
   background: var(--surface);
   box-shadow: var(--e3);
-  text-align: left;
+  pointer-events: none;
+  animation: fade 0.3s ease;
 }
 .w-card > strong {
   font-size: 20px;
   line-height: 1.1;
   font-weight: 400;
 }
-.w-card > .icon {
-  color: var(--muted);
+
+/* ---------- Menú ---------- */
+.w-who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
 }
-.w-card .w-well {
+.w-who > button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: var(--inset);
+  overflow: hidden;
+}
+.w-who > button.on {
+  border-color: var(--accent);
+}
+.w-who .w-well {
+  flex: 1;
+  min-width: 0;
+  margin-left: 6px;
+}
+.w-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+}
+/* El menú se ve entero, sin desplazarlo */
+.w-panel:has(.w-options) {
+  max-height: 64%;
+}
+.w-options > * {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 7px;
+  min-height: 76px;
+  padding: 10px 4px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--inset);
+  color: var(--ink);
+  font-size: 14px;
+  text-decoration: none;
+  transition: transform 0.18s var(--ease);
+}
+.w-options > *:active {
+  transform: scale(0.96);
+}
+.w-options .icon {
+  color: var(--accent);
+}
+
+.w-well {
   grid-column: 1 / -1;
   width: 100%;
 }
@@ -191,63 +207,25 @@
   background: var(--mid);
 }
 
-.w-dock {
-  display: flex;
-  justify-content: space-between;
-  gap: 2px;
-  width: 100%;
-  max-width: 420px;
-  padding: 6px;
-  border-radius: 26px;
-  background: var(--surface);
-  box-shadow: var(--e3);
-}
-.w-dock button {
-  flex: 1 1 0;
-  display: grid;
-  justify-items: center;
-  gap: 3px;
-  min-width: 0;
-  min-height: 56px;
-  padding: 8px 2px 6px;
-  border: 0;
-  border-radius: 18px;
-  background: none;
-  font-size: 12.5px;
-  font-weight: 400;
-}
-.w-dock button:active {
-  background: var(--inset);
-}
-.w-dock button .icon {
-  color: var(--ink);
-}
-
 .w-play {
-  display: grid;
-  gap: 8px;
-  padding: 12px;
-  border-radius: 26px;
-  background: var(--surface);
-  box-shadow: var(--e3);
-  text-align: center;
-}
-.w-play p {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 500;
-}
-.w-play > div {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: calc(var(--bottom) + 10px);
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 8px;
+  padding: 9px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--e3);
 }
 
 .w-toast {
   position: absolute;
   z-index: 6;
-  top: calc(env(safe-area-inset-top) + 66px);
+  top: calc(env(safe-area-inset-top) + 70px);
   left: 50%;
   width: max-content;
   max-width: calc(100% - 40px);
@@ -287,12 +265,6 @@
     transform: translateY(60%);
     opacity: 0;
   }
-}
-/* La barra de secciones deja sitio al panel */
-.shell:has(.with-panel) .tabbar {
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(100%);
 }
 .w-panel-head {
   display: flex;
@@ -711,8 +683,8 @@
 .w-hello {
   position: absolute;
   z-index: 3;
-  top: calc(env(safe-area-inset-top) + 62px);
-  left: 12px;
+  top: calc(env(safe-area-inset-top) + 15px);
+  left: 74px;
 }
 .w-help {
   display: grid;
