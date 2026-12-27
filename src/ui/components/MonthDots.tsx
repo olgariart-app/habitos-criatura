@@ -66,7 +66,7 @@ export function MonthDots({
               aria-label={label}
               onClick={() => onSelect(d)}
             >
-              <i className={`lv-${lvl}`}>{d === today && Number(d.slice(8))}</i>
+              <i className={`lv-${lvl}`}>{Number(d.slice(8))}</i>
             </button>
           );
         })}

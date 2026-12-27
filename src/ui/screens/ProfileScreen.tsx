@@ -7,7 +7,7 @@ import type { Category } from '../../core/types';
 import { getDB } from '../../data/db';
 import { useCategories, useHabits } from '../../data/habitsRepo';
 import { CategoryCard, CategoryEditor, DissolveCategory, NewCategoryCard } from '../components/Categories';
-import { setSetting, type Theme } from '../../data/settingsRepo';
+import { COLORS, setSetting, type AppColor, type Theme } from '../../data/settingsRepo';
 import { APP_VERSION, BUILD_TIME, useAppStatus } from '../appStatus';
 import { IconBell, IconData, IconPalette, IconRight, IconTags, IconUser } from '../components/Icons';
 import { SubHeader } from '../components/SubHeader';
@@ -57,7 +57,7 @@ export function ProfileScreen() {
           title="Datos y copias de seguridad"
           desc={s.lastExportAt ? `Última copia: ${fmtDateTime(s.lastExportAt)}` : 'Aún no has exportado ninguna copia'}
         />
-        <MenuRow to="/perfil/apariencia" icon={<IconPalette />} title="Apariencia" desc="Claro, oscuro o automático" />
+        <MenuRow to="/perfil/apariencia" icon={<IconPalette />} title="Apariencia" desc="Color de la app, claro u oscuro" />
       </ul>
       {s.backupDue && (
         <p className="muted small center">
@@ -188,32 +188,50 @@ const THEMES: { id: Theme; name: string }[] = [
   { id: 'oscuro', name: 'Oscuro' },
 ];
 
+const COLOR_NAMES: Record<AppColor, string> = { verde: 'Verde', azul: 'Azul', violeta: 'Violeta', malva: 'Malva', arcilla: 'Arcilla', grafito: 'Grafito' };
+
+/** Miniatura de la app con un color y un modo: usa los mismos tonos que la app de verdad. */
+function Mini({ color, dark }: { color: AppColor; dark: boolean }) {
+  return (
+    <span className="mini" data-color={color} data-theme={dark ? 'oscuro' : 'claro'}>
+      <i />
+      <i />
+      <i />
+    </span>
+  );
+}
+
 export function ProfileAppearanceScreen() {
-  const s = useAppStatus();
+  const { settings } = useAppStatus();
+  const dark = document.documentElement.dataset.theme === 'oscuro';
   return (
     <>
       <SubHeader title="Apariencia" />
       <section className="card">
-        <h2>Tema</h2>
-        <p className="muted small">En automático, la app cambia a la vez que el modo claro u oscuro del iPhone.</p>
-        <div className="themes" role="radiogroup" aria-label="Tema">
+        <h2>Color</h2>
+        <div className="looks" role="radiogroup" aria-label="Color">
+          {COLORS.map((c) => (
+            <button key={c} role="radio" aria-checked={settings.color === c} className={`look ${settings.color === c ? 'on' : ''}`} onClick={() => void setSetting(getDB(), 'color', c)}>
+              <Mini color={c} dark={dark} />
+              {COLOR_NAMES[c]}
+            </button>
+          ))}
+        </div>
+      </section>
+      <section className="card">
+        <h2>Claro u oscuro</h2>
+        <div className="looks" role="radiogroup" aria-label="Claro u oscuro">
           {THEMES.map((t) => (
-            <button
-              key={t.id}
-              role="radio"
-              aria-checked={s.settings.theme === t.id}
-              className={`theme-opt ${s.settings.theme === t.id ? 'on' : ''}`}
-              onClick={() => void setSetting(getDB(), 'theme', t.id)}
-            >
-              <span className={`theme-mini ${t.id}`} aria-hidden="true">
-                <i />
-                <i />
-                <i />
+            <button key={t.id} role="radio" aria-checked={settings.theme === t.id} className={`look ${settings.theme === t.id ? 'on' : ''}`} onClick={() => void setSetting(getDB(), 'theme', t.id)}>
+              <span className="mini-pair">
+                {t.id !== 'oscuro' && <Mini color={settings.color} dark={false} />}
+                {t.id !== 'claro' && <Mini color={settings.color} dark />}
               </span>
               {t.name}
             </button>
           ))}
         </div>
+        <p className="muted small">En automático, la app cambia a la vez que el modo claro u oscuro del iPhone.</p>
       </section>
     </>
   );

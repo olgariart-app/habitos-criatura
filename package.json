@@ -1,6 +1,6 @@
 {
   "name": "habitos-criatura",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "description": "App personal de hábitos con una criatura virtual (PWA)",
   "scripts": {
     "dev": "vite --host",
@@ -11,6 +11,7 @@
   },
   "license": "UNLICENSED",
   "dependencies": {
+    "@fontsource-variable/outfit": "^5.3.1",
     "@react-three/fiber": "^9.8.2",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",
@@ -20,8 +21,6 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
-    "@fontsource-variable/newsreader": "^6.0.0",
-    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
     "@gltf-transform/core": "^4.5.1",
     "@gltf-transform/extensions": "^4.5.1",
     "@gltf-transform/functions": "^4.5.1",

@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect } from 'react';
 import { HashRouter, NavLink, Navigate, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router';
-import { IconData, TabHabits, TabProfile, TabStats, TabWorld } from './components/Icons';
+import { IconData, IconHabits, IconProfile, IconStats, IconWorld } from './components/Icons';
 import { Snackbar } from './components/Snackbar';
+import { applyAppearance, paintStatusBar } from './appearance';
 import { useAppStatus } from './appStatus';
 import { HabitsScreen } from './screens/HabitsScreen';
 import { HabitFormScreen } from './screens/HabitFormScreen';
@@ -29,32 +30,31 @@ function BackupBanner() {
 }
 
 const TABS = [
-  { to: '/habitos', label: 'Hábitos', Icon: TabHabits },
-  { to: '/mundo', label: 'Mi mundo', Icon: TabWorld },
-  { to: '/evolucion', label: 'Evolución', Icon: TabStats },
-  { to: '/perfil', label: 'Perfil', Icon: TabProfile },
+  { to: '/habitos', label: 'Hábitos', Icon: IconHabits },
+  { to: '/mundo', label: 'Mi mundo', Icon: IconWorld },
+  { to: '/evolucion', label: 'Evolución', Icon: IconStats },
+  { to: '/perfil', label: 'Perfil', Icon: IconProfile },
 ];
 
 function Shell() {
-  const { settings } = useAppStatus();
+  const { settings, loaded } = useAppStatus();
   const { pathname } = useLocation();
   const navigation = useNavigationType();
   useLayoutEffect(() => {
     // Una sección nueva empieza arriba; al volver atrás se respeta la posición.
     if (navigation !== 'POP') window.scrollTo(0, 0);
   }, [pathname, navigation]);
+  const { theme, color } = settings;
   useEffect(() => {
-    // Los colores salen de variables CSS según data-theme; en «automático» manda el sistema.
-    const system = window.matchMedia('(prefers-color-scheme: dark)');
-    const apply = () => {
-      const dark = settings.theme === 'oscuro' || (settings.theme === 'auto' && system.matches);
-      document.documentElement.dataset.theme = dark ? 'oscuro' : 'claro';
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#16171e' : '#f7f2ec');
-    };
+    if (!loaded) return;
+    const apply = () => applyAppearance({ theme, color });
     apply();
+    const system = window.matchMedia('(prefers-color-scheme: dark)');
     system.addEventListener('change', apply);
     return () => system.removeEventListener('change', apply);
-  }, [settings.theme]);
+  }, [loaded, theme, color]);
+  // La franja de arriba del iPhone lleva el color de la cabecera de cada pantalla.
+  useEffect(() => paintStatusBar(pathname === '/habitos'), [pathname, loaded, theme, color]);
   return (
     <div className="shell">
       <BackupBanner />

@@ -3,8 +3,8 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  color: #8a5608;
-  background: var(--sun);
+  color: var(--accent);
+  background: var(--soft);
 }
 .wallet-pill {
   flex: none;
@@ -13,13 +13,11 @@
   gap: 7px;
   min-height: 44px;
   padding: 6px 11px 6px 9px;
-  border: 1px solid var(--edge);
   border-radius: 999px;
-  background: var(--surface-solid);
-  box-shadow: var(--e2);
+  background: var(--surface);
   color: var(--ink);
   text-decoration: none;
-  font-size: 17px;
+  font-size: 16px;
   font-variant-numeric: tabular-nums;
 }
 .wallet-pill .coin {
@@ -27,7 +25,7 @@
   height: 26px;
 }
 .wallet-pill strong {
-  font-weight: 600;
+  font-weight: 400;
 }
 .grade-chip {
   display: grid;
@@ -36,17 +34,16 @@
   height: 28px;
   padding: 0 7px;
   border-radius: 999px;
-  background: var(--violet-soft);
-  color: var(--violet-ink);
+  background: var(--soft);
+  color: var(--accent);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .grade-chip.big {
   flex: none;
   min-width: 42px;
   height: 42px;
-  border-radius: 11px;
-  font-family: var(--serif);
+  border-radius: 16px;
   font-size: 18px;
 }
 
@@ -62,12 +59,11 @@
   place-items: center;
   width: 58px;
   height: 58px;
-  border-radius: 14px;
-  background: var(--violet-soft);
-  color: var(--violet-ink);
-  font-family: var(--serif);
+  border-radius: 20px;
+  background: var(--soft);
+  color: var(--accent);
   font-size: 25px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .grade-main {
   flex: 1;
@@ -76,10 +72,9 @@
   gap: 7px;
 }
 .grade-main strong {
-  font-family: var(--serif);
   font-size: 21px;
   line-height: 1.1;
-  font-weight: 600;
+  font-weight: 500;
 }
 .grade-main small {
   font-size: 12.5px;
@@ -107,7 +102,7 @@
   align-items: center;
   gap: 5px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -130,7 +125,7 @@
 }
 .credit-table .icon,
 .credit-inline .icon {
-  color: var(--sun-ink);
+  color: var(--accent);
 }
 .credit-table {
   margin-bottom: 8px;
@@ -144,9 +139,8 @@
   font-variant-numeric: tabular-nums;
 }
 .level-table strong {
-  font-family: var(--serif);
   font-size: 17px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .level-table small {
   font-size: 12px;
@@ -165,7 +159,7 @@
 }
 .results strong {
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .results small {
   font-size: 13px;
@@ -185,20 +179,20 @@
   gap: 8px;
   padding: 11px 2px 9px;
   border: 1px solid transparent;
-  border-radius: 11px;
+  border-radius: 16px;
   background: var(--inset);
   font-size: 12px;
   line-height: 1.2;
-  font-weight: 600;
+  font-weight: 500;
 }
 .level .credit-inline {
   gap: 3px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .level.on {
-  border-color: var(--select);
-  background: var(--select-soft);
+  border-color: var(--accent);
+  background: var(--soft);
   color: var(--ink);
 }
 .coin .icon {

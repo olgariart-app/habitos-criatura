@@ -72,7 +72,7 @@ export function HabitCalendar({ habit, logs, today, weekStartsOn }: { habit: Hab
           );
         })}
       </div>
-      <p className="muted small">Verde: hecho. Verde claro: a medias. Atenuado: no tocaba o estaba en pausa.</p>
+      <p className="muted small">Color intenso: hecho. Color claro: a medias. Atenuado: no tocaba o estaba en pausa.</p>
 
       <div className="day-detail hab-day">
         <div>
