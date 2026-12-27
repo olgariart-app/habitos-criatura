@@ -15,7 +15,7 @@ src/
       wallet.ts         Créditos, experiencia y grados
       shop.ts           Reglas de compra e inventario
       wellbeing.ts      Bienestar según la última comida
-      pets.ts           Ficha de una mascota y plazas por grado
+      pets.ts           Ficha de un animal, colección y quién está en la sala
       room.ts           Habitación: medidas, estilo y colocación válida de objetos
       petSim.ts         COMPORTAMIENTO: qué hace cada mascota, por dónde va, pelotas y comida
       navigation.ts     Rutas por una cuadrícula interna, rodeando obstáculos
@@ -40,7 +40,7 @@ src/
 
 ## Cambiar los modelos 3D
 
-Las mascotas guardadas solo dicen su especie, color, marcas y accesorios. Para poner modelos
+Las mascotas guardadas solo dicen su especie, variedad y accesorios. Para poner modelos
 definitivos basta con otra función en `PET_MODELS` (`models/petModels.ts`) que rellene el mismo
 esqueleto `PetModel`; las animaciones y los accesorios funcionan igual y no se pierde nada.
 `engine/assets.ts` ya carga archivos GLB. Lo mismo vale para los muebles (`models/furniture.ts`).

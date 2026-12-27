@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect } from 'react';
 import { HashRouter, NavLink, Navigate, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router';
-import { IconData, IconHabits, IconProfile, IconStats, IconWorld } from './components/Icons';
+import { IconData, IconHabits, IconPaw, IconProfile, IconStats, IconWorld } from './components/Icons';
 import { Snackbar } from './components/Snackbar';
 import { applyAppearance, paintStatusBar } from './appearance';
 import { useAppStatus } from './appStatus';
@@ -9,6 +9,8 @@ import { HabitFormScreen } from './screens/HabitFormScreen';
 import { HabitDetailScreen } from './screens/HabitDetailScreen';
 import { AllHabitsScreen } from './screens/AllHabitsScreen';
 import { WorldScreen } from './screens/WorldScreen';
+import { AnimalsScreen } from './screens/AnimalsScreen';
+import { SpeciesScreen } from './screens/SpeciesScreen';
 import { StatsScreen } from './screens/StatsScreen';
 import { ProfileAccountScreen, ProfileAppearanceScreen, ProfileHabitsScreen, ProfileNotificationsScreen, ProfileScreen } from './screens/ProfileScreen';
 import { ProgressScreen } from './screens/ProgressScreen';
@@ -32,6 +34,7 @@ function BackupBanner() {
 const TABS = [
   { to: '/habitos', label: 'Hábitos', Icon: IconHabits },
   { to: '/mundo', label: 'Mi mundo', Icon: IconWorld },
+  { to: '/animales', label: 'Animales', Icon: IconPaw },
   { to: '/evolucion', label: 'Evolución', Icon: IconStats },
   { to: '/perfil', label: 'Perfil', Icon: IconProfile },
 ];
@@ -66,6 +69,8 @@ function Shell() {
           <Route path="/habitos/:id" element={<HabitDetailScreen />} />
           <Route path="/habitos/:id/editar" element={<HabitFormScreen />} />
           <Route path="/mundo" element={<WorldScreen />} />
+          <Route path="/animales" element={<AnimalsScreen />} />
+          <Route path="/animales/:species" element={<SpeciesScreen />} />
           <Route path="/evolucion" element={<StatsScreen />} />
           <Route path="/perfil" element={<ProfileScreen />} />
           <Route path="/perfil/progreso" element={<ProgressScreen />} />

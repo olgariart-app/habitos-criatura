@@ -36,7 +36,15 @@ export default defineConfig({
       workbox: {
         // Nombre propio de la caché: esta app y habitos-jardin se publican en el mismo dominio.
         cacheId: 'habitos-criatura',
-        globPatterns: ['**/*.{js,css,html,png,svg,webp,glb,woff2,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,png,svg,webp,woff2,webmanifest}'],
+        // Los modelos de los animales se guardan al verlos por primera vez: así la app no descarga los que nadie usa
+        runtimeCaching: [
+          {
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/habitos-criatura/') && url.pathname.endsWith('.glb'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'habitos-criatura-modelos', expiration: { maxEntries: 60 } },
+          },
+        ],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         skipWaiting: true,
         clientsClaim: true,

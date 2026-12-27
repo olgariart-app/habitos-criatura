@@ -49,15 +49,13 @@ const toes = (
     <ellipse cx="19.1" cy="11" rx="1.5" ry="2" />
   </>
 );
+const home = <path d="M4.500 11.200 12 4.800l7.500 6.400V18a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2z" />;
 export const IconWorld = icon(
   <>
-    {paw}
-    {toes}
+    {home}
+    <path d="M9.800 20v-4.300a2.200 2.200 0 0 1 4.400 0V20" />
   </>,
-  <>
-    {paw}
-    {toes}
-  </>,
+  home,
 );
 const columns = (
   <>
@@ -75,6 +73,16 @@ const bust = (
 );
 export const IconProfile = icon(bust, bust);
 export const IconUser = IconProfile;
+export const IconPaw = icon(
+  <>
+    {paw}
+    {toes}
+  </>,
+  <>
+    {paw}
+    {toes}
+  </>,
+);
 
 // --- Perfil ----------------------------------------------------------------------
 const tag = <path d="M4 12.4V6a2 2 0 0 1 2-2h6.4a2 2 0 0 1 1.4.6l5.6 5.6a2 2 0 0 1 0 2.8l-6.4 6.4a2 2 0 0 1-2.8 0l-5.6-5.6a2 2 0 0 1-.6-1.4z" />;

@@ -1,11 +1,8 @@
 // MI MUNDO. Une los datos guardados, el simulador de comportamiento y la escena 3D, y pone los
 // controles encima. La escena se descarga solo al abrir esta pantalla.
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import type { FoodItem, Item, ShopCategory } from '../../core/game/catalog/items';
-import { defaultLook, SPECIES } from '../../core/game/catalog/species';
-import { GRADES, MAX_PETS } from '../../core/game/config/economy';
-import { canAdopt, exoticOf, nextSlotGrade } from '../../core/game/pets';
 import { itemOf } from '../../core/game/catalog/items';
 import { findFreeSpot, type Room } from '../../core/game/room';
 import { breathAt } from '../../core/game/sessions';
@@ -13,23 +10,22 @@ import { PetSim } from '../../core/game/petSim';
 import type { GameViewProps, ViewMode, ViewPet } from '../../core/game/view';
 import { gradeFor } from '../../core/game/wallet';
 import { isTreated, moodOf, wellbeingAt } from '../../core/game/wellbeing';
-import { adoptPet, feedPet, rescuePet, saveRoom, saveView, selectPet, useWorld } from '../../data/game/worldRepo';
+import { feedPet, rescuePet, saveRoom, saveView, selectPet, useWorld } from '../../data/game/worldRepo';
 import { useWallet } from '../../data/game/walletRepo';
 import { loadGameView } from '../../game';
-import { IconBall, IconCall, IconCare, IconClose, IconDecorate, IconEdit, IconLock, IconPlus, IconSettings, IconShop, IconTimer, IconWalk } from '../components/Icons';
+import { IconBall, IconCall, IconCare, IconClose, IconDecorate, IconEdit, IconPaw, IconSettings, IconShop, IconTimer, IconWalk } from '../components/Icons';
 import { WalletPill } from '../components/WalletPill';
 import { ActivitiesPanel } from '../world/ActivitiesPanel';
-import { AdoptPanel, type Candidate } from '../world/AdoptPanel';
 import { CarePanel, Wellbeing } from '../world/CarePanel';
 import { DecoratePanel, draftError, moveItem, type Draft } from '../world/DecoratePanel';
-import { PetFace } from '../world/PetFace';
+import { PetFace } from '../world/PetImage';
 import { PetPanel } from '../world/PetPanel';
 import { SessionOverlay } from '../world/SessionOverlay';
 import { SettingsPanel } from '../world/SettingsPanel';
 import { ShopPanel } from '../world/ShopPanel';
 
 const GameView = lazy(loadGameView);
-type PanelId = 'cuidar' | 'mascota' | 'adoptar' | 'tienda' | 'decorar' | 'actividades' | 'ajustes';
+type PanelId = 'cuidar' | 'mascota' | 'tienda' | 'decorar' | 'actividades' | 'ajustes';
 
 /** La habitación con un producto de la tienda puesto, para verlo antes de comprarlo. */
 function withPreview(room: Room, item: Item | null): Room {
@@ -58,14 +54,12 @@ function useNow(ms: number): Date {
 }
 
 export function WorldScreen() {
-  const navigate = useNavigate();
   const world = useWorld();
   const wallet = useWallet();
   const now = useNow(30_000);
   const [sim] = useState(() => new PetSim());
   const [panel, setPanel] = useState<PanelId | null>(null);
   const [playing, setPlaying] = useState(false);
-  const [candidate, setCandidate] = useState<Candidate>({ species: 'gato', look: defaultLook('gato') });
   const [near, setNear] = useState(false); // primer plano: caricias y comida
   const [quiet, setQuiet] = useState(false); // con un gesto en marcha los controles se apartan
   const [shopAt, setShopAt] = useState<ShopCategory>('comida');
@@ -94,17 +88,15 @@ export function WorldScreen() {
     [],
   );
 
-  const pets = world?.pets;
+  const pets = world?.inRoom;
   const first = pets?.length === 0;
-  const adopting = first || panel === 'adoptar';
   const selected = pets?.find((p) => p.id === world?.selected) ?? pets?.[0];
 
   // --- Del dato guardado al simulador y a la escena
   const viewPets = useMemo<ViewPet[]>(() => {
-    if (adopting) return [{ id: `nueva-${candidate.species}`, species: candidate.species, look: candidate.look, worn: {} }];
     // Un accesorio de la tienda se prueba en la mascota elegida.
-    return (pets ?? []).map(({ id, species, look, worn }) => ({ id, species, look, worn: preview?.kind === 'accesorio' && id === selected?.id ? { ...worn, [preview.slot]: preview.id } : worn }));
-  }, [adopting, candidate, pets, preview, selected?.id]);
+    return (pets ?? []).map(({ id, species, variety, worn }) => ({ id, species, variety, worn: preview?.kind === 'accesorio' && id === selected?.id ? { ...worn, [preview.slot]: preview.id } : worn }));
+  }, [pets, preview, selected?.id]);
   const itemsKey = world && JSON.stringify(world.room.items);
   const room = world?.room;
   const shown = useMemo(() => draft?.room ?? (room && withPreview(room, preview)), [draft, room, preview]);
@@ -113,15 +105,11 @@ export function WorldScreen() {
     // Solo cuando cambian de verdad los objetos: volver a ponerlos detendría a las mascotas.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sim, itemsKey]);
-  const inputs = adopting
-    ? viewPets.map((p) => ({ id: p.id, species: p.species, mood: 'activo' as const, treated: false }))
-    : (pets ?? []).map((p) => ({ id: p.id, species: p.species, mood: moodOf(wellbeingAt(p.fed, now)), treated: isTreated(p.fed, now) }));
+  const inputs = (pets ?? []).map((p) => ({ id: p.id, species: p.species, mood: moodOf(wellbeingAt(p.fed, now)), treated: isTreated(p.fed, now) }));
   const inputsKey = JSON.stringify(inputs);
   useMemo(() => {
-    if (!room) return;
-    sim.setPets(JSON.parse(inputsKey) as typeof inputs);
-    if (adopting) sim.call(sim.pets[0].id);
-  }, [sim, inputsKey, adopting, !room]);
+    if (room) sim.setPets(JSON.parse(inputsKey) as typeof inputs);
+  }, [sim, inputsKey, !room]);
 
   // --- Actividad compartida
   const session = world?.session ?? null;
@@ -147,11 +135,9 @@ export function WorldScreen() {
   if (!world || !room || !shown) return <div className="world" />;
 
   const grade = gradeFor(wallet?.xp ?? 0).current.grade;
-  const slots = MAX_PETS[grade];
-  const next = GRADES.find((g) => g.grade === nextSlotGrade(world.pets.length));
   const trying = panel === 'tienda' && preview?.kind === 'accesorio';
-  const mode: ViewMode = draft ? 'decorar' : adopting || panel === 'mascota' || near || trying ? 'cerca' : playing || (panel === 'tienda' && preview) ? 'amplia' : session ? 'seguir' : world.view;
-  const covered = first || panel ? 0.42 : 0;
+  const mode: ViewMode = draft ? 'decorar' : panel === 'mascota' || near || trying ? 'cerca' : playing || (panel === 'tienda' && preview) ? 'amplia' : session ? 'seguir' : world.view;
+  const covered = panel ? 0.42 : 0;
   const busy = quiet || near;
 
   const close = () => {
@@ -202,11 +188,10 @@ export function WorldScreen() {
     edit: draft ? { uid: draft.uid, valid: draftError(draft.room)?.uid !== draft.uid } : undefined,
     onPickItem: (uid) => setDraft((d) => d && { ...d, uid }),
     onDragItem: (uid, at) => setDraft((d) => d && moveItem(d, uid, at)),
-    focusId: adopting ? viewPets[0].id : (sessionPetId ?? selected?.id ?? null),
+    focusId: sessionPetId ?? selected?.id ?? null,
     covered,
     onReady: () => setReady(true),
     onTapPet: (id) => {
-      if (adopting) return sim.stroke(id);
       if (session) return sim.stroke(id);
       if (id !== selected?.id) return void selectPet(id);
       sim.stroke(id);
@@ -214,7 +199,7 @@ export function WorldScreen() {
     },
     onGesture: (kind) => {
       setQuiet(kind !== null);
-      if (kind === 'caricia' && !panel && !adopting && !session) {
+      if (kind === 'caricia' && !panel && !session) {
         clearTimeout(nearTimer.current);
         setNear(true);
       } else if (kind === null && near) closeUp(1800);
@@ -225,13 +210,13 @@ export function WorldScreen() {
       if (selected && !session) sim.goTo(selected.id, at);
     },
     onThrow: (dir) => {
-      if (adopting || !selected || session) return;
+      if (!selected || session) return;
       sim.throwBall(selected.id, dir);
     },
   };
 
   return (
-    <div className={`world ${busy ? 'busy' : ''} ${panel || first || session ? 'with-panel' : ''}`}>
+    <div className={`world ${busy ? 'busy' : ''} ${panel || session ? 'with-panel' : ''}`}>
       <div className={`w-scene ${ready ? 'ready' : ''}`}>
         <Suspense fallback={null}>
           <GameView {...view} />
@@ -244,26 +229,14 @@ export function WorldScreen() {
           <WalletPill />
           {!first && (
             <div className="w-pets" role="radiogroup" aria-label="Mascota en primer plano">
-              {world.pets.map((p) => (
+              {world.inRoom.map((p) => (
                 <button key={p.id} type="button" role="radio" aria-checked={p.id === selected?.id} aria-label={p.name} className={p.id === selected?.id ? 'on' : ''} onClick={() => selectPet(p.id)}>
-                  <PetFace species={p.species} look={p.look} />
+                  <PetFace variety={p.variety} />
                 </button>
               ))}
-              {world.pets.length < MAX_PETS[5] && (
-                <button
-                  type="button"
-                  className="add"
-                  aria-label="Añadir otra mascota"
-                  onClick={() => {
-                    if (!canAdopt(world.pets.length, grade)) return say(`Tu grado permite ${slots} mascotas. La siguiente plaza llega en el grado ${next?.roman}, ${next?.name}.`);
-                    const free = SPECIES.find((s) => !exoticOf(s.id) && !world.pets.some((p) => p.species === s.id)) ?? SPECIES[0];
-                    setCandidate({ species: free.id, look: defaultLook(free.id) });
-                    setPanel('adoptar');
-                  }}
-                >
-                  {canAdopt(world.pets.length, grade) ? <IconPlus size={18} /> : <IconLock size={16} />}
-                </button>
-              )}
+              <Link to="/animales" className="add" aria-label="Elegir quién está en la sala">
+                <IconPaw size={20} />
+              </Link>
             </div>
           )}
           {!first && (
@@ -295,7 +268,7 @@ export function WorldScreen() {
                 <button type="button" className="btn primary small-btn" onClick={() => sim.throwBall(selected.id) || say('Coloca una pelota en la habitación para jugar.')}>
                   <IconBall size={18} /> Lanzar
                 </button>
-                <button type="button" className="btn secondary small-btn" onClick={() => world.pets.forEach((p) => sim.call(p.id))}>
+                <button type="button" className="btn secondary small-btn" onClick={() => world.inRoom.forEach((p) => sim.call(p.id))}>
                   <IconCall size={18} /> Llamar
                 </button>
                 <button type="button" className="icon-btn" aria-label="Dejar de jugar" onClick={() => setPlaying(false)}>
@@ -337,24 +310,14 @@ export function WorldScreen() {
         </div>
       )}
 
-      {adopting && (
-        <AdoptPanel
-          value={candidate}
-          first={first}
-          credits={wallet?.credits ?? 0}
-          grade={grade}
-          onChange={(species, color) => setCandidate((c) => ({ species, look: color ? { ...c.look, color } : species === c.species ? c.look : defaultLook(species) }))}
-          onAdopt={(name) =>
-            adoptPet(candidate.species, name, candidate.look).then(
-              (id) => {
-                setPanel(null);
-                setTimeout(() => sim.call(id), 400); // ya en la habitación, se acerca a saludar
-              },
-              (e: Error) => say(e.message),
-            )
-          }
-          onClose={() => (first ? navigate('/habitos') : setPanel(null))}
-        />
+      {first && (
+        <div className="w-first">
+          <h2>La sala está lista</h2>
+          <p>Solo falta alguien que la disfrute.</p>
+          <Link to="/animales" className="btn primary">
+            Elegir mi primer animal
+          </Link>
+        </div>
       )}
       {selected && panel === 'cuidar' && (
         <CarePanel

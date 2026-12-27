@@ -5,3 +5,6 @@ export const loadGameView = () => import('./GameView');
 
 /** Dibuja el retrato de una mascota (imagen fija) para otras pantallas; también diferido. */
 export const loadPortrait = () => import('./portrait');
+
+/** Visor de un animal del catálogo, que se gira con el dedo; también diferido. */
+export const loadPetStage = () => import('./petStage');

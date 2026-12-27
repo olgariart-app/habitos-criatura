@@ -463,10 +463,10 @@ p.muted.small {
   bottom: 0;
   height: var(--bottom);
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 134px));
+  grid-template-columns: repeat(5, minmax(0, 118px));
   justify-content: center;
   align-items: start;
-  padding: 0 8px;
+  padding: 0 4px;
   background: var(--bg);
   z-index: 10;
   transition:

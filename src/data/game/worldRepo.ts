@@ -1,12 +1,13 @@
 // Mascotas, inventario, habitación, actividades y paseos en la base de datos.
 //
-// Claves de la tabla `game`: `pet:<id>`, `own:<producto>`, `room`, `selected`, `session`,
+// Claves de la tabla `game`: `pet:<id>`, `own:<producto>`, `room`, `in-room`, `selected`, `session`,
 // `session-log:<id>`, `view`, `walk`, `walk-log:<id>`. Todo entra en la copia de seguridad.
 import { useLiveQuery } from 'dexie-react-hooks';
 import { itemOf, type WearSlot } from '../../core/game/catalog/items';
-import { defaultLook, SPECIES, type Look, type SpeciesId } from '../../core/game/catalog/species';
+import { varietyOf, type VarietyId } from '../../core/game/catalog/species';
+import { ROOM_LIMIT } from '../../core/game/config/economy';
 import { WELLBEING } from '../../core/game/config/wellbeing';
-import { adoptState, canAdopt, cleanName, exoticOf, type Pet } from '../../core/game/pets';
+import { adoptState, cleanName, moveInRoom, petsInRoom, priceOf, readPet, settle, type Pet } from '../../core/game/pets';
 import { sanitizeRoom, type Room } from '../../core/game/room';
 import { sessionInfo, type Session, type SessionRecord } from '../../core/game/sessions';
 import { contentsOf, quantity, REFUSALS, shopState } from '../../core/game/shop';
@@ -19,28 +20,30 @@ import { readWallet, SPEND } from './walletRepo';
 
 const PET = 'pet:';
 const OWN = 'own:';
+const IN_ROOM = 'in-room';
 const newId = () => crypto.randomUUID();
 
 // --- Lectura ---------------------------------------------------------------------------
 
-export type World = { pets: Pet[]; selected: string | null; owned: Map<string, number>; room: Room; session: Session | null; walk: OngoingWalk | null; /** Cámara habitual. */ view: 'seguir' | 'amplia' };
-
-const known = new Set(SPECIES.map((s) => s.id));
+export type World = { /** Toda la colección. */ pets: Pet[]; /** Los que están en la sala, tres como mucho. */ inRoom: Pet[]; /** El que se está cuidando, siempre de los de la sala. */ selected: string | null; owned: Map<string, number>; room: Room; session: Session | null; walk: OngoingWalk | null; /** Cámara habitual. */ view: 'seguir' | 'amplia' };
 
 export async function readWorld(db: AppDB): Promise<World> {
-  const [pets, owned, room, selected, session, walk, view] = await Promise.all([
+  const [pets, owned, room, inside, selected, session, walk, view] = await Promise.all([
     getGameGroup<Pet>(db, PET),
     getGameGroup<number>(db, OWN),
     getGameValue<Room>(db, 'room'),
+    getGameValue<string[]>(db, IN_ROOM),
     getGameValue<string>(db, 'selected'),
     getGameValue<Session | null>(db, 'session'),
     getGameValue<OngoingWalk | null>(db, 'walk'),
     getGameValue<string>(db, 'view'),
   ]);
-  const list = [...pets.values()].filter((p) => known.has(p.species)).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  const list = [...pets.values()].flatMap((p) => readPet(p) ?? []).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  const inRoom = petsInRoom(list, inside);
   return {
     pets: list,
-    selected: list.find((p) => p.id === selected)?.id ?? list[0]?.id ?? null,
+    inRoom,
+    selected: inRoom.find((p) => p.id === selected)?.id ?? inRoom[0]?.id ?? null,
     owned,
     room: sanitizeRoom(room, owned),
     session: session ?? null,
@@ -55,7 +58,8 @@ export const useWorld = (): World | undefined => useLiveQuery(() => readWorld(ge
 const write = <T>(db: AppDB, fn: () => Promise<T>) => db.transaction('rw', db.game, fn);
 
 async function getPet(db: AppDB, id: string): Promise<Pet> {
-  const p = await getGameValue<Pet>(db, PET + id);
+  const saved = await getGameValue<Pet>(db, PET + id);
+  const p = saved && readPet(saved);
   if (!p) throw new Error('Esta mascota ya no está.');
   return p;
 }
@@ -63,34 +67,37 @@ const patchPet = (db: AppDB, id: string, change: (p: Pet) => Pet) => write(db, a
 
 // --- Mascotas ----------------------------------------------------------------------------
 
-/** Adopta y, si es exótica, descuenta sus créditos: las dos cosas o ninguna. */
-export function adoptPet(species: SpeciesId, name: string, look: Look = defaultLook(species), db = getDB(), now = new Date()): Promise<string> {
+/** Consigue un animal y descuenta su precio: las dos cosas o ninguna. Entra en la sala si queda sitio. */
+export function adoptPet(variety: VarietyId, name: string, db = getDB(), now = new Date()): Promise<{ id: string; inRoom: boolean }> {
   return write(db, async () => {
-    const [{ pets }, wallet] = await Promise.all([readWorld(db), readWallet(db)]);
-    const grade = gradeFor(wallet.xp).current.grade;
-    if (!canAdopt(pets.length, grade)) throw new Error('No quedan plazas libres en tu grado actual.');
-    const state = adoptState(species, wallet.credits, grade);
+    const [{ pets, inRoom }, wallet] = await Promise.all([readWorld(db), readWallet(db)]);
+    const v = varietyOf(variety);
+    const state = adoptState(v, pets.length, wallet.credits, gradeFor(wallet.xp).current.grade);
     if (state !== 'disponible') throw new Error(REFUSALS[state]);
-    const pet: Pet = {
-      id: newId(),
-      name: cleanName(name),
-      species,
-      look,
-      worn: {},
-      fed: { level: WELLBEING.initial, at: now.toISOString() },
-      createdAt: now.toISOString(),
-    };
-    const exotic = exoticOf(species);
-    if (exotic) await setGameValue(db, SPEND + newId(), { itemId: `mascota:${species}`, credits: exotic.price, at: now.toISOString() });
-    await setGameValue(db, PET + pet.id, pet);
-    await setGameValue(db, 'selected', pet.id);
-    return pet.id;
+    const enters = inRoom.length < ROOM_LIMIT;
+    const pet: Pet = { id: newId(), name: cleanName(name), species: v.species, variety, worn: {}, fed: { level: WELLBEING.initial, at: now.toISOString() }, createdAt: now.toISOString() };
+    const price = priceOf(v, pets.length);
+    if (price) await setGameValue(db, SPEND + newId(), { itemId: `mascota:${variety}`, credits: price, at: now.toISOString() });
+    await setGameValue(db, PET + pet.id, settle(pet, enters, now));
+    // Se guarda siempre: así uno nuevo no desplaza a nadie de los que ya estaban
+    await setGameValue(db, IN_ROOM, [...inRoom.map((p) => p.id), ...(enters ? [pet.id] : [])]);
+    if (enters) await setGameValue(db, 'selected', pet.id);
+    return { id: pet.id, inRoom: enters };
   });
 }
 
 export const selectPet = (id: string, db = getDB()) => setGameValue(db, 'selected', id);
 export const renamePet = (id: string, name: string, db = getDB()) => patchPet(db, id, (p) => ({ ...p, name: cleanName(name) }));
-export const setLook = (id: string, look: Partial<Look>, db = getDB()) => patchPet(db, id, (p) => ({ ...p, look: { ...p.look, ...look } }));
+
+/** Mete o saca de la sala a un animal. Los de fuera conservan todo y esperan tal como estaban. */
+export function setInRoom(id: string, enter: boolean, db = getDB(), now = new Date()): Promise<void> {
+  return write(db, async () => {
+    const { inRoom } = await readWorld(db);
+    const pet = await getPet(db, id);
+    await setGameValue(db, IN_ROOM, moveInRoom(inRoom.map((p) => p.id), id, enter));
+    await setGameValue(db, PET + id, settle(pet, enter, now));
+  });
+}
 
 /** Pone o quita un accesorio. Lo que se quita sigue en el inventario. */
 export function wearItem(id: string, slot: WearSlot, itemId: string | null, db = getDB()): Promise<void> {

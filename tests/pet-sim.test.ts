@@ -10,7 +10,7 @@ function seeded(seed: number) {
   return () => (s = (s * 16807) % 2147483647) / 2147483647;
 }
 const pet = (id: string, species: PetInput['species'], extra: Partial<PetInput> = {}): PetInput => ({ id, species, mood: 'activo', treated: false, ...extra });
-const THREE = [pet('a', 'boro'), pet('b', 'zuri'), pet('c', 'tiko')];
+const THREE = [pet('a', 'oso'), pet('b', 'zorro'), pet('c', 'perro')];
 
 function furnished(): Placed[] {
   let items = [...DEFAULT_ROOM.items];
@@ -81,8 +81,8 @@ describe('comportamiento autónomo', () => {
       return total;
     };
     const rest = ['dormir', 'sentarse', 'mueble'];
-    expect(time('boro', rest)).toBeGreaterThan(time('tiko', rest));
-    expect(time('tiko', ['pelota', 'juguete'])).toBeGreaterThan(time('boro', ['pelota', 'juguete']));
+    expect(time('oso', rest)).toBeGreaterThan(time('perro', rest));
+    expect(time('perro', ['pelota', 'juguete'])).toBeGreaterThan(time('oso', ['pelota', 'juguete']));
   });
 
   it('con hambre busca comida y juega menos; apática descansa más y no juega', () => {
@@ -90,7 +90,7 @@ describe('comportamiento autónomo', () => {
       let k = 0;
       let n = 0;
       for (const seed of [3, 5, 8]) {
-        const s = sim(furnished(), [pet('a', 'tiko', { mood })], seed);
+        const s = sim(furnished(), [pet('a', 'perro', { mood })], seed);
         run(s, 400, () => {
           n++;
           if (kinds.includes(s.pets[0].activity)) k++;
@@ -108,7 +108,7 @@ describe('comportamiento autónomo', () => {
 describe('interacciones', () => {
   it('acariciar funciona con cualquier bienestar', () => {
     for (const mood of ['activo', 'hambriento', 'apatico'] as const) {
-      const s = sim(undefined, [pet('a', 'boro', { mood })]);
+      const s = sim(undefined, [pet('a', 'oso', { mood })]);
       run(s, 1);
       s.stroke('a');
       expect(s.pets[0].activity).toBe('caricia');
@@ -161,7 +161,7 @@ describe('interacciones', () => {
 
   it('si quitas o mueves el mueble que usa, vuelve al suelo libre', () => {
     const items = furnished();
-    const s = sim(items, [pet('a', 'boro')], 4);
+    const s = sim(items, [pet('a', 'oso')], 4);
     let guard = 0;
     while (!(s.pets[0].y > 0.1 && s.pets[0].phase === 'hacer') && guard++ < 60000) s.step(1 / 30);
     const uid = s.pets[0].target;
@@ -176,8 +176,8 @@ describe('mascota en primer plano', () => {
     let seed = 5;
     const sim = new PetSim(() => (seed = (seed * 16807) % 2147483647) / 2147483647);
     sim.setPets([
-      { id: 'a', species: 'boro', mood: 'activo', treated: false },
-      { id: 'b', species: 'tiko', mood: 'activo', treated: false },
+      { id: 'a', species: 'oso', mood: 'activo', treated: false },
+      { id: 'b', species: 'perro', mood: 'activo', treated: false },
     ]);
     const [a, b] = sim.pets;
     a.walker = { character: { position: { x: 0, z: 0 }, facing: 0 }, path: [] };
