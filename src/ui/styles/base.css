@@ -25,7 +25,7 @@ button {
   touch-action: manipulation;
 }
 :focus-visible {
-  outline: 2px solid var(--select);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 .icon {
@@ -39,23 +39,10 @@ button {
   min-height: 100dvh;
   isolation: isolate;
 }
-/* Papel: un grano casi imperceptible sobre el fondo liso. Fijo, sin coste al desplazar. */
-.shell::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background: url('../assets/papel.png') 0 0 / 192px;
-  opacity: var(--grain);
-  pointer-events: none;
-}
 .content {
   max-width: 560px;
   margin: 0 auto;
-  padding: calc(env(safe-area-inset-top) + 16px) 16px calc(var(--bottom) + 28px);
-}
-.content:has(.fab-round) {
-  padding-bottom: calc(var(--bottom) + 96px);
+  padding: calc(env(safe-area-inset-top) + 12px) 20px calc(var(--bottom) + 28px);
 }
 
 @keyframes rise {
@@ -72,7 +59,7 @@ button {
 /* Entrada de sección: se anima cada tarjeta, no el contenedor (así los elementos fijos no se mueven) */
 .content > .card,
 .content > .fold,
-.content > .date-hero,
+.content > .stat-pair,
 .content > .segmented,
 .content > .period-nav {
   animation: rise 0.42s var(--ease) backwards;
@@ -91,21 +78,21 @@ button {
 }
 
 .screen-header {
-  margin: 14px 2px 20px;
+  margin: 10px 2px 18px;
 }
 .screen-header h1 {
   margin: 0;
-  font-family: var(--serif);
-  font-size: 44px;
-  line-height: 1.05;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-size: 36px;
+  line-height: 1.12;
+  font-weight: 400;
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 .screen-header p {
   margin: 5px 0 0;
   color: var(--muted);
-  font-size: 15px;
+  font-size: 16px;
+  font-weight: 300;
 }
 .screen-header.with-action {
   display: flex;
@@ -124,24 +111,21 @@ button {
   background: none;
   color: var(--muted);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* ---------- Tarjetas ---------- */
 .card {
   background: var(--surface);
-  border: 1px solid var(--edge);
   border-radius: var(--radius);
-  box-shadow: var(--e2);
   padding: 18px;
-  margin: 0 0 14px;
+  margin: 0 0 12px;
 }
 .card h2 {
   margin: 0 0 8px;
-  font-family: var(--serif);
-  font-size: 21px;
+  font-size: 20px;
   line-height: 1.2;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: -0.01em;
 }
 .card.empty {
@@ -154,8 +138,8 @@ button {
 }
 h3.sub {
   margin: 16px 0 6px;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 400;
   color: var(--muted);
 }
 
@@ -164,15 +148,16 @@ h3.sub {
   color: var(--muted);
 }
 .small {
-  font-size: 13px;
+  font-size: 14px;
 }
 p.muted {
   margin: 0 0 12px;
-  font-size: 14px;
+  font-size: 15px;
+  font-weight: 300;
   line-height: 1.5;
 }
 p.muted.small {
-  font-size: 13px;
+  font-size: 14px;
 }
 .card > p:last-child {
   margin-bottom: 0;
@@ -185,10 +170,10 @@ p.muted.small {
   font-size: 0.95em;
 }
 .ok {
-  color: var(--mint-ink);
+  color: var(--accent);
 }
 .warn {
-  color: var(--coral-ink);
+  color: var(--sun-ink);
 }
 
 /* ---------- Botones ---------- */
@@ -198,12 +183,12 @@ p.muted.small {
   justify-content: center;
   gap: 7px;
   flex: 1 1 auto;
-  min-height: 46px;
-  padding: 10px 18px;
-  border: 1px solid transparent;
-  border-radius: 12px;
-  font-size: 15px;
-  font-weight: 600;
+  min-height: 50px;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 500;
   text-decoration: none;
   transition:
     transform 0.18s var(--ease),
@@ -218,24 +203,23 @@ p.muted.small {
   cursor: default;
 }
 .btn.primary {
-  background: var(--action);
-  color: var(--on-action);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 .btn.secondary {
-  background: transparent;
-  border-color: var(--edge);
+  background: var(--soft);
   color: var(--ink);
 }
 .btn.danger {
-  background: var(--coral-soft);
-  color: var(--coral-ink);
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 .btn.link {
   flex: 0 0 auto;
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 8px;
   background: none;
-  color: var(--coral-ink);
+  color: var(--accent);
 }
 .small-btn {
   flex: 0 0 auto;
@@ -258,11 +242,11 @@ p.muted.small {
   flex: none;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 0;
-  border-radius: 10px;
+  border-radius: 50%;
   background: var(--inset);
   color: var(--ink);
 }
@@ -275,7 +259,7 @@ p.muted.small {
 .field {
   display: grid;
   gap: 6px;
-  font-size: 14px;
+  font-size: 15px;
   color: var(--muted);
   margin-top: 10px;
 }
@@ -310,11 +294,11 @@ p.muted.small {
 .inline-new input:focus,
 .qty-edit input:focus {
   outline: none;
-  border-color: var(--select);
-  box-shadow: 0 0 0 3px var(--select-soft);
+  border-color: var(--accent);
+  background: var(--surface);
 }
 .field select option {
-  background: var(--surface-solid);
+  background: var(--surface);
 }
 .inline-new {
   display: flex;
@@ -328,8 +312,8 @@ p.muted.small {
   flex: 1;
 }
 .form-error {
-  color: var(--coral-ink);
-  background: var(--coral-soft);
+  color: var(--danger);
+  background: var(--danger-soft);
   border-radius: var(--radius-s);
   padding: 11px 13px;
   font-size: 14px;
@@ -340,20 +324,20 @@ p.muted.small {
 .bar,
 .thin-bar {
   display: block;
-  height: 7px;
+  height: 6px;
   border-radius: 99px;
-  background: var(--inset);
+  background: var(--track);
   overflow: hidden;
 }
 .bar.big {
-  height: 12px;
+  height: 8px;
 }
 .bar > span,
 .thin-bar > span {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--done);
+  background: var(--accent);
   transition: width 0.6s var(--ease);
 }
 
@@ -391,7 +375,7 @@ p.muted.small {
   text-decoration: none;
 }
 .plain-list a strong {
-  font-weight: 600;
+  font-weight: 500;
 }
 .kv {
   display: flex;
@@ -402,37 +386,42 @@ p.muted.small {
   font-size: 14px;
 }
 .kv strong {
-  font-weight: 600;
+  font-weight: 500;
   text-align: right;
 }
 
 /* ---------- Segmentos y filtros ---------- */
+/* Pestañas de texto: la elegida lleva el color del texto y un punto debajo */
 .segmented {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  background: var(--inset);
-  border-radius: 12px;
-  padding: 3px;
-  margin-bottom: 14px;
+  display: flex;
+  gap: 4px;
+  margin: 0 0 6px -10px;
 }
 .segmented button {
-  min-height: 40px;
-  padding: 8px;
+  position: relative;
+  min-height: 44px;
+  padding: 8px 10px;
   border: 0;
-  border-radius: 9px;
-  background: transparent;
+  background: none;
   color: var(--muted);
-  font-size: 14px;
-  font-weight: 600;
-  transition:
-    background 0.2s,
-    color 0.2s;
+  font-size: 18px;
+  font-weight: 300;
+  transition: color 0.2s;
 }
 .segmented button.on {
-  background: var(--surface-solid);
   color: var(--ink);
-  box-shadow: 0 0 0 1px var(--edge);
+  font-weight: 500;
+}
+.segmented button.on::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 1px;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: var(--accent);
 }
 .chips {
   display: flex;
@@ -456,33 +445,29 @@ p.muted.small {
   border-radius: 999px;
   background: var(--inset);
   color: var(--ink);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 14px;
 }
 .chip .dot {
   margin: 0;
 }
 .chip.on {
-  background: var(--ink);
-  color: var(--bg);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
-/* ---------- Barra de secciones flotante ---------- */
+/* ---------- Barra de secciones ---------- */
 .tabbar {
   position: fixed;
-  left: 12px;
-  right: 12px;
-  bottom: var(--tab-gap);
-  height: var(--tabbar);
-  max-width: 536px;
-  margin: 0 auto;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--bottom);
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  padding: 6px;
-  border: 1px solid var(--edge);
-  border-radius: 999px;
-  background: var(--surface-solid);
-  box-shadow: var(--e3);
+  grid-template-columns: repeat(4, minmax(0, 134px));
+  justify-content: center;
+  align-items: start;
+  padding: 0 8px;
+  background: var(--bg);
   z-index: 10;
   transition:
     transform 0.35s var(--ease),
@@ -492,20 +477,16 @@ p.muted.small {
   display: grid;
   place-items: center;
   align-content: center;
-  gap: 3px;
-  border-radius: 999px;
-  color: color-mix(in srgb, var(--ink) 82%, var(--surface));
+  gap: 4px;
+  height: var(--tabbar);
+  color: var(--muted);
   text-decoration: none;
-  font-size: 12px;
-  font-weight: 500;
-  transition:
-    color 0.2s,
-    background 0.2s;
+  font-size: 13px;
+  transition: color 0.2s;
 }
 .tab.active {
-  background: var(--tab-on);
-  color: var(--on-tab);
-  font-weight: 600;
+  color: var(--accent);
+  font-weight: 500;
 }
 
 /* ---------- Avisos ---------- */
@@ -515,14 +496,12 @@ p.muted.small {
   display: flex;
   align-items: center;
   gap: 12px;
-  width: calc(100% - 32px);
-  max-width: 528px;
+  width: calc(100% - 40px);
+  max-width: 520px;
   margin: calc(env(safe-area-inset-top) + 12px) auto 0;
   padding: 11px 14px;
-  border: 1px solid var(--edge);
   border-radius: var(--radius-m);
   background: var(--surface);
-  box-shadow: var(--e2);
   color: var(--ink);
   font-size: 13px;
   line-height: 1.4;
@@ -532,14 +511,14 @@ p.muted.small {
   flex: 1;
 }
 .banner .icon {
-  color: var(--coral-ink);
+  color: var(--accent);
 }
 .banner + .content {
   padding-top: 14px;
 }
 .banner-go {
-  font-weight: 600;
-  color: var(--coral-ink);
+  font-weight: 500;
+  color: var(--accent);
 }
 /* Aviso breve: deja pasar los toques, salvo «Deshacer» */
 .snack,
@@ -547,9 +526,9 @@ p.muted.small {
   position: fixed;
   z-index: 20;
   left: 50%;
-  bottom: calc(var(--bottom) + 14px);
-  border-radius: 12px;
-  background: var(--select);
+  bottom: calc(var(--bottom) + 12px);
+  border-radius: 999px;
+  background: var(--ink);
   color: var(--bg);
   opacity: 0;
   visibility: hidden;
@@ -579,8 +558,8 @@ p.muted.small {
   width: max-content;
   max-width: calc(100vw - 32px);
   min-height: 48px;
-  padding: 6px 14px;
-  font-size: 14px;
+  padding: 6px 20px;
+  font-size: 15px;
   box-shadow: var(--e3);
 }
 .snack-text {
@@ -599,7 +578,7 @@ p.muted.small {
   align-items: center;
   gap: 4px;
   color: var(--sun);
-  font-weight: 600;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 [data-theme='oscuro'] .snack-credits {
@@ -611,30 +590,14 @@ p.muted.small {
   padding: 0 8px;
   border: 0;
   background: none;
-  color: #f0a48f;
-  font-weight: 600;
-}
-[data-theme='oscuro'] .snack button {
-  color: #a8432c;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 500;
 }
 .snack.show button {
   pointer-events: auto;
 }
-/* Deja libre el botón + */
-.shell:has(.fab-round) .snack {
-  left: 14px;
-  max-width: calc(100vw - 32px - 70px);
-  transform: translateY(6px);
-}
-.shell:has(.fab-round) .snack.show {
-  transform: none;
-}
-@media (min-width: 560px) {
-  .shell:has(.fab-round) .snack {
-    left: calc(50vw - 264px);
-  }
-}
-
 /* ---------- Ventanas y hojas ---------- */
 .dialog-backdrop {
   position: fixed;
@@ -653,8 +616,8 @@ p.muted.small {
   overscroll-behavior: contain;
   margin: 0 auto;
   padding: 24px 20px calc(env(safe-area-inset-bottom) + 18px);
-  border-radius: 20px 20px 0 0;
-  background: var(--surface-solid);
+  border-radius: 30px 30px 0 0;
+  background: var(--surface);
   box-shadow: var(--e3);
   animation: sheet-up 0.36s var(--ease);
 }
@@ -666,10 +629,9 @@ p.muted.small {
 }
 .dialog h2 {
   margin: 0 0 8px;
-  font-family: var(--serif);
   font-size: 25px;
   line-height: 1.15;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: -0.02em;
 }
 .dialog-body p {

@@ -1,89 +1,44 @@
-/* Identidad visual: editorial, sobria y cálida. Todo color, sombra y radio de la app sale de aquí.
-   El color solo señala algo concreto: coral = acción, menta = hecho, lavanda = secundario,
-   amarillo = créditos. Lo demás es marfil, carbón azulado y sus tonos intermedios.
-   Referencia: la maqueta de Hábitos en claro y oscuro que envió Olga (26-12-2026). */
+/* Identidad visual: sencilla, moderna y tranquila (la eligió Olga el 27-12-2026).
+   Un fondo casi neutro, tarjetas blancas sin borde ni sombra, números grandes y finos y un único
+   color de acento, que cada persona elige en Perfil → Apariencia (`data-color` en <html>).
+   Todo color, sombra y radio de la app sale de aquí. Las combinaciones de texto y fondo cumplen
+   4,5:1 en todos los colores, en claro y en oscuro (tests/appearance.test.ts lo comprueba).
+
+   Para añadir un color: sus dos bloques al final de este archivo y su nombre en settingsRepo.ts. */
 @font-face {
-  font-family: 'Jakarta';
-  font-weight: 200 800;
+  font-family: 'Outfit';
+  font-weight: 100 900;
   font-display: swap;
-  src: url('@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Newsreader';
-  font-weight: 200 800;
-  font-display: swap;
-  src: url('@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2') format('woff2');
+  src: url('@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2') format('woff2');
 }
 
 :root {
   color-scheme: light;
 
-  /* Acentos (los mismos en claro y oscuro) */
-  --coral: #ee5f51;
-  --mint: #62cda5;
-  --violet: #b9abec;
-  --sun: #f3bf51;
-  --neutral: #b5b1b0;
+  /* Colores con significado propio, iguales en todas las paletas */
+  --sun: #eec25f;
+  --sun-ink: #7a5510;
+  --sun-soft: #f8edcf;
+  --danger: #a8403a;
+  --danger-soft: #f7e4e1;
 
-  /* Fondo y superficies */
-  --bg: #f7f2ec;
-  --surface: #fcf9f5;
-  --surface-solid: #fffdfa;
-  --inset: #e9e3dc;
-  --edge: #eee7df;
-  --line: #e8e1d9;
-  --grain: 0.05;
+  /* Icono de categoría: cuánto color lleva el cuadro */
+  --tile: 24%;
 
-  /* Texto */
-  --ink: #1d1e2c;
-  --muted: #696872;
+  /* Solo para lo que flota sobre la habitación o sobre otra pantalla */
+  --e3: 0 1px 2px rgba(20, 30, 40, 0.05), 0 12px 32px -14px rgba(20, 30, 40, 0.24);
+  --scrim: rgba(20, 26, 32, 0.38);
 
-  /* Acentos legibles como texto o icono */
-  --coral-ink: #c03a2e;
-  --mint-ink: #1f7556;
-  --violet-ink: #5a4bae;
-  --sun-ink: #83590a;
-
-  /* Fondos teñidos, opacos y muy suaves */
-  --coral-soft: #fbe3de;
-  --mint-soft: #dcf2e8;
-  --violet-soft: #e8e2f9;
-  --sun-soft: #fbecc8;
-
-  /* Botón principal y «hecho» */
-  --action: #d24337;
-  --on-action: #ffffff;
-  --done: #5fcaa1;
-  --on-done: #17312a;
-  /* Selección: carbón, sin color */
-  --select: #1d1e2c;
-  --select-soft: #ece6e4;
-  /* Sección activa de la barra inferior */
-  --tab-on: #1d1e2c;
-  --on-tab: #ffffff;
-  /* Icono de categoría: cuánto color lleva el cuadro y tono del dibujo */
-  --tile: 48%;
-  --tile-base: var(--surface-solid);
-  --tile-ink: #1d1e2c;
-
-  /* Elevación: 1 = fila, 2 = tarjeta, 3 = flotante */
-  --e1: none;
-  --e2: 0 1px 2px rgba(60, 44, 36, 0.05), 0 8px 20px -10px rgba(60, 44, 36, 0.14);
-  --e3: 0 1px 3px rgba(60, 44, 36, 0.07), 0 14px 34px -16px rgba(60, 44, 36, 0.28);
-  --scrim: rgba(38, 34, 28, 0.42);
-
-  --radius: 20px;
-  --radius-m: 14px;
-  --radius-s: 10px;
-  --tabbar: 68px;
-  --tab-gap: max(10px, calc(env(safe-area-inset-bottom) - 10px));
-  --bottom: calc(var(--tabbar) + var(--tab-gap));
+  --radius: 26px;
+  --radius-m: 18px;
+  --radius-s: 14px;
+  --tabbar: 62px;
+  --bottom: calc(var(--tabbar) + max(6px, calc(env(safe-area-inset-bottom) - 8px)));
   --spring: cubic-bezier(0.3, 1.2, 0.5, 1);
   --ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 
-  --serif: 'Newsreader', 'New York', Georgia, serif;
-  font-family: 'Jakarta', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  font-optical-sizing: auto;
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-weight: 400;
   color: var(--ink);
   background: var(--bg);
   -webkit-tap-highlight-color: transparent;
@@ -91,42 +46,224 @@
   -webkit-font-smoothing: antialiased;
 }
 
-/* App.tsx resuelve «automático» y pone siempre claro u oscuro. */
+/* appearance.ts resuelve «automático» y pone siempre claro u oscuro. */
 [data-theme='oscuro'] {
   color-scheme: dark;
-  --bg: #16171e;
-  --surface: #22232c;
-  --surface-solid: #282934;
-  --inset: #383945;
-  --edge: #2f303b;
-  --line: #343541;
-  --grain: 0.045;
-
-  --ink: #f7f5f1;
-  --muted: #a7a7b3;
-
-  --coral-ink: #ff9384;
-  --mint-ink: #86e0bd;
-  --violet-ink: #c4b8f6;
-  --sun-ink: #f5cb6e;
-
-  --coral-soft: #472a2b;
-  --mint-soft: #21403a;
-  --violet-soft: #37325a;
-  --sun-soft: #463a22;
-
-  --action: #ee6557;
-  --on-action: #1b1013;
-  --done: #74dbb4;
-  --on-done: #122a23;
-  --select: #f7f5f1;
-  --select-soft: #3a3b48;
-  --tab-on: #7a6bd2;
-  --tile: 68%;
-  --tile-base: #ffffff;
-  --tile-ink: #14151c;
-
-  --e2: 0 1px 2px rgba(0, 0, 0, 0.18), 0 8px 20px -14px rgba(0, 0, 0, 0.5);
+  --sun: #e6bd62;
+  --sun-ink: #f0cd7e;
+  --sun-soft: #40371f;
+  --danger: #f0a49b;
+  --danger-soft: #432a29;
+  --tile: 40%;
   --e3: 0 2px 6px rgba(0, 0, 0, 0.28), 0 16px 36px -16px rgba(0, 0, 0, 0.7);
-  --scrim: rgba(10, 9, 8, 0.62);
+  --scrim: rgba(5, 8, 10, 0.62);
+}
+
+/* Paletas. bg fondo · surface tarjeta · inset hueco dentro de una tarjeta · soft tarjeta destacada ·
+   mid barra secundaria · track parte vacía de un anillo · sh1-sh4 de menos a más cumplimiento. */
+:root,
+[data-color='verde'] {
+  --bg: #f2f5f3;
+  --surface: #ffffff;
+  --inset: #f2f5f3;
+  --line: #dfebe5;
+  --ink: #1d2925;
+  --muted: #5a6862;
+  --accent: #2b7357;
+  --on-accent: #ffffff;
+  --soft: #dfebe5;
+  --mid: #a5c6b7;
+  --track: #d5e1db;
+  --sh1: #e4eee9;
+  --sh2: #c8ddd3;
+  --sh3: #96bfac;
+  --sh4: #38826a;
+}
+[data-theme='oscuro'],
+[data-theme='oscuro'][data-color='verde'] {
+  --bg: #0e1411;
+  --surface: #18211d;
+  --inset: #232f2a;
+  --line: #27322d;
+  --ink: #edf1ef;
+  --muted: #9daea6;
+  --accent: #73d0ab;
+  --on-accent: #071a13;
+  --soft: #193127;
+  --mid: #3e7660;
+  --track: #324a3f;
+  --sh1: #1f392e;
+  --sh2: #2b5746;
+  --sh3: #33765d;
+  --sh4: #69c6a2;
+}
+[data-color='azul'] {
+  --bg: #f5f7fb;
+  --surface: #ffffff;
+  --inset: #f5f7fb;
+  --line: #e4ebfb;
+  --ink: #1b2233;
+  --muted: #5d667a;
+  --accent: #3560cf;
+  --on-accent: #ffffff;
+  --soft: #e4ebfb;
+  --mid: #aec1f1;
+  --track: #d9e1f3;
+  --sh1: #e9eefb;
+  --sh2: #ccd8f7;
+  --sh3: #9db5ef;
+  --sh4: #3f69d6;
+}
+[data-theme='oscuro'][data-color='azul'] {
+  --bg: #101319;
+  --surface: #1b1f27;
+  --inset: #272c36;
+  --line: #2a2f3a;
+  --ink: #eef0f5;
+  --muted: #a2a9ba;
+  --accent: #9bb9ff;
+  --on-accent: #0f1526;
+  --soft: #222b40;
+  --mid: #536898;
+  --track: #3a4359;
+  --sh1: #283249;
+  --sh2: #3c4c72;
+  --sh3: #4e669d;
+  --sh4: #8daffe;
+}
+[data-color='violeta'] {
+  --bg: #f5f4fa;
+  --surface: #ffffff;
+  --inset: #f5f4fa;
+  --line: #e6e3f5;
+  --ink: #2c2a42;
+  --muted: #65627c;
+  --accent: #6259b8;
+  --on-accent: #ffffff;
+  --soft: #e6e3f5;
+  --mid: #bbb5e0;
+  --track: #dcd9ee;
+  --sh1: #ebe9f7;
+  --sh2: #d5d1ee;
+  --sh3: #afa8dc;
+  --sh4: #6b62be;
+}
+[data-theme='oscuro'][data-color='violeta'] {
+  --bg: #121218;
+  --surface: #1e1e26;
+  --inset: #2b2a35;
+  --line: #2e2e39;
+  --ink: #f0eff4;
+  --muted: #a8a7b8;
+  --accent: #b5b0ff;
+  --on-accent: #151424;
+  --soft: #2a283e;
+  --mid: #666293;
+  --track: #424157;
+  --sh1: #313047;
+  --sh2: #4b486e;
+  --sh3: #645f97;
+  --sh4: #aca6f7;
+}
+[data-color='malva'] {
+  --bg: #f8f3f5;
+  --surface: #ffffff;
+  --inset: #f8f3f5;
+  --line: #f5e0e9;
+  --ink: #302128;
+  --muted: #715c66;
+  --accent: #994a72;
+  --on-accent: #ffffff;
+  --soft: #f5e0e9;
+  --mid: #dfadc4;
+  --track: #ead6de;
+  --sh1: #f5e6ec;
+  --sh2: #edcddb;
+  --sh3: #dca3bc;
+  --sh4: #a1547b;
+}
+[data-theme='oscuro'][data-color='malva'] {
+  --bg: #171113;
+  --surface: #241c20;
+  --inset: #33282d;
+  --line: #362c30;
+  --ink: #f3eff1;
+  --muted: #b4a4ab;
+  --accent: #eca0c4;
+  --on-accent: #201118;
+  --soft: #38242e;
+  --mid: #86596e;
+  --track: #513d46;
+  --sh1: #412b35;
+  --sh2: #644151;
+  --sh3: #89556e;
+  --sh4: #e297ba;
+}
+[data-color='arcilla'] {
+  --bg: #f9f3f2;
+  --surface: #ffffff;
+  --inset: #f9f3f2;
+  --line: #f6e1d9;
+  --ink: #31221d;
+  --muted: #735e56;
+  --accent: #9f4f2f;
+  --on-accent: #ffffff;
+  --soft: #f6e1d9;
+  --mid: #e3b19d;
+  --track: #ebd8d0;
+  --sh1: #f6e7e1;
+  --sh2: #f0d0c3;
+  --sh3: #e0a790;
+  --sh4: #a7593a;
+}
+[data-theme='oscuro'][data-color='arcilla'] {
+  --bg: #17110f;
+  --surface: #251d19;
+  --inset: #332925;
+  --line: #372d28;
+  --ink: #f4efed;
+  --muted: #b5a59f;
+  --accent: #f1a685;
+  --on-accent: #21120b;
+  --soft: #3a261d;
+  --mid: #895d49;
+  --track: #533e35;
+  --sh1: #432d23;
+  --sh2: #664334;
+  --sh3: #8c5942;
+  --sh4: #e69d7c;
+}
+[data-color='grafito'] {
+  --bg: #f4f5f5;
+  --surface: #ffffff;
+  --inset: #f4f5f5;
+  --line: #e4e6e9;
+  --ink: #252729;
+  --muted: #616366;
+  --accent: #353e47;
+  --on-accent: #ffffff;
+  --soft: #e4e6e9;
+  --mid: #b8bec5;
+  --track: #dadddf;
+  --sh1: #e9ebed;
+  --sh2: #d4d8dc;
+  --sh3: #b0b7be;
+  --sh4: #454e58;
+}
+[data-theme='oscuro'][data-color='grafito'] {
+  --bg: #121314;
+  --surface: #1e1f20;
+  --inset: #2a2c2e;
+  --line: #2e2f31;
+  --ink: #eff0f1;
+  --muted: #a7a9ac;
+  --accent: #b1bcc8;
+  --on-accent: #141619;
+  --soft: #292c2f;
+  --mid: #636a71;
+  --track: #414447;
+  --sh1: #303337;
+  --sh2: #484e53;
+  --sh3: #616871;
+  --sh4: #a7b2be;
 }

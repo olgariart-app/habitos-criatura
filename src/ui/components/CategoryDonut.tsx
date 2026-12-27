@@ -25,13 +25,13 @@ export function CategoryDonut({ share, categories }: { share: ReturnType<typeof 
   return (
     <div className="donut">
       <svg viewBox="0 0 120 120" role="img" aria-label={rows.map((r) => `${r.name}: ${Math.round(r.percent)} %`).join(', ')}>
-        <g transform="rotate(-90 60 60)" fill="none" strokeWidth="15">
+        <g transform="rotate(-90 60 60)" fill="none" strokeWidth="11">
           {rows.map((r) => {
             const size = (r.percent / 100) * LENGTH;
             const from = start;
             start += size;
             return (
-              <circle key={r.key} cx="60" cy="60" r={R} style={{ stroke: r.color }} strokeDasharray={`${Math.max(1, size - gap)} ${LENGTH}`} strokeDashoffset={-from}>
+              <circle key={r.key} cx="60" cy="60" r={R} style={{ stroke: r.color }} className="donut-part" strokeDasharray={`${Math.max(1, size - gap)} ${LENGTH}`} strokeDashoffset={-from}>
                 <title>{`${r.name}: ${r.count}`}</title>
               </circle>
             );

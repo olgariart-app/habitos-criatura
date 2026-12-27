@@ -1,51 +1,256 @@
-/* ---------- Fecha seleccionada ---------- */
-.date-hero {
+/* ---------- Cabecera con la mascota ----------
+   La franja lleva el color suave y la hoja de debajo, el del fondo. La mascota se apoya en el borde
+   de la hoja. */
+.shell:has(.home) {
+  background: var(--soft);
+}
+.content:has(.home) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding-bottom: 0;
+}
+.home {
+  animation: fade 0.3s ease backwards;
+}
+.home-bar {
   display: flex;
   align-items: center;
-  gap: 24px;
-  margin: 12px 4px 30px;
+  min-height: 44px;
 }
-.date-hero-num {
-  min-width: 1em;
-  font-family: var(--serif);
-  font-size: 98px;
-  line-height: 0.8;
-  font-weight: 600;
-  letter-spacing: -0.045em;
-  font-variant-numeric: lining-nums;
+.home-date,
+.home-add {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
 }
-.date-hero-sep {
-  align-self: stretch;
-  width: 1px;
-  margin: 2px 0;
-  background: color-mix(in srgb, var(--muted) 45%, transparent);
+.home-date {
+  gap: 5px;
+  margin-right: auto;
+  font-size: 18px;
 }
-.date-hero-text {
-  display: grid;
-  gap: 4px;
+.home-date .icon {
+  transition: transform 0.3s var(--ease);
 }
-.date-hero-month {
-  font-family: var(--serif);
-  font-size: 29px;
-  line-height: 1.1;
-  font-weight: 600;
-  letter-spacing: -0.015em;
+.home-date[aria-expanded='true'] .icon {
+  transform: rotate(180deg);
 }
-.date-hero-text small {
+.home-add {
+  justify-content: center;
+  width: 44px;
+  margin-right: -9px;
+}
+.home .wallet-pill {
+  padding: 6px 4px;
+  background: none;
+}
+.home-hero {
+  position: relative;
+  height: 172px;
+}
+.home-hero h1 {
+  position: relative;
+  z-index: 3;
+  max-width: 58%;
+  margin: 0;
+  padding-top: 10px;
+  font-size: 34px;
+  line-height: 1.12;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.home-pill {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  bottom: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  max-width: 62%;
+  padding: 0 16px 0 13px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  color: var(--ink);
   font-size: 16px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.home-pill .icon {
+  color: var(--accent);
+}
+.home-energy {
+  width: 40px;
+  height: 5px;
+  border-radius: 9px;
+  background: var(--track);
+  overflow: hidden;
+}
+.home-energy span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+.home-energy:not(.activo) span {
+  background: var(--sun);
+}
+.home-pet {
+  position: absolute;
+  z-index: 2;
+  right: 4px;
+  bottom: -14px;
+  max-width: 46%;
+  height: 168px;
+  object-fit: contain;
+  object-position: 50% 100%;
+  pointer-events: none;
+  animation: fade 0.5s ease;
+}
+.home-sheet {
+  flex: 1;
+  position: relative;
+  margin: 0 -20px;
+  padding: 24px 20px calc(var(--bottom) + 24px);
+  border-radius: 34px 34px 0 0;
+  background: var(--bg);
+}
+.home-past {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 4px 10px;
+  font-size: 15px;
+  font-weight: 300;
+  line-height: 1.35;
   color: var(--muted);
+}
+.home-past .btn {
+  white-space: nowrap;
+}
+
+/* ---------- Anillos ---------- */
+.ring {
+  position: relative;
+  flex: none;
+  display: block;
+}
+.ring > svg {
+  display: block;
+  transform: rotate(-90deg);
+}
+.ring-track {
+  stroke: var(--track);
+}
+.ring-value {
+  stroke: var(--accent);
+  transition: stroke-dasharray 0.6s var(--ease);
+}
+.ring-in {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+/* ---------- Semana ---------- */
+.week {
+  display: flex;
+  margin: 0 -6px 18px;
+}
+.week-day {
+  flex: 1 1 0;
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 15px;
+}
+.week-day .ring-in {
+  color: var(--ink);
+}
+.week-day:disabled {
+  cursor: default;
+}
+.week-day:disabled .ring-in {
+  color: var(--muted);
+}
+.week-day:disabled .ring-track {
+  opacity: 0.55;
+}
+.week-day.sel {
+  color: var(--ink);
+  font-weight: 500;
+}
+.week-day.sel .ring {
+  border-radius: 50%;
+  background: var(--accent);
+}
+.week-day.sel .ring-in {
+  color: var(--on-accent);
+}
+
+/* ---------- Progreso del día ---------- */
+.card.soft {
+  background: var(--soft);
+}
+.card.soft .ring-track {
+  stroke: var(--surface);
+}
+.day-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px 18px 22px;
+  border-radius: 28px;
+}
+.day-card h2 {
+  font-size: 18px;
+}
+.day-card p {
+  margin: 0;
+  font-weight: 300;
+  color: var(--muted);
+}
+.day-card .ring-in {
+  font-size: 24px;
+  font-weight: 300;
+}
+.day-card .ring-in .icon {
+  color: var(--accent);
+}
+.big-number {
+  font-size: 18px;
+}
+.big-number strong {
+  margin-right: 3px;
+  font-size: 50px;
+  line-height: 1.1;
+  font-weight: 300;
+  letter-spacing: -0.04em;
+  color: var(--ink);
 }
 
 /* ---------- Calendario mensual de círculos ---------- */
 .mdots.card {
-  padding: 12px 12px 16px;
+  padding: 6px 10px 14px;
 }
 .mdots-nav {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 16.5px;
-  font-weight: 600;
+  font-size: 18px;
   margin-bottom: 6px;
 }
 .mdots-nav .icon-btn {
@@ -58,13 +263,13 @@
 }
 .mdots-h {
   text-align: center;
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 15px;
+  font-weight: 300;
   color: var(--muted);
   padding-bottom: 6px;
 }
 .mdot {
-  height: 36px;
+  height: 42px;
   border: 0;
   background: none;
   padding: 0;
@@ -74,172 +279,260 @@
 .mdot i {
   display: grid;
   place-items: center;
-  width: 27px;
-  height: 27px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   font-style: normal;
-  transition: transform 0.25s var(--spring);
+  font-size: 15px;
+  color: var(--ink);
 }
 .mdot .lv-none {
   background: var(--inset);
 }
 .mdot .lv-1 {
-  background: color-mix(in srgb, var(--mint) 42%, var(--surface));
+  background: var(--sh2);
 }
 .mdot .lv-2 {
-  background: color-mix(in srgb, var(--mint) 72%, var(--surface));
+  background: var(--sh3);
 }
 .mdot .lv-3 {
-  background: var(--done);
+  background: var(--sh4);
+  color: var(--on-accent);
 }
 .mdot:disabled {
   cursor: default;
 }
 .mdot.future i {
-  background: color-mix(in srgb, var(--inset) 45%, transparent);
+  background: none;
+  color: var(--muted);
+  opacity: 0.6;
 }
 .mdot.today i {
-  width: 36px;
-  height: 36px;
-  background: var(--coral);
-  color: #fff;
-  font-size: 17px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  box-shadow: 0 4px 10px -4px color-mix(in srgb, var(--coral) 70%, transparent);
+  font-weight: 500;
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 3.5px var(--accent);
 }
 .mdot.sel:not(.today) i {
-  outline: 1.5px solid var(--select);
-  outline-offset: 2.5px;
-  transform: scale(0.94);
-}
-/* ---------- Progreso del día ---------- */
-.day-progress {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 16px;
-  padding: 14px 16px;
-}
-.day-disc {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--done) 48%, var(--surface));
-  color: var(--ink);
-}
-.day-disc.on {
-  background: var(--done);
-  color: var(--on-done);
-}
-.day-progress > div {
-  display: grid;
-  gap: 3px;
-}
-.day-progress-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 10px;
-  font-family: var(--serif);
-  font-size: 22px;
-  line-height: 1.1;
-  font-weight: 600;
-}
-.day-progress-pct {
-  font-size: 27px;
-  font-variant-numeric: lining-nums tabular-nums;
-}
-.day-progress small {
-  font-size: 14px;
-}
-.day-progress .thin-bar {
-  height: 8px;
-  margin-top: 6px;
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 3.5px var(--ink);
 }
 
 /* ---------- Secciones desplegables ---------- */
-.fold {
-  margin: 0 0 6px;
-}
-.fold.open {
-  margin-bottom: 14px;
-}
 .fold-head {
   display: flex;
   width: 100%;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  min-height: 48px;
-  padding: 8px 10px 8px 6px;
+  gap: 8px;
+  min-height: 50px;
+  padding: 4px 6px;
   border: 0;
   background: none;
   color: var(--ink);
-  font-family: var(--serif);
-  font-size: 21px;
-  font-weight: 600;
+  font-size: 20px;
   text-align: left;
 }
+.fold-head > span {
+  flex: 1;
+}
 .fold-head small {
-  font-family: 'Jakarta', sans-serif;
   font-size: 15px;
-  font-weight: 400;
+  font-weight: 300;
   color: var(--muted);
 }
 .fold-head .icon {
+  color: var(--muted);
   transition: transform 0.3s var(--ease);
 }
 .fold.open .fold-head .icon {
   transform: rotate(180deg);
 }
 .fold-empty {
-  margin: 0 6px 6px !important;
+  margin: 0 6px 8px !important;
 }
 
-/* ---------- Fila de hábito ---------- */
-.habits {
+/* ---------- Tarjetas de hábitos pendientes ---------- */
+.tiles {
   list-style: none;
-  margin: 0;
+  margin: 0 0 6px;
   padding: 0;
   display: grid;
-  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
 }
-.habit {
+.tile {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 12px 12px 14px;
-  border: 1px solid var(--edge);
-  border-radius: 18px;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 158px;
+  padding: 16px 14px 14px 18px;
+  border-radius: var(--radius);
   background: var(--surface);
-  box-shadow: var(--e2);
   animation: rise 0.35s var(--ease) backwards;
 }
-.habit.is-done {
-  background: var(--mint-soft);
-  border-color: transparent;
-}
-.habit-main {
-  flex: 1;
-  min-width: 0;
+.tile-main {
   display: grid;
-  gap: 8px;
+  gap: 3px;
   color: inherit;
   text-decoration: none;
 }
-.habit-top {
+.tile-main strong {
+  font-size: 19px;
+  line-height: 1.2;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.tile-main small {
+  display: flex;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 1.3;
+  font-weight: 300;
+  color: var(--muted);
+}
+.tile-main small > span {
+  margin-top: 1px;
+  color: color-mix(in srgb, var(--c) 62%, var(--ink));
+}
+.tile-log {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+}
+.tile-number {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 5px;
+  min-height: 46px;
+  align-content: flex-end;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.tile-number strong {
+  font-size: 40px;
+  line-height: 1;
+  font-weight: 300;
+  letter-spacing: -0.04em;
+}
+.tile-number strong.mid {
+  font-size: 32px;
+}
+.tile-number strong.long {
+  font-size: 25px;
+}
+.tile-number span {
+  font-size: 14px;
+  font-weight: 300;
+  color: var(--muted);
+}
+.tile-less,
+.tile-add {
+  flex: none;
+  display: grid;
+  place-items: center;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+}
+.tile-less {
+  width: 32px;
+  color: var(--muted);
+}
+.tile-add {
+  width: 46px;
+  color: var(--accent);
+  transition: transform 0.2s var(--ease);
+}
+.tile-add:active {
+  transform: scale(0.93);
+}
+.tile-add.on .ring {
+  border-radius: 50%;
+  background: var(--soft);
+}
+.tile .qty-edit input {
+  flex: 1;
+  width: 0;
+}
+.tile .qty-edit .btn {
+  padding: 8px 12px;
+}
+
+/* ---------- Completados ---------- */
+.done-card.card {
+  margin-top: 8px;
+  padding: 4px 12px;
+}
+.done-card ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.done-row {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 8px;
+  min-height: 56px;
+  border-top: 1px solid var(--line);
 }
-.habit-title {
+.done-row a {
+  flex: 1;
   min-width: 0;
-  display: grid;
-  gap: 1px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 10px;
+  padding: 10px 6px;
+  color: inherit;
+  text-decoration: none;
+  font-size: 17px;
 }
+.done-row a span {
+  overflow-wrap: anywhere;
+}
+.done-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  color: var(--accent);
+}
+.done-more {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+}
+.done-row small {
+  font-size: 15px;
+  font-weight: 300;
+  color: var(--muted);
+}
+.done-row .check.on i {
+  background: none;
+  color: var(--accent);
+}
+.done-row .check .icon {
+  width: 22px;
+  height: 22px;
+}
+
 /* Color de la categoría: solo en el icono, la tarjeta sigue neutra */
 .glyph {
   flex: none;
@@ -248,30 +541,16 @@
   width: 52px;
   height: 52px;
   border-radius: 15px;
-  color: var(--tile-ink);
-  background: color-mix(in srgb, var(--c) var(--tile), var(--tile-base));
+  color: color-mix(in srgb, var(--c) 55%, var(--ink));
+  background: color-mix(in srgb, var(--c) var(--tile), var(--surface));
 }
-.habit-name {
-  font-family: var(--serif);
-  font-weight: 600;
-  font-size: 20px;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
-  overflow-wrap: anywhere;
-}
-.habit-sub,
 .habit-progress {
-  font-size: 14px;
+  font-size: 15px;
+  font-weight: 300;
   color: var(--muted);
 }
 p.habit-progress {
   margin: 8px 0 0;
-}
-.habit .bar {
-  margin-top: 4px;
-}
-.habit.is-done .bar > span {
-  background: var(--done);
 }
 
 .check {
@@ -301,9 +580,9 @@ p.habit-progress {
     border-color 0.2s;
 }
 .check.on i {
-  background: var(--done);
+  background: var(--accent);
   border-color: transparent;
-  color: var(--on-done);
+  color: var(--on-accent);
 }
 .check.on .icon {
   animation: check-in 0.4s var(--spring);
@@ -324,7 +603,7 @@ p.habit-progress {
   overflow: hidden;
 }
 .stepper.on {
-  background: var(--mint-soft);
+  background: var(--soft);
 }
 .stepper button {
   display: grid;
@@ -337,7 +616,7 @@ p.habit-progress {
   color: var(--ink);
 }
 .stepper.on button {
-  color: var(--mint-ink);
+  color: var(--accent);
 }
 .stepper button:active {
   background: var(--inset);
@@ -351,30 +630,16 @@ p.habit-progress {
   place-content: center;
   color: var(--ink);
   font-size: 17px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.05;
   font-variant-numeric: tabular-nums;
 }
 .stepper .qty small {
   font-size: 10px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--muted);
 }
-/* Con cantidad, el control va abajo a la derecha y el nombre usa todo el ancho */
-.habit:has(> .stepper),
-.habit:has(> .qty-edit) {
-  display: grid;
-  gap: 0;
-}
-.habit:has(> .stepper) .habit-progress,
-.habit:has(> .qty-edit) .habit-progress {
-  display: grid;
-  align-content: center;
-  min-height: 46px;
-  max-width: calc(100% - 146px);
-}
-.habit > .stepper,
-.habit > .qty-edit {
+.qty-edit {
   justify-self: end;
   margin-top: -46px;
 }
@@ -385,28 +650,6 @@ p.habit-progress {
 }
 .qty-edit input {
   width: 74px;
-}
-
-/* ---------- Botón + ---------- */
-.fab-round {
-  position: fixed;
-  right: max(18px, calc(50vw - 262px));
-  bottom: calc(var(--bottom) + 14px);
-  z-index: 9;
-  display: grid;
-  place-items: center;
-  width: 60px;
-  height: 60px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  color: #fff;
-  background: var(--coral);
-  box-shadow: var(--e3);
-  transition: transform 0.2s var(--ease);
-}
-.fab-round:active {
-  transform: scale(0.95);
 }
 
 /* ---------- Formulario ---------- */
@@ -431,15 +674,15 @@ p.habit-progress {
 }
 .choice strong {
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .choice small {
   font-size: 13px;
   color: var(--muted);
 }
 .choice.on {
-  border-color: var(--select);
-  background: var(--select-soft);
+  border-color: var(--accent);
+  background: var(--soft);
 }
 .choice.on strong {
   color: var(--ink);
@@ -454,12 +697,12 @@ p.habit-progress {
   aspect-ratio: 1;
   padding: 0;
   border: 0;
-  border-radius: 10px;
+  border-radius: 50%;
   background: var(--inset);
-  font-weight: 600;
+  font-weight: 500;
 }
 .wd.on {
-  background: var(--select);
+  background: var(--accent);
   color: var(--bg);
 }
 .field input.num {

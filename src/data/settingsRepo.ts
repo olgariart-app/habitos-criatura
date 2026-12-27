@@ -6,11 +6,16 @@ import { getMeta, setMeta } from './metaRepo';
 export type Theme = 'auto' | 'claro' | 'oscuro';
 const THEMES: unknown[] = ['auto', 'claro', 'oscuro'];
 
+/** Color de la app. Sus tonos están en ui/styles/tokens.css. */
+export const COLORS = ['verde', 'azul', 'violeta', 'malva', 'arcilla', 'grafito'] as const;
+export type AppColor = (typeof COLORS)[number];
+
 export type Settings = {
   userName: string;
   weekStartsOn: 1 | 7; // 1 = lunes, 7 = domingo
   backupReminderDays: number;
   theme: Theme;
+  color: AppColor;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -18,6 +23,7 @@ export const DEFAULT_SETTINGS: Settings = {
   weekStartsOn: 1,
   backupReminderDays: DEFAULT_REMINDER_DAYS,
   theme: 'auto',
+  color: 'verde',
 };
 
 export async function getSettings(db: AppDB): Promise<Settings> {
@@ -26,6 +32,7 @@ export async function getSettings(db: AppDB): Promise<Settings> {
   for (const r of rows) if (r.key in out) (out as Record<string, unknown>)[r.key] = r.value;
   // El tema «cálido» de versiones anteriores ya no existe.
   if (!THEMES.includes(out.theme)) out.theme = DEFAULT_SETTINGS.theme;
+  if (!(COLORS as readonly unknown[]).includes(out.color)) out.color = DEFAULT_SETTINGS.color;
   return out;
 }
 

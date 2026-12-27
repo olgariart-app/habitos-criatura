@@ -173,3 +173,17 @@ El identificador del registro es `hábito:fecha`, así es imposible duplicar reg
   material que se retira en las que se ven de lejos.
 - Las patas son cortas. Buscan su apoyo como antes y se estiran un poco cuando el suelo queda lejos.
 - Los muebles, la comida, los juguetes y los accesorios seguirán este mismo acabado.
+
+## 21. Diseño tranquilo con color a elegir (27 de diciembre de 2026)
+
+- A Olga no le gusta la identidad de marfil y serif (secciones 10, 14 y 16). Tras descartar tres direcciones coloridas
+  pide «algo más sencillo, moderno y tranquilo» y aprueba una combinación: fondo casi neutro, tarjetas blancas sin borde
+  ni sombra, números grandes y finos (Outfit) y un único acento.
+- El acento se elige en Perfil → Apariencia: verde (de serie), azul, violeta, malva, arcilla y grafito, cada uno en claro
+  y oscuro. Es el ajuste `color`; los tonos están en `tokens.css` y una prueba comprueba su contraste (4,5:1).
+- Hábitos se abre con la mascota que se cuida (`HomePet`). Su retrato se dibuja en 3D una sola vez por aspecto
+  (`game/portrait.ts`), se guarda en la tabla `meta` del dispositivo y no viaja en las copias. Si falla, la pantalla funciona igual.
+- La cabecera enseña la semana; el calendario del mes se abre desde la fecha. Diarios, semanales y completados siguen
+  siendo secciones plegables, ahora abiertas al entrar.
+- Evolución conserva la gráfica anual, el anillo de categorías, el desglose y la corrección de días. Los colores de las
+  categorías son los que elige la persona; todo lo demás usa el acento.

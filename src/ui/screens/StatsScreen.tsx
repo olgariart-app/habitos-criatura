@@ -3,8 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import type { ISODate } from '../../core/types';
 import { addDays, compareDays, isoWeekday, localDay } from '../../core/habits/dates';
-import { categoryColor } from '../../core/habits/categories';
-import { WEEKDAY_SHORT } from '../../core/habits/describe';
+import { WEEKDAY_NAMES, WEEKDAY_SHORT } from '../../core/habits/describe';
 import {
   categoryShare,
   dayActivity,
@@ -20,7 +19,8 @@ import {
 import { GLOBAL_THRESHOLD, globalStreaks } from '../../core/habits/streaks';
 import { useCategories, useHabits, useLogs } from '../../data/habitsRepo';
 import { useAppStatus } from '../appStatus';
-import { IconDone, IconLeft, IconPending, IconRight } from '../components/Icons';
+import { Ring } from '../components/Ring';
+import { IconDone, IconDown, IconLeft, IconPending, IconRight } from '../components/Icons';
 import { CategoryDonut } from '../components/CategoryDonut';
 import { YearChart } from '../components/YearChart';
 import { ScreenHeader } from './Placeholders';
@@ -98,7 +98,7 @@ export function StatsScreen() {
   const global = useMemo(() => (habits && logs ? globalStreaks(habits, logs, today, ws) : null), [habits, logs, today, ws]);
   const ready = !!habits && !!logs;
   useEffect(() => {
-    if (ready && goTo === 'constancia') document.getElementById('constancia')?.scrollIntoView({ block: 'start' });
+    if (ready && goTo === 'constancia') document.getElementById('constancia')?.scrollIntoView({ block: 'center' });
   }, [ready, goTo]);
 
   // Filtro del calendario: todos los hábitos o los de una categoría ('' = todos, 'none' = sin categoría).
@@ -111,17 +111,25 @@ export function StatsScreen() {
     [habits, categories, catFilter],
   );
 
-  // Días del calendario: los 7 de la semana o el mes completo.
+  // Día seleccionado: el que toques o, si no, hoy cuando está dentro del periodo.
+  const day = selected && inRange(selected, range) ? selected : inRange(today, range) ? today : null;
+  // El calendario enseña siempre un mes entero: el elegido o, viendo una semana, el de ese día.
+  const month = monthRange(kind === 'month' ? range.start : (day ?? range.start));
+
+  // Días con actividad que mostrar: los del mes y, en la vista semanal, los de sus barras.
   const days = useMemo(() => {
     const out: ISODate[] = [];
     if (kind === 'year') return out; // la vista anual no lleva calendario
-    for (let d = range.start; compareDays(d, range.end) <= 0; d = addDays(d, 1)) out.push(d);
+    for (let d = month.start; compareDays(d, month.end) <= 0; d = addDays(d, 1)) out.push(d);
     return out;
-  }, [kind, range.start, range.end]);
+  }, [kind, month.start, month.end]);
+  const bars = useMemo(() => {
+    if (kind !== 'week' || !habits || !logs) return null;
+    return Array.from({ length: 7 }, (_, i) => addDays(range.start, i)).map((d) => ({ day: d, rate: compareDays(d, today) > 0 ? null : dayActivity(habits, logs, d, today, ws).rate }));
+  }, [kind, range.start, habits, logs, today, ws]);
   const activity = useMemo(() => (logs ? new Map(days.map((d) => [d, dayActivity(calHabits, logs, d, today, ws)])) : null), [days, calHabits, logs, today, ws]);
 
   if (!data || !activity || !global || !habits || !logs) return null;
-  const weeks = (k: number) => `${k} ${k === 1 ? 'semana' : 'semanas'}`;
   const { current, prev } = data;
   const trend = data.months && yearTrend(data.months);
   const total = current.total;
@@ -133,25 +141,29 @@ export function StatsScreen() {
       setSelected(null);
     }
   };
-  const prevName = { week: 'la semana anterior', month: 'el mes anterior', year: 'el año anterior' }[kind];
+  const prevName = { week: 'la anterior', month: 'el anterior', year: 'el anterior' }[kind];
+  const thisName = isCurrent ? { week: 'Esta semana', month: 'Este mes', year: 'Este año' }[kind] : { week: 'Esa semana', month: 'Ese mes', year: 'Ese año' }[kind];
 
   let comparison: string | null = null;
   if (total.rate !== null && prev.total.rate !== null) {
     const diff = total.rate - prev.total.rate;
     comparison =
       diff === 0
-        ? `Igual que ${prevName} (${prev.total.rate}%).`
-        : `${Math.abs(diff)} ${Math.abs(diff) === 1 ? 'punto' : 'puntos'} ${diff > 0 ? 'más' : 'menos'} que ${prevName} (${prev.total.rate}%).`;
+        ? `${thisName}, igual que ${prevName}`
+        : `${thisName}, ${Math.abs(diff)} ${Math.abs(diff) === 1 ? 'punto' : 'puntos'} ${diff > 0 ? 'más' : 'menos'} que ${prevName}`;
   }
 
   const groups: GoalGroup[] = kind === 'week' ? ['daily', 'weekly'] : ['daily', 'weekly', 'monthly'];
   if (current.groups.interval.evaluated > 0) groups.push('interval');
 
-  // Día seleccionado: el que toques o, si no, hoy cuando está dentro del periodo.
-  const day = selected && inRange(selected, range) ? selected : inRange(today, range) ? today : null;
   const detail = day ? activity.get(day)! : null;
 
-  const lead = kind === 'month' ? (isoWeekday(range.start) - ws + 7) % 7 : 0;
+  const lead = (isoWeekday(month.start) - ws + 7) % 7;
+  /** Elegir un día; si es de otra semana, el resumen pasa a esa semana. */
+  const pick = (d: ISODate) => {
+    setSelected(d);
+    if (kind === 'week') setAnchor(d);
+  };
   const headers = ws === 1 ? WEEKDAY_SHORT : [WEEKDAY_SHORT[6], ...WEEKDAY_SHORT.slice(0, 6)];
   const hasUncategorized = habits.some((h) => !h.categoryId || !(categories ?? []).some((c) => c.id === h.categoryId));
   const usedCats = (categories ?? []).filter((c) => habits.some((h) => h.categoryId === c.id));
@@ -188,23 +200,63 @@ export function StatsScreen() {
         </button>
       </div>
 
-      <section className="card big-stat evo-summary">
-        {total.rate !== null && (
-          <>
-            <strong className="pct">{total.rate}%</strong>
-            <span className="evo-sub">de cumplimiento</span>
-            <span>
-              {total.completed} de {total.evaluated} objetivos cumplidos
-            </span>
-            <span className="bar big">
-              <span style={{ width: `${total.rate}%` }} />
-            </span>
-          </>
+      <section className="card soft hero-card">
+        <strong className="pct">{total.rate === null ? 'Sin datos' : `${total.rate}%`}</strong>
+        <p>{comparison ?? phrase(total.rate)}</p>
+        {bars && (
+          <div className="bars">
+            {bars.map((b) => {
+              const w = isoWeekday(b.day) - 1;
+              return (
+                <button
+                  key={b.day}
+                  className={`${b.day === day ? 'on' : ''}`}
+                  disabled={compareDays(b.day, today) > 0}
+                  aria-pressed={b.day === day}
+                  aria-label={`${WEEKDAY_NAMES[w]}: ${b.rate === null ? 'sin objetivos' : `${b.rate} %`}`}
+                  onClick={() => pick(b.day)}
+                >
+                  <span className="bars-track">
+                    <i className={b.rate === null ? 'none' : ''} style={{ height: `${b.rate ?? 0}%` }} />
+                  </span>
+                  {WEEKDAY_SHORT[w]}
+                </button>
+              );
+            })}
+          </div>
         )}
-        <p className="evo-phrase">{phrase(total.rate)}</p>
-        {current.open && <p className="muted small">{{ week: 'Semana aún en curso', month: 'Mes aún en curso', year: 'Año aún en curso' }[kind]}: lo que falta no cuenta como fallo.</p>}
-        {comparison && <p className="muted small evo-compare">{comparison}</p>}
+      </section>
 
+      <div className="stat-pair" id="constancia">
+        <section className="card">
+          <h2>Racha</h2>
+          <p className="big-number">
+            <strong>{global.current}</strong> {global.current === 1 ? 'semana' : 'semanas'}
+          </p>
+        </section>
+        <section className="card">
+          <h2>Mejor racha</h2>
+          <p className="big-number">
+            <strong>{global.best}</strong> {global.best === 1 ? 'semana' : 'semanas'}
+          </p>
+        </section>
+      </div>
+      <p className="muted small stat-note">
+        Una semana cuenta cuando cumples al menos el {GLOBAL_THRESHOLD}% de sus objetivos, de todas las frecuencias. La semana en curso nunca rompe la racha.
+      </p>
+
+      <section className="card">
+        <div className="goals">
+          <div>
+            <h2>Objetivos</h2>
+            <p className="big-number">
+              <strong>{total.completed}</strong> de {total.evaluated}
+            </p>
+          </div>
+          <Ring value={total.rate ?? 0} size={100} width={7}>
+            {total.rate === null ? '' : `${total.rate}%`}
+          </Ring>
+        </div>
         <ul className="plain-list evo-groups" aria-label="Desglose por tipo de objetivo">
           {groups.map((g) => {
             const t = current.groups[g];
@@ -212,11 +264,12 @@ export function StatsScreen() {
               <li key={g} className="evo-group">
                 <span>{GROUP_LABEL[g]}</span>
                 <span className="muted">{t.evaluated === 0 ? 'Sin objetivos' : `${t.completed} de ${t.evaluated}`}</span>
-                <strong>{t.rate === null ? '—' : `${t.rate}%`}</strong>
+                <strong>{t.rate === null ? '' : `${t.rate}%`}</strong>
               </li>
             );
           })}
         </ul>
+        {current.open && <p className="muted small">{{ week: 'Semana aún en curso', month: 'Mes aún en curso', year: 'Año aún en curso' }[kind]}: lo que falta no cuenta como fallo.</p>}
       </section>
 
       {data.months && (
@@ -235,37 +288,25 @@ export function StatsScreen() {
 
       {kind !== 'year' && (
         <section className="card">
-          <div className="chips" role="radiogroup" aria-label="Mostrar en el calendario">
-            <button role="radio" aria-checked={catFilter === ''} className={`chip ${catFilter === '' ? 'on' : ''}`} onClick={() => setCatFilter('')}>
-              Todos
-            </button>
-            {usedCats.map((c) => (
-              <button
-                key={c.id}
-                role="radio"
-                aria-checked={catFilter === c.id}
-                className={`chip ${catFilter === c.id ? 'on' : ''}`}
-                onClick={() => setCatFilter(c.id)}
-              >
-                <i className="dot" style={{ background: categoryColor(c.color) }} />
-                {c.name}
-              </button>
-            ))}
-            {hasUncategorized && (
-              <button
-                role="radio"
-                aria-checked={catFilter === 'none'}
-                className={`chip ${catFilter === 'none' ? 'on' : ''}`}
-                onClick={() => setCatFilter('none')}
-              >
-                Sin categoría
-              </button>
-            )}
+          <div className="cal-head">
+            <h2>{cap(short(month.start, { month: 'long' }))}</h2>
+            <label className="cal-filter">
+              <select value={catFilter} aria-label="Mostrar en el calendario" onChange={(e) => setCatFilter(e.target.value)}>
+                <option value="">Todos</option>
+                {usedCats.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+                {hasUncategorized && <option value="none">Sin categoría</option>}
+              </select>
+              <IconDown size={18} />
+            </label>
           </div>
 
-          <div className={`cal heat ${kind === 'week' ? 'week-cal' : ''}`}>
-            {(kind === 'month' ? headers : days.map((d) => WEEKDAY_SHORT[isoWeekday(d) - 1])).map((h, i) => (
-              <span key={`${h}${i}`} className="cal-h">
+          <div className="cal heat">
+            {headers.map((h) => (
+              <span key={h} className="cal-h">
                 {h}
               </span>
             ))}
@@ -281,7 +322,7 @@ export function StatsScreen() {
                   key={d}
                   disabled={future}
                   className={`cal-d ${lvl === null ? 'lvl-n' : `lvl-${lvl}`} ${day === d ? 'sel' : ''} ${d === today ? 'today' : ''}`}
-                  onClick={() => setSelected(d)}
+                  onClick={() => pick(d)}
                   aria-label={`${d}: ${a.rate === null ? 'sin objetivos' : `${a.done} de ${a.total}`}`}
                 >
                   {Number(d.slice(8))}
@@ -322,7 +363,7 @@ export function StatsScreen() {
                   </ul>
                 </>
               )}
-              <button className="btn secondary" onClick={() => nav(`/habitos?dia=${day}`)}>
+              <button className="btn primary" onClick={() => nav(`/habitos?dia=${day}`)}>
                 Corregir este día
               </button>
             </div>
@@ -333,23 +374,6 @@ export function StatsScreen() {
       <section className="card">
         <h2>Categorías</h2>
         <CategoryDonut share={data.share} categories={categories ?? []} />
-      </section>
-
-      <section className="card" id="constancia">
-        <h2>Constancia general</h2>
-        <div className="stat-pair inner">
-          <div>
-            <strong>{weeks(global.current)}</strong>
-            <span>racha actual</span>
-          </div>
-          <div>
-            <strong>{weeks(global.best)}</strong>
-            <span>mejor racha</span>
-          </div>
-        </div>
-        <p className="muted small">
-          Una semana cuenta cuando cumples al menos el {GLOBAL_THRESHOLD}% de sus objetivos, de todas las frecuencias. La semana en curso nunca rompe la racha.
-        </p>
       </section>
     </>
   );

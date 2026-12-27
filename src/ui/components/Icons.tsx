@@ -1,11 +1,11 @@
-// Iconos de la app: un solo estilo (trazo redondeado de 1,8 y un relleno suave del mismo color).
+// Iconos de la app: un solo estilo (trazo redondeado de 1,6 y un relleno muy suave del mismo color).
 // Cada icono es una lista de trazos y, opcionalmente, las formas que llevan relleno.
 import type { ReactNode } from 'react';
 import type { CategoryIconId } from '../../core/habits/categories';
 
 type Props = { size?: number; className?: string };
 
-function icon(strokes: ReactNode, soft?: ReactNode, strokeWidth = 1.8) {
+function icon(strokes: ReactNode, soft?: ReactNode, strokeWidth = 1.6) {
   return function Icon({ size = 24, className = '' }: Props) {
     return (
       <svg
@@ -21,7 +21,7 @@ function icon(strokes: ReactNode, soft?: ReactNode, strokeWidth = 1.8) {
         aria-hidden="true"
       >
         {soft && (
-          <g fill="currentColor" stroke="none" opacity="0.2">
+          <g fill="currentColor" stroke="none" opacity="0.12">
             {soft}
           </g>
         )}
@@ -76,33 +76,6 @@ const bust = (
 export const IconProfile = icon(bust, bust);
 export const IconUser = IconProfile;
 
-// Versiones macizas para la barra de secciones
-const solid = (d: ReactNode) =>
-  function Icon({ size = 24, className = '' }: Props) {
-    return (
-      <svg className={`icon ${className}`} width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-        {d}
-      </svg>
-    );
-  };
-export const TabHabits = solid(
-  <>
-    <mask id="tab-check">
-      <rect width="24" height="24" fill="#fff" />
-      <path d="M7.8 12.4l2.9 2.8 5.5-6" fill="none" stroke="#000" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-    </mask>
-    <circle cx="12" cy="12" r="9.6" mask="url(#tab-check)" />
-  </>,
-);
-export const TabWorld = solid(
-  <g stroke="currentColor" strokeWidth="1.2">
-    {paw}
-    {toes}
-  </g>,
-);
-export const TabStats = solid(columns);
-export const TabProfile = solid(bust);
-
 // --- Perfil ----------------------------------------------------------------------
 const tag = <path d="M4 12.4V6a2 2 0 0 1 2-2h6.4a2 2 0 0 1 1.4.6l5.6 5.6a2 2 0 0 1 0 2.8l-6.4 6.4a2 2 0 0 1-2.8 0l-5.6-5.6a2 2 0 0 1-.6-1.4z" />;
 export const IconTags = icon(
@@ -138,13 +111,13 @@ export const IconPalette = icon(
 );
 
 // --- Acciones ----------------------------------------------------------------------
-export const IconPlus = icon(<path d="M12 5v14M5 12h14" />, undefined, 2.4);
-export const IconMinus = icon(<path d="M6 12h12" />, undefined, 2.4);
-export const IconCheck = icon(<path d="M5.5 12.8l4.3 4.2 8.7-9.6" />, undefined, 2.8);
-export const IconClose = icon(<path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />, undefined, 2.2);
-export const IconLeft = icon(<path d="M14.5 5.5L8 12l6.5 6.5" />, undefined, 2.2);
-export const IconRight = icon(<path d="M9.5 5.5L16 12l-6.5 6.5" />, undefined, 2.2);
-export const IconDown = icon(<path d="M5.5 9.5L12 16l6.5-6.5" />, undefined, 2.2);
+export const IconPlus = icon(<path d="M12 5v14M5 12h14" />, undefined, 1.8);
+export const IconMinus = icon(<path d="M6 12h12" />, undefined, 1.8);
+export const IconCheck = icon(<path d="M5.5 12.8l4.3 4.2 8.7-9.6" />, undefined, 1.8);
+export const IconClose = icon(<path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />, undefined, 1.8);
+export const IconLeft = icon(<path d="M14.5 5.5L8 12l6.5 6.5" />, undefined, 1.8);
+export const IconRight = icon(<path d="M9.5 5.5L16 12l-6.5 6.5" />, undefined, 1.8);
+export const IconDown = icon(<path d="M5.5 9.5L12 16l6.5-6.5" />, undefined, 1.8);
 export const IconDone = icon(
   <>
     <circle cx="12" cy="12" r="8.5" />

@@ -142,3 +142,12 @@ Estados: Pendiente · En desarrollo · Implementada · Probada (tests automátic
 | Quitadas las tarjetas de semana, mes, racha y la tira semanal | Probada | La racha sigue en Evolución |
 | Fecha seleccionada en grande bajo el título (día en verde, mes, día de la semana y año) | Probada | Cambia al elegir otro día |
 | Botón «+» redondo terracota, flotante abajo a la derecha | Probada | Abre el formulario de siempre; deja espacio al final para no tapar el último hábito |
+
+## 0.14.0: diseño tranquilo con color a elegir
+
+| Funcionalidad | Estado | Notas |
+| --- | --- | --- |
+| Letra, tarjetas, botones y barra inferior nuevos en toda la app | Probada | iPhone simulado, claro y oscuro |
+| Hábitos: mascota en la cabecera, semana en anillos, calendario desplegable y tarjetas de hábitos | Probada | Retrato dibujado una vez y guardado en el dispositivo |
+| Evolución: porcentaje grande, barras de la semana, rachas, objetivos y mes completo con filtro | Probada | Gráfica anual y anillo de categorías conservados |
+| Perfil → Apariencia: seis colores y claro, oscuro o automático | Probada | Contraste comprobado en las pruebas |
