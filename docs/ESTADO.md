@@ -161,4 +161,4 @@ Estados: Pendiente · En desarrollo · Implementada · Probada (tests automátic
 | Tres animales como máximo en la sala; colección sin límite | Probada | Los de fuera conservan accesorios, bienestar y nombre |
 | Comida básica, premium y golosinas, y todos los objetos rehechos con textura (0.17.0) | Probada | Nueve platos. Falta medir la fluidez en el iPhone de Olga |
 | Mi mundo despejado, con menú e inventario (0.16.0) | Probada | Dos botones; todo lo demás, cerrado |
-| Paseo por el barrio | Pendiente | Fase 5 |
+| Paseo por el barrio: calle, parque y plaza, con doce rincones y pequeños recuerdos (0.18.0) | Probada | Primera zona. Falta medir la fluidez en el iPhone de Olga |

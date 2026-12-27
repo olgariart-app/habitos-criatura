@@ -4,6 +4,7 @@ import type { WearSlot } from './catalog/items';
 import type { SpeciesId, VarietyId } from './catalog/species';
 import type { PetSim } from './petSim';
 import type { Room } from './room';
+import type { StrollSim } from './strollSim';
 import type { Vec2 } from './types';
 
 export type ViewPet = { id: string; species: SpeciesId; variety: VarietyId; worn: Partial<Record<WearSlot, string>> };
@@ -38,3 +39,13 @@ export type GameViewProps = {
 
 /** Visor de un animal del catálogo (`src/game/petStage.ts`). */
 export type PetStage = { show(id: VarietyId): Promise<void>; dispose(): void };
+
+/** El paseo por el barrio. Quién va y qué hace lo lleva `StrollSim`; la vista lo dibuja y le pasa los gestos. */
+export type StrollViewProps = {
+  sim: StrollSim;
+  /** La primera va delante. */
+  pets: ViewPet[];
+  onReady?: () => void;
+  /** Primer gesto para caminar: ya no hace falta explicar cómo se hace. */
+  onWalk?: () => void;
+};

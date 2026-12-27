@@ -9,6 +9,7 @@ import { HabitFormScreen } from './screens/HabitFormScreen';
 import { HabitDetailScreen } from './screens/HabitDetailScreen';
 import { AllHabitsScreen } from './screens/AllHabitsScreen';
 import { WorldScreen } from './screens/WorldScreen';
+import { StrollScreen } from './screens/StrollScreen';
 import { AnimalsScreen } from './screens/AnimalsScreen';
 import { SpeciesScreen } from './screens/SpeciesScreen';
 import { StatsScreen } from './screens/StatsScreen';
@@ -69,6 +70,7 @@ function Shell() {
           <Route path="/habitos/:id" element={<HabitDetailScreen />} />
           <Route path="/habitos/:id/editar" element={<HabitFormScreen />} />
           <Route path="/mundo" element={<WorldScreen />} />
+          <Route path="/mundo/paseo" element={<StrollScreen />} />
           <Route path="/animales" element={<AnimalsScreen />} />
           <Route path="/animales/:species" element={<SpeciesScreen />} />
           <Route path="/evolucion" element={<StatsScreen />} />

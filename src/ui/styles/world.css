@@ -770,3 +770,107 @@
     border-radius: 26px;
   }
 }
+
+/* ---------- Paseo por el barrio ---------- */
+.w-curtain {
+  position: absolute;
+  z-index: 8;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  color: var(--muted);
+  font-weight: 500;
+  transition: opacity 0.45s ease;
+}
+.w-curtain.open {
+  opacity: 0;
+  pointer-events: none;
+  transition-duration: 0.9s;
+}
+.w-spot,
+.w-guide {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: calc(var(--bottom) + 22px);
+  width: max-content;
+  margin: 0;
+  transform: translateX(-50%);
+  animation: fade 0.25s ease;
+}
+.w-spot {
+  box-shadow: var(--e3);
+}
+.w-guide {
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  font-size: 14px;
+  font-weight: 500;
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .w-guide::after {
+    content: ' o usa las flechas';
+  }
+}
+.w-stick {
+  position: absolute;
+  width: 96px;
+  height: 96px;
+  margin: -48px 0 0 -48px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.2);
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.55);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.w-stick.on {
+  opacity: 1;
+}
+.w-stick i {
+  position: absolute;
+  inset: 28px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.85);
+}
+.w-street {
+  display: grid;
+  gap: 13px;
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--soft);
+}
+.w-street strong,
+.w-street small {
+  display: block;
+}
+.w-street small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.w-company {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.w-company button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 5px 14px 5px 6px;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  opacity: 0.6;
+}
+.w-company button.on {
+  border-color: var(--accent);
+  opacity: 1;
+}

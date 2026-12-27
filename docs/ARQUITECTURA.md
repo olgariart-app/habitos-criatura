@@ -18,6 +18,7 @@ src/
       pets.ts           Ficha de un animal, colección y quién está en la sala
       room.ts           Habitación: medidas, estilo y colocación válida de objetos
       petSim.ts         COMPORTAMIENTO: qué hace cada mascota, por dónde va, pelotas y comida
+      strollSim.ts      PASEO: quién va delante, quién acompaña, qué hay cerca (datos en catalog/neighbourhood.ts)
       navigation.ts     Rutas por una cuadrícula interna, rodeando obstáculos
       movement.ts       Movimiento continuo por una ruta
       sessions.ts       Actividades compartidas (temporizador y respiración)
@@ -30,6 +31,7 @@ src/
   game/                 ESCENA 3D, carga diferida
     index.ts            Única puerta de entrada: loadGameView() con import dinámico
     GameView.tsx        Une React con la escena
+    StrollView.tsx      Lo mismo para el paseo (scene/strollScene.ts y scene/strollInput.ts)
     scene/              Escena, cámara a la altura de la mascota, gestos y destellos
     models/             Modelos provisionales: mascotas, accesorios, muebles y habitación
     engine/             Lienzo 3D, carga de modelos GLB, luz y liberación de memoria
