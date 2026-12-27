@@ -10,7 +10,7 @@ import { loadPortrait } from '../../game';
 import { petImage } from './PetImage';
 
 /** Subir al cambiar los modelos, para que se dibujen de nuevo. */
-const VERSION = 2;
+const VERSION = 3;
 const KEEP = 4;
 type Drawn = { key: string; image: string };
 

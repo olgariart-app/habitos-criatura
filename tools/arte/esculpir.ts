@@ -162,12 +162,10 @@ const extras = {
   coat: { base: S.base, layers: S.layers.map((l) => [l.color, l.soft]), inner: S.inner, curl: S.curl ?? 0, long: LONG, ink: S.ink ?? '#4b2f29' },
   size: S.size ?? 1,
   eyes: [-1, 1].map((k) => ({ ...spotAt(k * S.eye.x, S.eye.y), r: round(S.eye.r * s) })),
-  iris: S.eye.iris,
-  pupil: S.eye.pupil ?? '#24150f',
+  rim: S.eye.rim ?? null,
   nose: S.nose ? { ...spotAt(0, S.nose.y), r: S.nose.r.map((v) => round(v * s)), color: S.nose.color } : null,
   dots: (S.dots ?? []).flatMap((d) => [-1, 1].map((k) => ({ ...spotAt(k * d.x, d.y), r: d.r }))),
   lines: S.lines.map((l) => ({ r: l.r, pts: smoothed(l.pts.map(([x, y]) => local(face(x, y)))) })),
-  whiskers: S.whiskers ? { color: S.whiskers.color, at: [-1, 1].flatMap((k) => [0, 1, 2].map((i) => { const x = k * (0.05 + (i % 2) * 0.008), y = S.whiskers!.y + (1 - i) * 0.0115; return { from: local(face(x, y)), side: k, up: 1 - i }; })) } : null,
   fit: { top: round(crown - H[1]), temple: round(temple), neck: round(0.128 * B + 0.004), neckAt: [0, round(F.fromHead([0, 0.33, 0.05])[1] - y0 - 0.012), round(F.fromHead([0, 0.33, 0.04])[2])] },
 };
 

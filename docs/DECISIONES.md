@@ -239,3 +239,10 @@ El identificador del registro es `hábito:fecha`, así es imposible duplicar reg
   Si el dispositivo no llega a 40 imágenes por segundo, baja la hierba y las sombras, y después la resolución.
 - Lo que queda pegado a la cámara se deshace en puntos en lugar de tapar a la mascota.
 - La luz sigue la hora: de noche se encienden farolas y ventanas.
+
+## 26. La cara anterior en los animales nuevos (27 de diciembre de 2026)
+
+- Olga pide recuperar «del diseño anterior los ojos y la expresión de los animales». Se entiende el de la 0.13 (sección 20).
+- Vuelven los ojos pequeños, ovalados y oscuros con un solo brillo, más separados y a la altura de la nariz; la boca en «w», la
+  nariz lisa y el rubor. Desaparecen el iris de color, el párpado y los bigotes. Cuerpo, pelo y dibujo no cambian.
+- En los de pelo oscuro alrededor del ojo, un reborde claro muy fino (`rim`) para que la mirada no se pierda.

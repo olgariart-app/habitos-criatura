@@ -9,7 +9,7 @@ import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import type { VarietyId } from '../../../core/game/catalog/species';
 import type { PoseTable } from '../petAnimator';
 import type { PetModel } from '../petModels';
-import { coatMaterial, coatUniforms, eyeMaterial, layered, type Coat } from './coat';
+import { coatMaterial, coatUniforms, layered, type Coat } from './coat';
 
 type V3 = [number, number, number];
 /** Un archivo por variedad, con el mismo nombre que en el catálogo. */
@@ -56,16 +56,15 @@ type Data = {
   coat: Coat & { ink: string };
   size: number;
   eyes: (Point & { r: number })[];
-  iris: string;
-  pupil: string;
+  /** Reborde claro del ojo, en las de pelo oscuro. */
+  rim: string | null;
   nose: (Point & { r: V3; color: string }) | null;
   dots: (Point & { r: number })[];
   lines: { r: number; pts: V3[] }[];
-  whiskers: { color: string; at: { from: V3; side: number; up: number }[] } | null;
   fit: { top: number; temple: number; neck: number; neckAt: V3 };
 };
 
-/** Ojos, nariz, boca y bigotes: piezas pegadas a la cabeza. */
+/** Ojos, nariz y boca: piezas sencillas pegadas a la cabeza. */
 function faceOf(x: Data) {
   const root = new THREE.Group();
   const ball = new THREE.SphereGeometry(1, 32, 24);
@@ -79,59 +78,45 @@ function faceOf(x: Data) {
     root.add(o);
     return o;
   };
-  // Ojos grandes: son lo que más expresa a la distancia de la habitación
-  const eyes = x.eyes.map((e) => ({ ...e, r: e.r * 1.2 }));
-  const iris = eyeMaterial(x.iris, x.pupil);
-  const shine = new THREE.MeshBasicMaterial({ color: '#fffdf8' });
+  const dark = new THREE.MeshStandardMaterial({ color: '#2b1a17', roughness: 0.2 });
+  const shine = new THREE.MeshBasicMaterial({ color: '#fffaf2' });
   const ink = new THREE.MeshStandardMaterial({ color: x.coat.ink, roughness: 0.7 });
-  const lash: THREE.BufferGeometry[] = [];
-  const open = eyes.map((e) => {
-    const o = put(e, [e.r * 0.92, e.r, 0.0125], iris, -0.0035, true);
-    // Dos brillos: el grande de la ventana y uno pequeño abajo
-    for (const [px, py, r] of [[-0.3, 0.4, 0.2], [0.3, -0.36, 0.09]]) {
-      const s = new THREE.Mesh(ball, shine);
-      s.position.set(px, py, 0.84);
-      s.scale.set(r * 1.05, r, 0.1);
-      o.add(s);
+  const rim = x.rim ? new THREE.MeshStandardMaterial({ color: x.rim, roughness: 0.8 }) : null;
+  const r = x.eyes[0].r;
+  // Ojos pequeños, ovalados y oscuros, con un solo brillo
+  const open = x.eyes.map((e) => {
+    const o = put(e, [r * 0.74, r, 0.011], dark, -0.002, true);
+    const s = new THREE.Mesh(ball, shine);
+    s.position.set(-0.32, 0.42, 0.82);
+    s.scale.set(0.24, 0.19, 0.12);
+    o.add(s);
+    if (rim) {
+      const edge = new THREE.Mesh(ball, rim);
+      edge.scale.set(1.24, 1.18, 0.55);
+      o.add(edge);
     }
     return o;
   });
-  const r = eyes[0].r;
-  // Párpado de arriba, que da expresión al ojo abierto; y el arco del ojo cerrado
-  const lid = new THREE.TorusGeometry(r * 0.96, r * 0.1, 8, 28, Math.PI * 0.86).rotateZ(Math.PI * 0.07);
-  const arc = new THREE.TorusGeometry(r * 0.8, r * 0.13, 8, 24, Math.PI).translate(0, -r * 0.2, 0);
-  const line = (geo: THREE.BufferGeometry, e: THREE.Mesh, out: number) => {
-    const o = new THREE.Mesh(geo, ink);
-    o.position.copy(e.position).add(new THREE.Vector3(0, 0, out).applyQuaternion(e.quaternion));
+  // Ojo cerrado: un arco, hacia arriba de alegría y hacia abajo al dormir
+  const arc = new THREE.TorusGeometry(r * 0.78, r * 0.15, 8, 24, Math.PI).translate(0, -r * 0.25, 0);
+  const closed = rim ?? ink;
+  const shut = open.map((e) => {
+    const o = new THREE.Mesh(arc, closed);
+    o.position.copy(e.position).add(new THREE.Vector3(0, 0, 0.0055).applyQuaternion(e.quaternion));
     o.quaternion.copy(e.quaternion);
+    o.visible = false;
     root.add(o);
     return o;
-  };
-  const lids = open.map((e) => line(lid, e, 0.0035));
-  const shut = open.map((e) => line(arc, e, 0.0065));
-  shut.forEach((o) => (o.visible = false));
-  if (x.nose) {
-    put(x.nose, x.nose.r, new THREE.MeshStandardMaterial({ color: x.nose.color, roughness: 0.34 }), x.nose.r[2] * 0.2);
-    // Ollares: dos hoyos pequeños
-    const n = new THREE.Vector3(...x.nose.n), at = new THREE.Vector3(...x.nose.at);
-    for (const side of [-1, 1]) put({ at: at.clone().add(new THREE.Vector3(side * x.nose.r[0] * 0.46, -x.nose.r[1] * 0.22, 0)).addScaledVector(n, x.nose.r[2] * 0.88).toArray(), n: x.nose.n }, [x.nose.r[0] * 0.17, x.nose.r[1] * 0.2, 0.002], ink, 0);
-  }
-  for (const d of x.dots) put(d, [d.r, d.r * 0.8, 0.003], ink, 0);
+  });
+  if (x.nose) put(x.nose, x.nose.r, new THREE.MeshStandardMaterial({ color: x.nose.color, roughness: 0.5 }), x.nose.r[2] * 0.25);
+  for (const d of x.dots) put(d, [d.r, d.r * 0.85, 0.003], ink, 0);
+  const tubes: THREE.BufferGeometry[] = [];
   for (const l of x.lines) {
     const pts = l.pts.map((p) => new THREE.Vector3(...p));
-    lash.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 32, l.r, 7), ...[pts[0], pts.at(-1)!].map((p) => new THREE.SphereGeometry(l.r, 10, 8).translate(p.x, p.y, p.z)));
+    tubes.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 32, l.r, 7), ...[pts[0], pts.at(-1)!].map((p) => new THREE.SphereGeometry(l.r, 10, 8).translate(p.x, p.y, p.z)));
   }
-  root.add(new THREE.Mesh(mergeGeometries(lash)!, ink));
-  lash.forEach((t) => t.dispose());
-  if (x.whiskers) {
-    const hair = x.whiskers.at.map((w) => {
-      const from = new THREE.Vector3(...w.from), to = from.clone().add(new THREE.Vector3(w.side * 0.12, w.up * 0.03 - 0.012, -0.012));
-      const mid = from.clone().lerp(to, 0.5).add(new THREE.Vector3(0, 0.009, 0.014));
-      return new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(from, mid, to), 10, 0.0008, 4);
-    });
-    root.add(new THREE.Mesh(mergeGeometries(hair)!, new THREE.MeshStandardMaterial({ color: x.whiskers.color, roughness: 0.5 })));
-    hair.forEach((t) => t.dispose());
-  }
+  root.add(new THREE.Mesh(mergeGeometries(tubes)!, ink));
+  tubes.forEach((t) => t.dispose());
   const turn = shut.map((e) => e.quaternion.clone());
   const down = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI);
   return {
@@ -139,7 +124,6 @@ function faceOf(x: Data) {
     /** `k`: de 0 (abiertos) a 1 (cerrados). */
     close(k: number, joy: boolean) {
       open.forEach((e) => { e.visible = k < 0.6; e.scale.y = r * (1 - k * 0.9); });
-      lids.forEach((e) => { e.visible = k < 0.6; e.scale.y = 1 - k * 0.9; });
       shut.forEach((e, i) => { e.visible = k >= 0.6; e.quaternion.copy(turn[i]); if (!joy) e.quaternion.multiply(down); });
     },
   };
